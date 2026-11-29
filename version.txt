@@ -1,4 +1,4 @@
 {
-    "version": "4.2093",
-    "last_changes": "Lyrion (LMS) selector tiles: the control tile shows the playing station, artist and title (sibling Track device, or set nowplayingidx; optional album cover via nowplayingcover), and a selector dropdown shows a placeholder instead of the first level while its hidden off level is active."
+    "version": "4.2094",
+    "last_changes": "Lyrion (LMS) favorites selector: the pulldown selects the station that is playing, also when it was started outside Dashticz (text of the sibling Track device, or nowplayingidx). A station that is not in the list is shown by name."
 }

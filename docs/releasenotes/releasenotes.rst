@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2094 (29-11-2026)
+----------------------
+
+* **Enhancements**
+
+Lyrion (LMS) favorites selector: the pulldown selects the station that is playing, also when it was started outside Dashticz (text of the sibling Track device, or nowplayingidx). A station that is not in the list is shown by name.
+
 v4.2093 (29-11-2026)
 ----------------------
 
