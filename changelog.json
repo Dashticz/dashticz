@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2093": "Lyrion (LMS) selector tiles: the control tile shows the playing station, artist and title (sibling Track device, or set nowplayingidx; optional album cover via nowplayingcover), and a selector dropdown shows a placeholder instead of the first level while its hidden off level is active.",
     "4.2092": "Update @types/node to 26.6.11",
     "4.2091": "Complete German (de_DE) translation",
     "4.2090": "Update chartjs-plugin-zoom to 3.0.2",

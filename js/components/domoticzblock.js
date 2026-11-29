@@ -1,4 +1,4 @@
-/* global Dashticz settings deviceUpdateHandler Domoticz DT_function*/
+/* global Dashticz settings deviceUpdateHandler Domoticz DT_function getNowPlayingIdx*/
 //# sourceURL=js/components/domoticzblock.js
 var DT_domoticzblock = (function () {
   return {
@@ -148,6 +148,15 @@ var DT_domoticzblock = (function () {
       applyConfiguredHeight(me);
       setBackgroundImage(me, me.backgroundImage);
     });
+    var nowPlayingIdx = getNowPlayingIdx(me.block);
+    if (nowPlayingIdx) {
+      Dashticz.subscribeDevice(me, nowPlayingIdx, false, function () {
+        deviceUpdateHandler(me.block);
+        applyConfiguredImageVisibility(me);
+        applyConfiguredHeight(me);
+        setBackgroundImage(me, me.backgroundImage);
+      });
+    }
     if (me.block.values) {
       var deviceList = [me.deviceIdx];
       me.block.values.forEach(function (value) {

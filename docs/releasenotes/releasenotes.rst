@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2093 (29-11-2026)
+----------------------
+
+* **Enhancements**
+
+Lyrion (LMS) selector tiles: the control tile shows the playing station, artist and title (sibling Track device, or set nowplayingidx; optional album cover via nowplayingcover), and a selector dropdown shows a placeholder instead of the first level while its hidden off level is active.
+
 v4.2092 (29-11-2026)
 ----------------------
 

@@ -1,7 +1,7 @@
 /* eslint-disable no-debugger */
 /*global getBlockTypesBlock, language, settings DashticzDeviceRules*/
 /*global Dashticz, DashticzLayoutEditor, DT_function, Domoticz, Debug */
-/*global moment, number_format */
+/*global moment, number_format, DT_lms_api */
 /*from bundle.js*/
 /*global isDefined*/
 /*from main.js*/
@@ -1641,10 +1641,142 @@ function getBlockTitle(block) {
   );
 }
 
+/**
+ * Idx of a text device with the "now playing" info for a selector block.
+ * Configure it with block.nowplayingidx. The Lyrion Music Server plugin
+ * control selector (levels Off|Pause|Play|Stop, name ending with "Control")
+ * is detected automatically: its sibling "Track" device is used.
+ * @param {object} block
+ * @returns {number|undefined}
+ */
+// eslint-disable-next-line no-unused-vars
+function getNowPlayingIdx(block) {
+  var device = block && block.device;
+  if (!device || device.SwitchType !== 'Selector') return undefined;
+  if (block.nowplayingidx === false) return undefined;
+  if (block.nowplayingidx) return block.nowplayingidx;
+  var names = String(device.LevelNames || '');
+  if (Domoticz.info && Domoticz.info.levelNamesEncoded && names)
+    names = b64_to_utf8(names);
+  if (
+    names !== 'Off|Pause|Play|Stop' ||
+    !/ Control$/.test(device.Name || '') ||
+    typeof device.HardwareID === 'undefined'
+  )
+    return undefined;
+  var wanted = device.Name.replace(/Control$/, 'Track');
+  var all = Domoticz.getAllDevices();
+  for (var key in all) {
+    var d = all[key];
+    if (
+      d &&
+      d.HardwareID === device.HardwareID &&
+      d.Name === wanted &&
+      d.SubType === 'Text'
+    )
+      return d.idx;
+  }
+  return undefined;
+}
+
+/**
+ * Artist and title of a Domoticz text device (which may contain HTML).
+ * @param {number|string} idx
+ * @returns {string} escaped HTML with "artist - title"
+ */
+function nowPlayingHtml(idx) {
+  var device = Domoticz.getAllDevices(idx);
+  if (!device || !device.Data) return '';
+  var text = new DOMParser().parseFromString(
+    String(device.Data).replace(/<br\s*\/?>/gi, '\n'),
+    'text/html'
+  ).body.textContent;
+  // Lines: station, artist, title. Show only "artist - title" on one line.
+  var lines = text
+    .split('\n')
+    .map(function (line) {
+      return line.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim();
+    })
+    .filter(Boolean);
+  if (lines.length >= 3) lines.shift();
+  var line = lines.join(' - ');
+  return line
+    ? '<div class="selector-nowplaying">' +
+        $('<div>').text(line).html() +
+        '</div>'
+    : '';
+}
+
+/**
+ * When the current level is the hidden off level (e.g. no favorite is
+ * playing), return its name as hidden, disabled placeholder option, so the
+ * dropdown doesn't show the first real level as if it were active.
+ */
+/**
+ * Album cover from Lyrion for a selector block with block.nowplayingcover:
+ * the key of an existing lms block, or an object {server, port, player,
+ * username, password}. Returns the <img> column that replaces the icon, or ''
+ * while no cover is known. The cover is fetched through the LMS bridge and
+ * the block is redrawn when it arrives.
+ * @param {object} block
+ * @param {number|undefined} nowPlayingIdx
+ * @returns {string}
+ */
+function nowPlayingCoverHtml(block, nowPlayingIdx) {
+  var cfg = block.nowplayingcover;
+  if (typeof cfg === 'string') cfg = blocks[cfg];
+  if (!cfg || !cfg.server || !cfg.player || typeof DT_lms_api === 'undefined')
+    return '';
+  var device = nowPlayingIdx && Domoticz.getAllDevices(nowPlayingIdx);
+  var playing = block.device && block.device.Status !== 'Off';
+  var key = playing && device ? String(device.Data || '') : '';
+  var state = block._nowPlayingCover;
+  if (!state || state.key !== key) {
+    state = { key: key, dataUrl: '' };
+    Object.defineProperty(block, '_nowPlayingCover', {
+      value: state,
+      writable: true,
+      configurable: true,
+      enumerable: false,
+    });
+    if (key)
+      DT_lms_api.cover(cfg, cfg.player, '', '')
+        .then(function (dataUrl) {
+          if (block._nowPlayingCover !== state || !dataUrl) return;
+          state.dataUrl = dataUrl;
+          deviceUpdateHandler(block);
+        })
+        .catch(function () {});
+  }
+  if (!state.dataUrl) return '';
+  return (
+    '<div class="col-xs-4 col-icon"><img class="selector-cover" alt="" src="' +
+    state.dataUrl.replace(/"/g, '') +
+    '"></div>'
+  );
+}
+
+function selectorPlaceholderOption(device, nameValues) {
+  if (
+    parseFloat(device['Level']) === 0 &&
+    device['LevelOffHidden'] === true &&
+    nameValues.length &&
+    nameValues[0].value === 0
+  )
+    return (
+      '<option value="0" selected disabled hidden>' +
+      nameValues[0].name +
+      '</option>'
+    );
+  return '';
+}
+
 function getSelectorSwitch(block) {
   var device = block.device;
   var html = '';
   var nameValues;
+  var nowPlayingIdx = getNowPlayingIdx(block);
+  var nowPlaying = nowPlayingIdx ? nowPlayingHtml(nowPlayingIdx) : '';
   if (
     typeof device['LevelActions'] !== 'undefined' &&
     device['LevelNames'] !== ''
@@ -1666,7 +1798,9 @@ function getSelectorSwitch(block) {
       });
     }
 
-    if (device['Status'] === 'Off')
+    var coverHtml = nowPlayingCoverHtml(block, nowPlayingIdx);
+    if (coverHtml) html += coverHtml;
+    else if (device['Status'] === 'Off')
       html += iconORimage(
         block,
         'far fa-lightbulb',
@@ -1695,6 +1829,7 @@ function getSelectorSwitch(block) {
       // device's own hidden/off level already stays out via LevelOffHidden
       // below) - an extra generic placeholder above them just read as a
       // second, redundant "please choose" row alongside it.
+      html += selectorPlaceholderOption(device, nameValues);
       for (var idx in nameValues) {
         var nv = nameValues[idx];
         if (
@@ -1716,6 +1851,7 @@ function getSelectorSwitch(block) {
         }
       }
       html += '</select>';
+      html += nowPlaying;
       html += '</div>';
       block.$mountPoint
         .find('.mh')
@@ -1796,6 +1932,7 @@ function getSelectorSwitch(block) {
         }
       }
       html += '</div>';
+      html += nowPlaying;
       html += '</div>';
       block.$mountPoint
         .find('.mh')

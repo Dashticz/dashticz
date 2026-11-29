@@ -10854,3 +10854,19 @@ input[id$='-carstatus-fontsize'] {
 .settings-config-delete:disabled {
   opacity: 0.5;
 }
+
+/* Now playing text under a selector (Lyrion control tile) */
+.selector-nowplaying {
+  margin-top: 6px;
+  font-size: 0.85em;
+  line-height: 1.3;
+  opacity: 0.9;
+}
+
+/* Album cover that replaces the icon of a selector with nowplayingcover */
+.selector-cover {
+  max-width: 100%;
+  max-height: 90px;
+  border-radius: 4px;
+  object-fit: contain;
+}
