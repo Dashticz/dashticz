@@ -1,5 +1,5 @@
 /* eslint-disable no-debugger */
-/*global getBlockTypesBlock, language, settings*/
+/*global getBlockTypesBlock, language, settings DashticzDeviceRules*/
 /*global Dashticz, DashticzLayoutEditor, DT_function, Domoticz, Debug */
 /*global moment, number_format */
 /*from bundle.js*/

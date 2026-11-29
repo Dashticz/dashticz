@@ -1,4 +1,4 @@
-/* global templateEngine iro Popper Domoticz*/
+/* global templateEngine iro Popper Domoticz settings*/
 /*
 
 /* Color info

@@ -1,3 +1,4 @@
+/* global Handlebars */
 /* global Dashticz moment settings config language time objectlength ksort*/
 
 /**

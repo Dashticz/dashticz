@@ -1,4 +1,4 @@
-/* global settings toSlide buildStandby disableStandby standbyActive myswiper isCustomConfigMode */
+/* global settings toSlide buildStandby disableStandby standbyActive myswiper isCustomConfigMode _PHP_INSTALLED configEditorUrl widgetEditorTranslations */
 /* global screens standby_screen config screenswitcherTranslations */
 // eslint-disable-next-line no-unused-vars
 var DashticzScreenSwitcher = (function () {

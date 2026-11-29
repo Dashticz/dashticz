@@ -1,4 +1,4 @@
-/* global settings Domoticz Dashticz moment _TEMP_SYMBOL isDefined number_format templateEngine Hammer DT_function Debug choose language Colorpicker*/
+/* global settings Domoticz Dashticz moment _TEMP_SYMBOL isDefined number_format templateEngine Hammer DT_function Debug choose language Colorpicker getDevices getIconStatusClass*/
 /* global isObject*/
 /* global addStyleAttribute capitalizeFirstLetter createDelayedFunction*/
 /* from blocks.js */

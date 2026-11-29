@@ -1,5 +1,5 @@
 /* eslint-disable no-prototype-builtins */
-/* global getAllDevicesHandler objectlength config initVersion loadSettings settings getLocationParameters _DASHTICZ_VERSION _LOADER_CACHE_BUST*/
+/* global getAllDevicesHandler objectlength config initVersion loadSettings settings getLocationParameters _DASHTICZ_VERSION _LOADER_CACHE_BUST DashticzScreenSwitcher DashticzTopbar beforeFirstRenderHook bootstrap loadScript loadScripts*/
 /* global sessionValid moment getBlock DT_function*/
 /* global Swiper Debug*/
 

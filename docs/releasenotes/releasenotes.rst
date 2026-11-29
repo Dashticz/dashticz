@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2087 (29-11-2026)
+----------------------
+
+* **Code**
+
+- ESLint: no-undef and no-constant-binary-expression are errors now instead of warnings. Every file lists the globals it uses in its /* global */ comment, so a typo in a variable name fails the lint check.
+
 v4.2086 (29-11-2026)
 ----------------------
 

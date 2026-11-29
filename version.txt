@@ -1,4 +1,4 @@
 {
-    "version": "4.2086",
-    "last_changes": "CI: the Node.js 20 job is removed from the test matrix, because package.json requires Node.js 22.18 or newer."
+    "version": "4.2087",
+    "last_changes": "Code: ESLint now fails on undefined variables and on constant expressions, so a typo in a variable name is caught by CI. The files declare the globals they use."
 }

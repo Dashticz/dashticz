@@ -1,4 +1,4 @@
-/* global language getAboutTitle config isNumeric Domoticz*/
+/* global language getAboutTitle config isNumeric Domoticz _PARAMS configEditorUrl moment*/
 var settingList = {};
 settingList.general = {
   title: language.settings.general.title,

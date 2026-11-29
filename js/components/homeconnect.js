@@ -1,4 +1,4 @@
-/* global Dashticz Domoticz DT_function */
+/* global Dashticz Domoticz DT_function Debug */
 //# sourceURL=js/components/homeconnect.js
 /* Home Connect widget: the appliances (washing machine, dryer, coffee machine,
  * ...) of the Domoticz Home Connect plugin

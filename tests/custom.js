@@ -1,3 +1,4 @@
+/* global window */
 // Test-only Device Rules fixtures for tests/domoticzblock.spec.js's
 // "automation indicator" coverage. Mirrors the shape saveddevicerules.php
 // writes into custom/custom.js on a real install.

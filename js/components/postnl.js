@@ -1,4 +1,4 @@
-/* global Dashticz DT_function settings language moment */
+/* global Dashticz DT_function settings language moment Debug */
 //# sourceURL=js/components/postnl.js
 /* PostNL widget: shows incoming and sent PostNL shipments (Track & Trace),
  * fetched through vendor/dashticz/postnl/index.php - a same-origin PHP

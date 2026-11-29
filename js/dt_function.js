@@ -1,6 +1,6 @@
 /* global toSlide getRandomInt settings infoMessage _DASHTICZ_VERSION _CORS_PATH Dashticz *
 /* from blocks.js */
-/* global convertBlock addBlock2Column*/
+/* global convertBlock addBlock2Column Debug Domoticz isDefined language*/
 /* from graph.js */
 /* global DT_graph */
 /* exported capitalizeFirstLetter addStyleAttribute choose createDelayedFunction*/

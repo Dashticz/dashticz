@@ -1,3 +1,4 @@
+/* global _DECIMAL_POINT _THOUSAND_SEPARATOR config */
 function number_format(number, decimals, decPoint, thousandsSep) {
   // eslint-disable-line camelcase
   number = (number + '').replace(/[^0-9+\-Ee.]/g, '');

@@ -1,4 +1,4 @@
-/* global _STREAMPLAYER_TRACKS infoMessage Dashticz*/
+/* global _STREAMPLAYER_TRACKS infoMessage Dashticz DT_function*/
 // eslint-disable-next-line no-unused-vars
 var DT_streamplayer = {
   init: function () {
