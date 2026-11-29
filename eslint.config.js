@@ -49,6 +49,15 @@ module.exports = [
     },
   },
   {
+    // Node script in tools/ (the other tools/ files are browser scripts).
+    files: ['tools/check-lang.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'commonjs',
+      globals: { ...globals.node },
+    },
+  },
+  {
     // Playwright specs (ES modules) and test helpers.
     files: ['tests/**/*.spec.js', 'playwright.config.js'],
     languageOptions: {
@@ -62,7 +71,6 @@ module.exports = [
     // they warn instead of failing CI until that code is cleaned up. Every
     // other rule of eslint:recommended fails the check.
     rules: {
-      'no-undef': 'warn',
       // Top-level names in js/ are globals shared with other files, and
       // unused callback arguments document the callback's signature.
       'no-unused-vars': [
@@ -73,7 +81,6 @@ module.exports = [
       'no-useless-assignment': 'warn',
       'no-redeclare': 'warn',
       'no-prototype-builtins': 'warn',
-      'no-constant-binary-expression': 'warn',
       'no-unassigned-vars': 'warn',
       'no-unreachable': 'warn',
       'no-global-assign': 'warn',

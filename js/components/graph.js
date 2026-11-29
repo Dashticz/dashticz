@@ -1,5 +1,5 @@
 /* eslint-disable no-prototype-builtins */
-/* global Dashticz Domoticz moment settings config Beaufort number_format  language time Chart _TEMP_SYMBOL  onlyUnique isDefined isObject setHeight*/
+/* global Dashticz Domoticz moment settings config Beaufort number_format  language time Chart _TEMP_SYMBOL  onlyUnique isDefined isObject setHeight getIconStatusClass*/
 /* global templateEngine Handlebars*/
 moment.locale(settings['language']);
 
@@ -745,8 +745,7 @@ function groupData(graph, idx, data, labels) {
       add = false;
       break;
     default:
-      add =
-        graph.sensor === ('counter' || graph.sensor === 'rain') ? true : false;
+      add = graph.sensor === 'counter' || graph.sensor === 'rain';
       break;
   }
 

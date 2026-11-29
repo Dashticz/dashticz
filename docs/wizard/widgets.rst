@@ -18,7 +18,7 @@ The popup shows every available widget as a tile, in two groups:
 
 **Widgets (once per screen)**
   112, Air Quality, Clock, Domoticz log, Garbage, Google Maps, HP iLO, Moon,
-  OpenWeatherMap, PostNL, Radio, Security panel, Sonarr, Spotify,
+  OpenWeatherMap, Parcel Tracker, Radio, Security panel, Sonarr, Spotify,
   Sunrise / Sunset, Traffic information and Weather. Each of these can be
   placed once on a screen.
 

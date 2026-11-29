@@ -1,4 +1,4 @@
-/* global  Dashticz language _CORS_PATH infoMessage*/
+/* global  Dashticz language _CORS_PATH infoMessage moment*/
 var DT_alarmmeldingen = {
   name: 'alarmmeldingen',
   canHandle: function (block) {

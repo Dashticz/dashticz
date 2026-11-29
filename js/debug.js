@@ -76,6 +76,16 @@ var Debug = (function () {
     ]);
   }
 
+  // JSON.stringify throws on circular structures (DOM nodes, widget objects):
+  // logging must never break the caller.
+  function safeStringify(value) {
+    try {
+      return JSON.stringify(value);
+    } catch (e) {
+      return '[unserializable ' + Object.prototype.toString.call(value) + ']';
+    }
+  }
+
   function write(stackDepth, args) {
     var msg;
     var start = 0;
@@ -93,7 +103,7 @@ var Debug = (function () {
     var text = '';
     for (var i = start; i < args.length; i++) {
       var arg = args[i];
-      text += typeof arg === 'object' ? JSON.stringify(arg) : arg;
+      text += typeof arg === 'object' ? safeStringify(arg) : arg;
     }
     var item = {
       timestamp: new Date(),
@@ -214,7 +224,7 @@ var Debug = (function () {
           var text = Array.prototype.map
             .call(arguments, function (arg) {
               if (arg instanceof Error) return arg.message;
-              return typeof arg === 'object' ? JSON.stringify(arg) : arg;
+              return typeof arg === 'object' ? safeStringify(arg) : arg;
             })
             .join(' ');
           if (method === 'error') log(Debug.ERROR, 'console.error: ' + text);

@@ -1,4 +1,4 @@
-/* global language, Dashticz, settings, DT_function*/
+/* global language, Dashticz, settings, DT_function Domoticz choose google moment*/
 //# sourceURL=js/components/map.js
 
 // The Google Maps script needs a callback function after loading the Google maps script

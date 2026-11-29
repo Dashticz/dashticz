@@ -982,8 +982,8 @@ var Domoticz = (function () {
     };
 
     Object.keys(domoChanges).forEach(function (key) {
-      var testVersion = 0 || domoChanges[key].version;
-      var testBuild = 0 || domoChanges[key].build;
+      var testVersion = domoChanges[key].version;
+      var testBuild = domoChanges[key].build;
       var applicable =
         info.version > testVersion ||
         (info.version == testVersion && info.build >= testBuild);

@@ -1,3 +1,4 @@
+/* global DashticzGridLayout blocks settings */
 // @ts-check
 import { test, expect } from '@playwright/test';
 

@@ -1,4 +1,4 @@
-/* global settings _CORS_PATH infoMessage Dashticz moment isDefined templateEngine DT_function*/
+/* global settings _CORS_PATH infoMessage Dashticz moment isDefined templateEngine DT_function language*/
 //# sourceURL=js/components/news.js
 // eslint-disable-next-line no-unused-vars
 var DT_news = {

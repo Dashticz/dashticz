@@ -1,4 +1,4 @@
-/* global Dashticz DT_function getFullScreenIcon settings getSpotify loadSpotifyApi DT_button loadSonarr getCoin loadMaps DashticzDeviceEditor DashticzWidgetEditor DashticzLayoutEditor isCustomConfigMode setConfigMode language DashticzScreenSwitcher moment dashticz_version */
+/* global Dashticz DT_function getFullScreenIcon settings getSpotify loadSpotifyApi DT_button loadSonarr getCoin loadMaps DashticzDeviceEditor DashticzWidgetEditor DashticzLayoutEditor isCustomConfigMode setConfigMode language DashticzScreenSwitcher moment dashticz_version _PARAMS */
 //# sourceURL=js/components/simpleblock.js
 var DT_simpleblock = (function () {
   var simpleBlocks = {

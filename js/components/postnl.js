@@ -1,6 +1,7 @@
-/* global Dashticz DT_function settings language moment */
+/* global Dashticz DT_function settings language moment Debug */
 //# sourceURL=js/components/postnl.js
-/* PostNL widget: shows incoming and sent PostNL shipments (Track & Trace),
+/* Parcel Tracker widget (block type 'postnl', alias 'parcels'; the name
+ * PostNL is kept for existing configs and settings): shows incoming and sent PostNL shipments (Track & Trace),
  * fetched through vendor/dashticz/postnl/index.php - a same-origin PHP
  * bridge that performs PostNL's own (unofficial, reverse-engineered) login
  * and GraphQL shipment lookup server-side, mirroring how the Lyrion Music
@@ -36,7 +37,7 @@ var DT_postnl = (function () {
       return DT_function.loadCSS('./js/components/postnl.css');
     },
     canHandle: function (block) {
-      return !!(block && block.type === 'postnl');
+      return !!(block && (block.type === 'postnl' || block.type === 'parcels'));
     },
     defaultCfg: {
       width: 6,
@@ -248,7 +249,7 @@ var DT_postnl = (function () {
         .html(
           '<div class="postnl-rows postnl-error">' +
             (misc.postnl_not_configured ||
-              'Configure your PostNL, DHL and/or DPD account in Settings -> Widgets -> PostNL.') +
+              'Configure your PostNL, DHL and/or DPD account in Settings -> Widgets -> Parcel Tracker.') +
             '</div>'
         );
       return;

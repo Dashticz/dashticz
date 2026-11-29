@@ -1,3 +1,4 @@
+/* global Handlebars jQuery */
 (function ($, Handlebars) {
   'use strict';
 
