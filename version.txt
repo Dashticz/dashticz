@@ -1,4 +1,4 @@
 {
-    "version": "4.2089",
-    "last_changes": "The PostNL widget is now called Parcel Tracker (PostNL, DHL and DPD). Existing configs keep working; the block type parcels works as an alias of postnl."
+    "version": "4.2090",
+    "last_changes": "Update chartjs-plugin-zoom to 3.0.2"
 }

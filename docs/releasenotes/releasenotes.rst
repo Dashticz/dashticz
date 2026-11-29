@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2090 (29-11-2026)
+----------------------
+
+* **Dependencies**
+
+Updated chartjs-plugin-zoom to 3.0.2. Zooming and reset in graphs work as before.
+
 v4.2089 (29-11-2026)
 ----------------------
 

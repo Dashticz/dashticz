@@ -52,9 +52,9 @@
  */
 
 /*!
-* chartjs-plugin-zoom v2.2.0
-* https://www.chartjs.org/chartjs-plugin-zoom/2.2.0/
- * (c) 2016-2024 chartjs-plugin-zoom Contributors
+* chartjs-plugin-zoom v3.0.2
+* https://www.chartjs.org/chartjs-plugin-zoom/3.0.2/
+ * (c) 2016-2026 chartjs-plugin-zoom Contributors
  * Released under the MIT License
  */
 

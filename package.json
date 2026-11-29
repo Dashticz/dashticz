@@ -1,6 +1,6 @@
 {
   "name": "dashticz",
-  "version": "4.2089.0",
+  "version": "4.2090.0",
   "description": "Alternative dashboard for Domoticz",
   "main": "index.js",
   "directories": {
@@ -12,7 +12,7 @@
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.9",
     "chart.js": "^4.6.2",
-    "chartjs-plugin-zoom": "^2.2.0",
+    "chartjs-plugin-zoom": "^3.0.2",
     "dayjs": "^1.11.23",
     "hammerjs": "^2.0.9",
     "handlebars": "^4.7.10",
