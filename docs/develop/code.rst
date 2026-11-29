@@ -66,7 +66,7 @@ Automated checks
 ----------------
 
 GitHub Actions runs formatting, unit/source tests and a production build on
-Node.js 20, 22 and 24. The PHP bridge/security suite runs on PHP 7.4 and 8.1
+Node.js 22 and 24. The PHP bridge/security suite runs on PHP 7.4 and 8.1
 through 8.5, and Playwright runs the browser suite in Chromium, Firefox and
 WebKit.
 

@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2086": "CI: the Node.js 20 job is removed from the test matrix, because package.json requires Node.js 22.18 or newer.",
     "4.2085": "Fix: the coin widget and the Spotify widget no longer start an extra refresh loop each time the block is drawn again, and stop refreshing when the block is gone.",
     "4.2084": "Cleanup: unused functions, a template component, commented-out code, an empty plugins stylesheet, the Flash color setting that did nothing and 28 unused translation keys are removed (no change in behaviour).",
     "4.2083": "Fixes: the Spotify widget escapes artist, track, album and playlist names, rain graphs are summed instead of averaged, the weather widget no longer shares its rain total through a global, and the log can no longer break its caller on circular objects.",

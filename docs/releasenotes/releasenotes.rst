@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2086 (29-11-2026)
+----------------------
+
+* **Code**
+
+- GitHub Actions: the unit tests and build now run on Node.js 22 and 24 only. Node.js 20 is end of life and package.json already requires 22.18 or newer.
+
 v4.2085 (29-11-2026)
 ----------------------
 
