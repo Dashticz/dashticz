@@ -127,7 +127,7 @@
     "postnl_status_atpickuppoint": "Prêt à être retiré",
     "postnl_status_problem": "Retardé",
     "postnl_unknown_sender": "Inconnu",
-    "postnl_not_configured": "Configurez votre compte PostNL, DHL et/ou DPD dans Paramètres -> Widgets -> PostNL.",
+    "postnl_not_configured": "Configurez votre compte PostNL, DHL et/ou DPD dans Paramètres -> Widgets -> Parcel Tracker.",
     "postnl_error": "Impossible de récupérer les envois PostNL.",
     "postnl_dhl_error": "Impossible de récupérer les envois DHL.",
     "postnl_dpd_error": "Impossible de récupérer les envois DPD.",
@@ -1028,7 +1028,7 @@
       "loading_images": "Chargement des images…",
       "no_custom_images": "Aucune image personnalisée trouvée.",
       "custom_images_error": "Impossible de charger les images personnalisées.",
-      "postnl_title": "PostNL",
+      "postnl_title": "Parcel Tracker",
       "postnl_description": "Envois PostNL, DHL et DPD entrants et sortants.",
       "hpilo_title": "HP iLO",
       "hpilo_description": "État du serveur HPE (alimentation, ventilateurs, températures) via iLO.",
@@ -1884,7 +1884,7 @@
       }
     },
     "postnl": {
-      "title": "PostNL",
+      "title": "Parcel Tracker",
       "postnl_username": "Adresse e-mail PostNL",
       "postnl_password": "Mot de passe PostNL",
       "dhl_username": "Adresse e-mail My DHL",

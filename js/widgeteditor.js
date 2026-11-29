@@ -34,8 +34,8 @@ var DashticzWidgetEditor = (function () {
     {
       id: 'postnl',
       blockKey: 'widget_postnl',
-      title: 'PostNL',
-      description: 'Incoming and sent PostNL, DHL and DPD shipments.',
+      title: 'Parcel Tracker',
+      description: 'Incoming and sent PostNL, DHL and DPD parcels.',
       icon: 'fas fa-box',
       width: 6,
       height: 160,

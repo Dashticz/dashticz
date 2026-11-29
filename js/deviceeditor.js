@@ -1491,7 +1491,7 @@ var DashticzDeviceEditor = (function () {
     var translatedTitles = {
       weather: t.weather_title || 'Weather',
       garbage: t.garbage_title || 'Garbage',
-      postnl: t.postnl_title || 'PostNL',
+      postnl: t.postnl_title || 'Parcel Tracker',
       hpilo: t.hpilo_title || 'HP iLO',
       spotify: t.spotify_title || 'Spotify',
       sonarr: t.sonarr_title || 'Sonarr',

@@ -123,7 +123,7 @@
     "postnl_status_atpickuppoint": "Klaar om op te halen",
     "postnl_status_problem": "Vertraagd",
     "postnl_unknown_sender": "Onbekend",
-    "postnl_not_configured": "Stel je PostNL-, DHL- en/of DPD-account in bij Instellingen -> Widgets -> PostNL.",
+    "postnl_not_configured": "Stel je PostNL-, DHL- en/of DPD-account in bij Instellingen -> Widgets -> Parcel Tracker.",
     "postnl_error": "Kan PostNL-zendingen niet ophalen.",
     "postnl_dhl_error": "Kan DHL-zendingen niet ophalen.",
     "postnl_dpd_error": "Kan DPD-zendingen niet ophalen.",
@@ -948,7 +948,7 @@
       "weather_description": "Weersverwachting via OpenWeather of Weather Underground.",
       "garbage_title": "Afval",
       "garbage_description": "Aankomende afvalinzamelingen.",
-      "postnl_title": "PostNL",
+      "postnl_title": "Parcel Tracker",
       "postnl_description": "Inkomende en verzonden PostNL-, DHL- en DPD-pakketten.",
       "hpilo_title": "HP iLO",
       "hpilo_description": "HPE-serverstatus (stroom, ventilatoren, temperaturen) via iLO.",
@@ -1141,7 +1141,7 @@
       "title": "Afval"
     },
     "postnl": {
-      "title": "PostNL",
+      "title": "Parcel Tracker",
       "postnl_username": "PostNL e-mailadres",
       "postnl_password": "PostNL wachtwoord",
       "dhl_username": "My DHL e-mailadres",

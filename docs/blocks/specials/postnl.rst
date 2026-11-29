@@ -1,16 +1,16 @@
 .. _postnl :
 
-PostNL
-======
+Parcel Tracker
+==============
 
-The PostNL widget shows your incoming and sent PostNL, DHL and/or DPD shipments
+The Parcel Tracker widget (block type ``postnl``, formerly the PostNL widget; ``parcels`` works as an alias) shows your incoming and sent PostNL, DHL and/or DPD shipments
 (Track & Trace) in one list, soonest first. Each line starts with a icon: a green truck for an incoming package, a blue paper plane for a sent
 package, and a grey open box for a delivered package. Nothing is shown when
 there are no shipments.
 
 PostNL has no public API. The widget logs in to your PostNL account server-side
 (``vendor/dashticz/postnl/index.php``), using the same unofficial login flow as
-the `domoticz_postnl <https://github.com/MadPatrick/domoticz_postnl>`_ plugin.
+the `domoticz_parcels <https://github.com/MadPatrick/domoticz_parcels>`_ plugin.
 If PostNL changes their login process, the widget may stop working.
 
 DHL
@@ -51,7 +51,7 @@ delivery attempt "Delayed".
 UPS is not supported: UPS has no consumer account feed that can be read
 without an interactive browser login.
 
-Add the widget via the Screen Editor: "Add items" -> Widgets -> PostNL, and
+Add the widget via the Screen Editor: "Add items" -> Widgets -> Parcel Tracker, and
 fill in the settings with the cog icon.
 
 Settings
@@ -102,5 +102,5 @@ Example
     config['dpd_password'] = 'secret';
     blocks['widget_postnl'] = {
       type: 'postnl',
-      title: 'PostNL'
+      title: 'Parcel Tracker'
     }

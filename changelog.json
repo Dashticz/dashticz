@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2089": "The PostNL widget is now called Parcel Tracker (PostNL, DHL and DPD). Existing configs keep working; the block type parcels works as an alias of postnl.",
     "4.2088": "Dependencies: chart.js 4.6.2, hammerjs 2.0.9, webpack 5.113 and a few build tools updated to their latest minor and patch versions; the bundle is rebuilt.",
     "4.2087": "Code: ESLint now fails on undefined variables and on constant expressions, so a typo in a variable name is caught by CI. The files declare the globals they use.",
     "4.2086": "CI: the Node.js 20 job is removed from the test matrix, because package.json requires Node.js 22.18 or newer.",

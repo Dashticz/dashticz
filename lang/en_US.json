@@ -127,7 +127,7 @@
     "postnl_status_atpickuppoint": "Ready for pickup",
     "postnl_status_problem": "Delayed",
     "postnl_unknown_sender": "Unknown",
-    "postnl_not_configured": "Configure your PostNL, DHL and/or DPD account in Settings -> Widgets -> PostNL.",
+    "postnl_not_configured": "Configure your PostNL, DHL and/or DPD account in Settings -> Widgets -> Parcel Tracker.",
     "postnl_error": "Unable to fetch PostNL shipments.",
     "postnl_dhl_error": "Unable to fetch DHL shipments.",
     "postnl_dpd_error": "Unable to fetch DPD shipments.",
@@ -950,8 +950,8 @@
       "weather_description": "Weather forecast via OpenWeather or Weather Underground.",
       "garbage_title": "Garbage",
       "garbage_description": "Upcoming waste collections.",
-      "postnl_title": "PostNL",
-      "postnl_description": "Incoming and sent PostNL, DHL and DPD shipments.",
+      "postnl_title": "Parcel Tracker",
+      "postnl_description": "Incoming and sent PostNL, DHL and DPD parcels.",
       "hpilo_title": "HP iLO",
       "hpilo_description": "HPE server status (power, fans, temperatures) via iLO.",
       "spotify_title": "Spotify",
@@ -1141,7 +1141,7 @@
       "title": "Garbage"
     },
     "postnl": {
-      "title": "PostNL",
+      "title": "Parcel Tracker",
       "postnl_username": "PostNL e-mail address",
       "postnl_password": "PostNL password",
       "dhl_username": "My DHL e-mail address",
