@@ -1,4 +1,4 @@
 {
-    "version": "4.2087",
-    "last_changes": "Code: ESLint now fails on undefined variables and on constant expressions, so a typo in a variable name is caught by CI. The files declare the globals they use."
+    "version": "4.2088",
+    "last_changes": "Dependencies: chart.js 4.6.2, hammerjs 2.0.9, webpack 5.113 and a few build tools updated to their latest minor and patch versions; the bundle is rebuilt."
 }

@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2088 (29-11-2026)
+----------------------
+
+* **Code**
+
+- Updated chart.js (4.6.2), hammerjs (2.0.9), @babel/core, @types/node, sass-loader and webpack (5.113) to their latest minor and patch versions, with a rebuilt dist/bundle.
+
 v4.2087 (29-11-2026)
 ----------------------
 
