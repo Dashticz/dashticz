@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2092": "Update @types/node to 26.6.11",
     "4.2091": "Complete German (de_DE) translation",
     "4.2090": "Update chartjs-plugin-zoom to 3.0.2",
     "4.2089": "The PostNL widget is now called Parcel Tracker (PostNL, DHL and DPD). Existing configs keep working; the block type parcels works as an alias of postnl.",

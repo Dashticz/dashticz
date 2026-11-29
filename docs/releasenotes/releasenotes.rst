@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2092 (29-11-2026)
+----------------------
+
+* **Dependencies**
+
+Updated @types/node to 26.6.11 (development dependency).
+
 v4.2091 (29-11-2026)
 ----------------------
 

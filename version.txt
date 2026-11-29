@@ -1,4 +1,4 @@
 {
-    "version": "4.2091",
-    "last_changes": "Complete German (de_DE) translation"
+    "version": "4.2092",
+    "last_changes": "Update @types/node to 26.6.11"
 }
