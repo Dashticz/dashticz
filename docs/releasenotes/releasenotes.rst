@@ -1,6 +1,16 @@
 Release Notes
 =============
 
+v4.2083 (29-11-2026)
+----------------------
+
+* **Fixes**
+
+- Spotify widget: artist, track, album, playlist and device names from Spotify are escaped before they are shown.
+- Graph: a rain sensor with a group-by and no explicit aggregate is summed instead of averaged (a misplaced bracket only handled counter sensors).
+- Weather widget: the daily rain total is a local variable instead of a global.
+- Log: Debug.log no longer throws on circular objects; a leftover console.log in the security panel is removed.
+
 v4.2082 (28-11-2026)
 ----------------------
 

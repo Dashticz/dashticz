@@ -1,5 +1,20 @@
 /* global SpotifyWebApi getRandomInt Cookies URLToArray language settings infoMessage*/
 var SpotifyModule = (function () {
+  // Names come from Spotify (and from other people's playlists): escape them
+  // before they go into HTML. Ids and URIs only keep their safe characters.
+  function _esc(value) {
+    return String(value === null || typeof value === 'undefined' ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function _id(value) {
+    return String(
+      value === null || typeof value === 'undefined' ? '' : value
+    ).replace(/[^A-Za-z0-9:_-]/g, '');
+  }
   var CUR_URI = window.location.href.split('#');
   var REDIRECT_URI = CUR_URI[0];
 
@@ -154,11 +169,11 @@ var SpotifyModule = (function () {
             ) {
               $('select.devices').append(
                 '<option value="' +
-                  devices[d]['id'] +
+                  _esc(devices[d]['id']) +
                   '" ' +
                   sel +
                   '>' +
-                  devices[d]['name'] +
+                  _esc(devices[d]['name']) +
                   '</option>'
               );
             }
@@ -200,26 +215,26 @@ var SpotifyModule = (function () {
           html += '<div class="spotlist">';
           html +=
             '<div class="col-xs-4" style="padding:0px;"><a onclick="SpotifyModule.getPlayList(\'' +
-            playlists.items[p]['owner']['id'] +
+            _id(playlists.items[p]['owner']['id']) +
             "','" +
-            playlists.items[p]['id'] +
+            _id(playlists.items[p]['id']) +
             '\');"><img src="' +
-            playlists.items[p]['images'][0]['url'] +
+            _esc(playlists.items[p]['images'][0]['url']) +
             '" /></a></div>';
           html += '<div class="col-xs-8 spotify-info" >';
           html +=
             '<a onclick="SpotifyModule.getPlayList(\'' +
-            playlists.items[p]['owner']['id'] +
+            _id(playlists.items[p]['owner']['id']) +
             "','" +
-            playlists.items[p]['id'] +
+            _id(playlists.items[p]['id']) +
             '\');">' +
-            playlists.items[p]['name'] +
+            _esc(playlists.items[p]['name']) +
             '</a><br />';
           html +=
             '<a onclick="SpotifyModule.getTrackList(\'' +
-            playlists.items[p]['owner']['id'] +
+            _id(playlists.items[p]['owner']['id']) +
             "','" +
-            playlists.items[p]['id'] +
+            _id(playlists.items[p]['id']) +
             "','" +
             columndiv +
             '\');"><em>Tracks: ' +
@@ -267,11 +282,11 @@ var SpotifyModule = (function () {
     var html = '';
     if (typeof item.album !== 'undefined') {
       html += '<div class="current_image">';
-      html += '<img src="' + item.album.images[0].url + '" />';
+      html += '<img src="' + _esc(item.album.images[0].url) + '" />';
       html += '</div>';
     } else {
       html += '<div class="current_image">';
-      html += '<img src="' + item.images[0].url + '" />';
+      html += '<img src="' + _esc(item.images[0].url) + '" />';
       html += '</div>';
     }
 
@@ -279,19 +294,19 @@ var SpotifyModule = (function () {
 
     if (typeof item.artists !== 'undefined') {
       html += '<div class="current_artist">';
-      html += item.artists[0].name;
+      html += _esc(item.artists[0].name);
       html += '</div>';
     }
 
     if (typeof item.name !== 'undefined') {
       html += '<div class="current_track">';
-      html += item.name;
+      html += _esc(item.name);
       html += '</div>';
     }
 
     if (typeof item.album !== 'undefined') {
       html += '<div class="current_album">';
-      html += '<em>' + item.album.name + '</em>';
+      html += '<em>' + _esc(item.album.name) + '</em>';
       html += '</div>';
     }
 
@@ -448,11 +463,11 @@ var SpotifyModule = (function () {
           html += '<div class="spottrack">';
           html +=
             '<div style="margin:10px;"><a onclick="SpotifyModule.getTrack(\'' +
-            tracks.items[t]['track']['uri'] +
+            _id(tracks.items[t]['track']['uri']) +
             '\');"><strong>' +
-            tracks.items[t]['track']['artists'][0]['name'] +
+            _esc(tracks.items[t]['track']['artists'][0]['name']) +
             '</strong><br />' +
-            tracks.items[t]['track']['name'] +
+            _esc(tracks.items[t]['track']['name']) +
             '</a></div>';
           html += '</div>';
           html += '</div>';

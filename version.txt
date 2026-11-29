@@ -1,4 +1,4 @@
 {
-    "version": "4.2082",
-    "last_changes": "Husqvarna widget: the pressed button now really stays lit for 10 seconds (it went out again after a moment)."
+    "version": "4.2083",
+    "last_changes": "Fixes: the Spotify widget escapes artist, track, album and playlist names, rain graphs are summed instead of averaged, the weather widget no longer shares its rain total through a global, and the log can no longer break its caller on circular objects."
 }

@@ -783,7 +783,6 @@ function prepareStart() {
           '<br>Check client_id in CONFIG.js.<br>Note: OAuth2 flow only is supported for Domoticz >=2023.2<br>';
       }
       throw new Error(err);
-      return;
     }
   }
 }

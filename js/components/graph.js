@@ -745,8 +745,7 @@ function groupData(graph, idx, data, labels) {
       add = false;
       break;
     default:
-      add =
-        graph.sensor === ('counter' || graph.sensor === 'rain') ? true : false;
+      add = graph.sensor === 'counter' || graph.sensor === 'rain';
       break;
   }
 
