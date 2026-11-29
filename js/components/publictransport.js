@@ -1,4 +1,4 @@
-/* global language, _CORS_PATH, moment, Dashticz, TemplateEngine, DT_function*/
+/* global language, _CORS_PATH, moment, Dashticz, TemplateEngine, DT_function isDefined isNumeric settings*/
 // eslint-disable-next-line no-unused-vars
 //find ovapi tpc codes via https://ovzoeker.nl
 //of: https://ovzoeker.nl/api/search?lat=0&lon=0&query=Amsterdam,%20ij

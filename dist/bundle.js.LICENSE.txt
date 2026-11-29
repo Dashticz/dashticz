@@ -5,14 +5,14 @@
   */
 
 /*!
- * @kurkle/color v0.3.4
+ * @kurkle/color v0.6.6
  * https://github.com/kurkle/color#readme
- * (c) 2024 Jukka Kurkela
+ * (c) 2026 Jukka Kurkela
  * Released under the MIT License
  */
 
 /*!
- * Chart.js v4.6.1
+ * Chart.js v4.6.2
  * https://www.chartjs.org
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
@@ -52,16 +52,16 @@
  */
 
 /*!
-* chartjs-plugin-zoom v2.2.0
-* https://www.chartjs.org/chartjs-plugin-zoom/2.2.0/
- * (c) 2016-2024 chartjs-plugin-zoom Contributors
+* chartjs-plugin-zoom v3.0.2
+* https://www.chartjs.org/chartjs-plugin-zoom/3.0.2/
+ * (c) 2016-2026 chartjs-plugin-zoom Contributors
  * Released under the MIT License
  */
 
-/*! Hammer.JS - v2.0.7 - 2016-04-22
- * http://hammerjs.github.io/
+/*! Hammer.JS - v2.0.9 - 2026-11-25
+ * https://hammerjs.github.io/
  *
- * Copyright (c) 2016 Jorik Tangelder;
+ * Copyright (c) 2026 Hammer.js contributors;
  * Licensed under the MIT license */
 
 /*! js-cookie v3.0.8 | MIT */

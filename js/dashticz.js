@@ -1,4 +1,4 @@
-/* global blocks settings DT_function Debug applyBlockTextStyle*/
+/* global blocks settings DT_function Debug applyBlockTextStyle language*/
 /*from domoticz-api.js*/
 /*global Domoticz*/
 

@@ -1,10 +1,7 @@
 {
   "editmode": {
-    "add_block": "Dodaj blok",
-    "add_plugin": "Dodaj wtyczkę",
     "clock": "Zegar",
     "currentweather_big": "Aktualna Pogoda (Duży)",
-    "edit": "Edycja",
     "news": "Wiadomości",
     "sunrise": "Wschód słońca"
   },
@@ -23,8 +20,7 @@
     "energy_totals": "Całkowite",
     "energy_usage": "Zużycie energii",
     "energy_usagetoday": "Zużycie energii dzisiaj",
-    "gas_usagetoday": "Zużycie gazu dzisiaj",
-    "temp_toon": "Salon"
+    "gas_usagetoday": "Zużycie gazu dzisiaj"
   },
   "graph": {
     "last_hours": "ostatnie godziny",
@@ -38,7 +34,6 @@
     "mediaplayer_nothing_playing": "Odtwarzanie wyłączone",
     "new_version": "Dostępna jest nowa wersja",
     "notifications_ns": "Powiadomienia dodane przez NS",
-    "scheduled": "Zaplanowane",
     "select": "Wybierz",
     "spotify_back_to_playlist": "Powrót do list odtwarzania",
     "spotify_select_device": "Wybierz urządzenie",
@@ -52,7 +47,6 @@
     "about": {
       "title": "Informacje"
     },
-    "blocksave": "Zapisz poniższy kod w pliku CONFIG.js, aby zastosować zmiany. Następnie przeładuj Dashticz.",
     "close": "Zamknij",
     "close_reload": "Zamknij i przeładuj!",
     "garbage": {
@@ -79,7 +73,6 @@
     "general": {
       "app_title": "Tytuł w pasku górnym",
       "auto_positioning": "Dodaj automatycznie wszystkie urządzenia",
-      "auto_positioning_help": "Jeśli nie chcesz konfigurować pozycjonowania w pliku CONFIG.JS, wybierz tę opcję",
       "dashticz_refresh": "Odświeżanie Daszticz (minuty)",
       "default_news_url": "Domyślny adres URL wiadomości",
       "disable_googleanalytics": "Wyłącz Google Analytics",
@@ -87,7 +80,6 @@
       "domoticz_ip": "Adres URL Domoticz",
       "domoticz_ip_help": "Wprowadź URL Domoticz, na przykład http://192.168.1.1:8080. Możesz dodać użytkownika i hasło, np. http://user:password@192.168.1.1:8080",
       "domoticz_refresh": "Odświeżanie Domoticz (sekundy)",
-      "hide_off_button": "Ukryj opcję wyłączania w przełącznikach wyboru",
       "last_update": "Pokaż godzinę/datę ostatniej aktualizacji",
       "login": "Zaloguj",
       "login_to_dashticz": "Logowanie do Dashticz",
@@ -98,10 +90,8 @@
       "pass_word": "Hasło",
       "room_plan": "Użyj planu pomieszczenia numer (0 - wszystkie)",
       "room_plan_help": "Podaj id planu pomieszczeń stworzonego w Domoticz, nie uzywaj z ulubionymi",
-      "selector_instead_of_buttons": "Lista wyboru zamiast przycisków",
       "title": "Ogólne",
       "use_favorites": "Tylko Ulubione urządzenia",
-      "use_favorites_help": "Używane wyłącznie przy autopozycjonowaniu",
       "user_name": "Nazwa użytkownika",
       "user_name_help": "Ustaw nazwę użytkownika i hasło Dashticz",
       "disable_update_check": "Disable update check",
@@ -121,8 +111,7 @@
       "dashticz_refresh_help": "The refresh rate of the Dashticz Dashboard",
       "domoticz_refresh_help": "The refresh rate of Dashticz to get information from Domoticz",
       "loginEnabled_help": "Enable if you want a login form to the Dashticz Dashboard",
-      "use_hidden": "Use hidden devices as well",
-      "use_hidden_help": "In Domoticz hidden devices start with $"
+      "use_hidden": "Use hidden devices as well"
     },
     "infosave": "Domyślnie ustawienia zapisywane są w przeglądarce. Wadą tej metody będzie działanie tylko w bieżącej przeglądarce. Jeśli nie jest to problemem, możesz kontynuować. W przeciwnym razie skopiuj poniższy kod do pliku CONFIG.JS, aby zachować ustawienia we wszystkich przeglądarkach i urządzeniach.",
     "localize": {
@@ -167,13 +156,11 @@
     "media": {
       "hide_mediaplayer": "Ukryj odtwarzacz, gdy jest wyłączony",
       "host_nzbget": "Ścieżka do NZBget",
-      "host_nzbget_help": "Jeśli używasz programu NZBget, wpisz adres IP i port, np .: http://192.168.1.32:8080",
       "sonarr_apikey": "Klucz API aplikacji Sonarr",
       "sonarr_maxitems": "Maksymalna liczba elementów w liście Sonarr",
       "sonarr_url": "Adres URL do Sonarr",
       "spot_clientid": "ClientID dla usługi Spotify",
       "switch_horizon": "Ścieżka do Ziggo/UPC Mediabox",
-      "switch_horizon_help": "Jeśli masz mediabox ZIGGO lub UPC (Horizon), skopiuj switch_horizon.php na serwer WWW wewnątrz sieci i zmień adres IP (urządzenia Horizon) w tym pliku.",
       "title": "Multimedia"
     },
     "save": "Zapisz",
@@ -192,8 +179,6 @@
       "standby_after": "Przejdź w tryb czuwania po (minuty, 0 = nigdy)",
       "title": "Ekran",
       "security_button_icons": "Icons instead of text on security switch",
-      "blink_color": "Kolor i moc krycia (RGBA)",
-      "blink_color_help": "Ustaw kolor błysku i krycie (czerwony, zielony, niebieski, alfa)",
       "start_page": "Numer strony początkowej (pierwsza strona = 1)",
       "enable_swiper": "Włącz Swiper",
       "enable_swiper_help": "0: Wyłącz przesuwnik; 1: Włącz na wąskich ekranach; 2: Włącz",
@@ -206,7 +191,6 @@
     },
     "weather": {
       "idx_moonpicture": "IDX dla obrazu księżyca",
-      "idx_moonpicture_help": "Zajrzyj na wiki, aby dowiedzieć się, jak dodać obraz aktualnej fazy księżyca.",
       "static_weathericons": "Używaj statycznych ikon pogody",
       "title": "Pogoda",
       "translate_windspeed": "Opisowe kierunki wiatru",
@@ -257,14 +241,8 @@
   },
   "weekdays": {
     "entire_day": "cały dzień",
-    "friday": "piątek",
-    "monday": "poniedziałek",
-    "saturday": "sobota",
-    "sunday": "niedziela",
-    "thursday": "czwartek",
     "today": "dzisiaj",
     "tomorrow": "jutro",
-    "tuesday": "wtorek",
     "wednesday": "środa"
   },
   "wind": {

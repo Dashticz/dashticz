@@ -1,4 +1,4 @@
-/* global Domoticz settings columns columns_standby blocks myswiper Dashticz DashticzGridLayout DashticzScreenSwitcher DashticzDeviceEditor DashticzWidgetEditor DT_function isCustomConfigMode standbyActive language */
+/* global Domoticz settings columns columns_standby blocks myswiper Dashticz DashticzGridLayout DashticzScreenSwitcher DashticzDeviceEditor DashticzWidgetEditor DT_function isCustomConfigMode standbyActive language configEditorUrl */
 /* global DashticzDeviceRules */
 // eslint-disable-next-line no-unused-vars
 var DashticzLayoutEditor = (function () {

@@ -1,6 +1,6 @@
 /* global toSlide getRandomInt settings infoMessage _DASHTICZ_VERSION _CORS_PATH Dashticz *
 /* from blocks.js */
-/* global convertBlock addBlock2Column*/
+/* global convertBlock addBlock2Column Debug Domoticz isDefined language*/
 /* from graph.js */
 /* global DT_graph */
 /* exported capitalizeFirstLetter addStyleAttribute choose createDelayedFunction*/
@@ -379,8 +379,6 @@ var DT_function = (function () {
         url +
         '" width="100%" height="100%" frameborder="0" allowtransparency="true"';
 
-      //    html += ' style="'+setHeight ? 'height: ' + myheight + '; ' : '';
-      //    html += '" onload="removeLoading()"';
       html += '></' + htmlel + '> ';
     }
     html += '</div>';

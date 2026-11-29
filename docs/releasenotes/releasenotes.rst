@@ -1,6 +1,81 @@
 Release Notes
 =============
 
+v4.2092 (29-11-2026)
+----------------------
+
+* **Dependencies**
+
+Updated @types/node to 26.6.11 (development dependency).
+
+v4.2091 (29-11-2026)
+----------------------
+
+* **Language**
+
+Added the missing German translations (1323 texts for the editors, widgets and settings). The remaining 23 option lists of the Device Editor still fall back to English.
+
+v4.2090 (29-11-2026)
+----------------------
+
+* **Dependencies**
+
+Updated chartjs-plugin-zoom to 3.0.2. Zooming and reset in graphs work as before.
+
+v4.2089 (29-11-2026)
+----------------------
+
+* **Changed**
+
+- The PostNL widget is now called Parcel Tracker, like the Domoticz plugin domoticz_parcels: it shows your PostNL, DHL and DPD parcels. The block type ``postnl`` and all settings keep working unchanged; ``parcels`` also works as a block type. The setting popup is now Settings -> Widgets -> Parcel Tracker.
+
+v4.2088 (29-11-2026)
+----------------------
+
+* **Code**
+
+- Updated chart.js (4.6.2), hammerjs (2.0.9), @babel/core, @types/node, sass-loader and webpack (5.113) to their latest minor and patch versions, with a rebuilt dist/bundle.
+
+v4.2087 (29-11-2026)
+----------------------
+
+* **Code**
+
+- ESLint: no-undef and no-constant-binary-expression are errors now instead of warnings. Every file lists the globals it uses in its /* global */ comment, so a typo in a variable name fails the lint check.
+
+v4.2086 (29-11-2026)
+----------------------
+
+* **Code**
+
+- GitHub Actions: the unit tests and build now run on Node.js 22 and 24 only. Node.js 20 is end of life and package.json already requires 22.18 or newer.
+
+v4.2085 (29-11-2026)
+----------------------
+
+* **Fixes**
+
+- Coin widget and Spotify widget: drawing the block again (for example after a screen change) no longer adds another refresh loop; the loop also stops when the block is gone.
+
+v4.2084 (29-11-2026)
+----------------------
+
+* **Code**
+
+- Removed the unused functions initMap, getMediaPlayer, addBlockClickFrame, createModalIframe and removeLoading, the never loaded components/template.js, blocks of commented-out code, the empty css/plugins.css (Morris and Spectrum styles) and the unused image img/moon/moon.0.png.
+- Removed the Flash color and opacity (blink_color) entry from Settings -> Screen: nothing read it.
+- Removed 28 translation keys that no code uses from all language files.
+
+v4.2083 (29-11-2026)
+----------------------
+
+* **Fixes**
+
+- Spotify widget: artist, track, album, playlist and device names from Spotify are escaped before they are shown.
+- Graph: a rain sensor with a group-by and no explicit aggregate is summed instead of averaged (a misplaced bracket only handled counter sensors).
+- Weather widget: the daily rain total is a local variable instead of a global.
+- Log: Debug.log no longer throws on circular objects; a leftover console.log in the security panel is removed.
+
 v4.2082 (28-11-2026)
 ----------------------
 

@@ -1,10 +1,7 @@
 {
   "editmode": {
-    "add_block": "Add block",
-    "add_plugin": "Add plugin",
     "clock": "Clock",
     "currentweather_big": "Current Weather (Big)",
-    "edit": "Edit",
     "news": "News",
     "sunrise": "Sunrise"
   },
@@ -23,8 +20,7 @@
     "energy_totals": "Total",
     "energy_usage": "Energy",
     "energy_usagetoday": "Energy today",
-    "gas_usagetoday": "Gas today",
-    "temp_toon": "Living room"
+    "gas_usagetoday": "Gas today"
   },
   "graph": {
     "last_hours": "last hours",
@@ -38,7 +34,6 @@
     "mediaplayer_nothing_playing": "Nothing is playing right now",
     "new_version": "New version is available",
     "notifications_ns": "notifications added by NS",
-    "scheduled": "Scheduled",
     "select": "Select",
     "spotify_back_to_playlist": "Back to playlists",
     "spotify_select_device": "Select device",
@@ -52,7 +47,6 @@
     "about": {
       "title": "Info"
     },
-    "blocksave": "Save the code below to your CONFIG.js to apply the changes. Reload Dashticz afterwards.",
     "close": "Close",
     "close_reload": "Close and reload!",
     "garbage": {
@@ -79,7 +73,6 @@
     "general": {
       "app_title": "App title",
       "auto_positioning": "Automatically add all devices",
-      "auto_positioning_help": "Don't want to configure positions in CONFIG.JS, select this option",
       "dashticz_refresh": "Refresh Dashticz (minutes)",
       "default_news_url": "Default news URL",
       "disable_googleanalytics": "Disable Google Analytics",
@@ -87,7 +80,6 @@
       "domoticz_ip": "Domoticz URL",
       "domoticz_ip_help": "Enter Domoticz url, for example: http://192.168.1.1:8080. You can also enter users and password, for example: http://user:password@192.168.1.1:8080",
       "domoticz_refresh": "Refresh Domoticz (seconds)",
-      "hide_off_button": "Hide off button at Selector Switches",
       "last_update": "Show last update time/date",
       "login": "Log in",
       "login_to_dashticz": "Dashticz Login",
@@ -98,10 +90,8 @@
       "pass_word": "Password",
       "room_plan": "Use room plan id (0 = all)",
       "room_plan_help": "Change to the id of the room plan you created in Domoticz, do not use with favorites",
-      "selector_instead_of_buttons": "Selector instead of buttons",
       "title": "General",
       "use_favorites": "Only use favorite devices",
-      "use_favorites_help": "Only used when using auto positioning",
       "user_name": "Username",
       "user_name_help": "Set Dashticz username and password",
       "disable_update_check": "Disable update check",
@@ -121,8 +111,7 @@
       "dashticz_refresh_help": "The refresh rate of the Dashticz Dashboard",
       "domoticz_refresh_help": "The refresh rate of Dashticz to get information from Domoticz",
       "loginEnabled_help": "Enable if you want a login form to the Dashticz Dashboard",
-      "use_hidden": "Use hidden devices as well",
-      "use_hidden_help": "In Domoticz hidden devices start with $"
+      "use_hidden": "Use hidden devices as well"
     },
     "infosave": "By default, settings are stored in your browser. Downside of this method is it will only work in your current browser. If that's not a problem, you can proceed. Otherwise, copy code below to your CONFIG.JS to keep settings across all browsers and devices.",
     "localize": {
@@ -167,13 +156,11 @@
     "media": {
       "hide_mediaplayer": "Hide mediaplayer when it's off",
       "host_nzbget": "NZBget Path",
-      "host_nzbget_help": "If you use NZBget, enter the ip-address and port, e.g.: http://192.168.1.32:8080",
       "sonarr_apikey": "Sonarr ApiKey",
       "sonarr_maxitems": "Sonarr max items in list",
       "sonarr_url": "Sonarr URL",
       "spot_clientid": "Spotify ClientID",
       "switch_horizon": "Ziggo/UPC Mediabox Path",
-      "switch_horizon_help": "If you have a mediabox from ZIGGO or UPC (Horizon), copy switch_horizon.php on a webserver inside your network and change the IP (of Horizon) inside this file.",
       "title": "Media"
     },
     "save": "Save",
@@ -192,8 +179,6 @@
       "standby_after": "Standby after (minutes, 0 = never)",
       "title": "Screen",
       "security_button_icons": "Icons instead of text on security switch",
-      "blink_color": "Barva bliskavice in motnost (RGBA)",
-      "blink_color_help": "Nastavi barvo in motnost bliskavice (rdeča, zelena, modra, alfa)",
       "start_page": "Številka začetne strani (prva stran = 1)",
       "enable_swiper": "Omogoči Swiper",
       "enable_swiper_help": "0: Onemogoči swiper; 1: omogoči na ozkih zaslonih; 2: Omogoči",
@@ -206,7 +191,6 @@
     },
     "weather": {
       "idx_moonpicture": "IDX of moonpicture",
-      "idx_moonpicture_help": "Take a look at the wiki to learn how to add an image of the current moon phase.",
       "static_weathericons": "Use static weather icons",
       "title": "Weather",
       "translate_windspeed": "Translate wind speed",
@@ -257,14 +241,8 @@
   },
   "weekdays": {
     "entire_day": "Entire day",
-    "friday": "Friday",
-    "monday": "Monday",
-    "saturday": "Saturday",
-    "sunday": "Sunday",
-    "thursday": "Thursday",
     "today": "Today",
     "tomorrow": "tomorrow",
-    "tuesday": "Tuesday",
     "wednesday": "Wednesday"
   },
   "wind": {

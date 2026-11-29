@@ -1,4 +1,4 @@
-/* global Dashticz StationClock settings*/
+/* global Dashticz StationClock settings language*/
 
 function clockDefaultSizeScale() {
   var cfg = {

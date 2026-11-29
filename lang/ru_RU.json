@@ -1,10 +1,7 @@
 {
   "editmode": {
-    "add_block": "Добавить блок",
-    "add_plugin": "Добавить плагин",
     "clock": "Часы",
     "currentweather_big": "Текущая погода (Крупно)",
-    "edit": "Редактировать",
     "news": "Новости",
     "sunrise": "Восход"
   },
@@ -23,8 +20,7 @@
     "energy_totals": "Всего",
     "energy_usage": "электроэнергии",
     "energy_usagetoday": "электроэнергии сегодня",
-    "gas_usagetoday": "газа сегодня",
-    "temp_toon": "Гостиная"
+    "gas_usagetoday": "газа сегодня"
   },
   "graph": {
     "last_hours": "за последние часы",
@@ -38,7 +34,6 @@
     "mediaplayer_nothing_playing": "Ничего не проигрывается в данный момент",
     "new_version": "Доступна новая версия",
     "notifications_ns": "Уведомления, добавленные NS",
-    "scheduled": "Запланированные",
     "select": "Выбрать",
     "spotify_back_to_playlist": "Назад в плейлисты",
     "spotify_select_device": "Выбрать устройство",
@@ -52,7 +47,6 @@
     "about": {
       "title": "Информация"
     },
-    "blocksave": "Сохраните приведённый ниже код в CONFIG.js для применения изменений. Затем перезапустите Dashticz.",
     "close": "Закрыть",
     "close_reload": "Закрыть и перезагрузить!",
     "garbage": {
@@ -79,7 +73,6 @@
     "general": {
       "app_title": "Заголовок приложения",
       "auto_positioning": "Автоматически добавлять все устройства",
-      "auto_positioning_help": "Выберите эту опцию, если не хотите настраивать позиции в CONFIG.JS",
       "dashticz_refresh": "Обновление Dashticz (в минутах)",
       "default_news_url": "URL-адрес новостей по умолчанию",
       "disable_googleanalytics": "Отключить Google Analytics",
@@ -87,7 +80,6 @@
       "domoticz_ip": "URL-адрес Domoticz",
       "domoticz_ip_help": "Введите Domoticz URL, например: http://192.168.1.1:8080. Вы также можете указать имя пользователя и пароль, например: http://user:password@192.168.1.1:8080",
       "domoticz_refresh": "Обновление Domoticz (в секундах)",
-      "hide_off_button": "Скрыть кнопку выключения в выпадающем списке",
       "last_update": "Показать время/дату последнего обновления",
       "login": "Войти",
       "login_to_dashticz": "Логин для Dashticz",
@@ -98,10 +90,8 @@
       "pass_word": "Пароль",
       "room_plan": "Используйте ID плана помещения (0 = все)",
       "room_plan_help": "Измените на ID плана помещения, который вы создали в Domoticz, не используйте с избранными",
-      "selector_instead_of_buttons": "Выпадающий список вместо кнопок",
       "title": "Общие",
       "use_favorites": "Использовать только избранные устройства",
-      "use_favorites_help": "Используется только при авто-позиционировании",
       "user_name": "Имя пользователя",
       "user_name_help": "Задайте имя пользователя и пароль для Dashticz",
       "disable_update_check": "Disable update check",
@@ -121,8 +111,7 @@
       "dashticz_refresh_help": "The refresh rate of the Dashticz Dashboard",
       "domoticz_refresh_help": "The refresh rate of Dashticz to get information from Domoticz",
       "loginEnabled_help": "Enable if you want a login form to the Dashticz Dashboard",
-      "use_hidden": "Use hidden devices as well",
-      "use_hidden_help": "In Domoticz hidden devices start with $"
+      "use_hidden": "Use hidden devices as well"
     },
     "infosave": "По умолчанию настройки хранятся в Вашем браузере. Недостатком этого метода является то, что он будет работать только в текущем браузере. Если это не проблема, Вы можете продолжить. В противном случае скопируйте код ниже в CONFIG.JS для сохранения настроек во всех браузерах и устройствах.",
     "localize": {
@@ -167,13 +156,11 @@
     "media": {
       "hide_mediaplayer": "Скрывать выключенный медиаплеер",
       "host_nzbget": "Путь до NZBget",
-      "host_nzbget_help": "Если Вы используете NZBget, введите IP-адрес и порт, например: http://192.168.1.32:8080",
       "sonarr_apikey": "Sonarr API-ключ",
       "sonarr_maxitems": "Sonarr максимальное количество элементов в списке ",
       "sonarr_url": "Sonarr URL-адрес",
       "spot_clientid": "ID клиента в Spotify",
       "switch_horizon": "Путь до медиаплеера Ziggo/UPC",
-      "switch_horizon_help": "Если у Вас есть медиаплеер от ZIGGO или UPC (Horizon), скопируйте switch_horizon.php на веб-сервер внутри Вашей локальной сети и измените IP-адрес Horizon'а внутри этого файла.",
       "title": "Медиа"
     },
     "save": "Сохранить",
@@ -192,8 +179,6 @@
       "standby_after": "Выключить через (минут, 0 = никогда)",
       "title": "Интерфейс",
       "security_button_icons": "Icons instead of text on security switch",
-      "blink_color": "Цвет вспышки и непрозрачность (RGBA)",
-      "blink_color_help": "Установите цвет вспышки и непрозрачность (красный, зеленый, синий, альфа)",
       "start_page": "Номер стартовой страницы (Первая страница = 1)",
       "enable_swiper": "Включить Swiper",
       "enable_swiper_help": "0: отключить swiper; 1: включить на узких экранах; 2: Включить",
@@ -206,7 +191,6 @@
     },
     "weather": {
       "idx_moonpicture": "IDX картинки луны",
-      "idx_moonpicture_help": "Взгляните в wiki, чтобы узнать, как добавить изображение текущей фазы луны.",
       "static_weathericons": "Использовать статичные значки погоды",
       "title": "Погода",
       "translate_windspeed": "Преобразование скорости ветра",
@@ -257,14 +241,8 @@
   },
   "weekdays": {
     "entire_day": "Весь день",
-    "friday": "Пятница",
-    "monday": "Понедельник",
-    "saturday": "Суббота",
-    "sunday": "Воскресенье",
-    "thursday": "Четверг",
     "today": "Cегодня",
     "tomorrow": "завтра",
-    "tuesday": "Вторник",
     "wednesday": "Среда"
   },
   "wind": {

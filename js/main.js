@@ -1,5 +1,5 @@
 /* eslint-disable no-prototype-builtins */
-/* global getAllDevicesHandler objectlength config initVersion loadSettings settings getLocationParameters _DASHTICZ_VERSION _LOADER_CACHE_BUST*/
+/* global getAllDevicesHandler objectlength config initVersion loadSettings settings getLocationParameters _DASHTICZ_VERSION _LOADER_CACHE_BUST DashticzScreenSwitcher DashticzTopbar beforeFirstRenderHook bootstrap loadScript loadScripts*/
 /* global sessionValid moment getBlock DT_function*/
 /* global Swiper Debug*/
 
@@ -7,7 +7,6 @@
 /* global switchSecurity*/
 
 /*from blocks.js*/
-/*global initMap */
 /* global Dashticz DashticzGridLayout Domoticz DT_secpanel*/
 var language = {};
 // eslint-disable-next-line no-unused-vars
@@ -709,23 +708,6 @@ function prepareStart() {
       if (settings['security_panel_lock'])
         Domoticz.subscribe('_secstatus', true, checkSecurityStatus);
       sessionvalid = sessionValid();
-      /*
-      if (
-        typeof settings['gm_api'] !== 'undefined' &&
-        settings['gm_api'] !== '' &&
-        settings['gm_api'] !== 0
-      ) {
-        return $.ajax({
-          url:
-            'https://maps.googleapis.com/maps/api/js?key=' + settings['gm_api'],
-          dataType: 'script',
-          cache: true,
-        }).done(function () {
-          setTimeout(function () {
-            initMap();
-          }, 2000);
-        });
-      }*/
     })
     .then(function () {
       if (sessionvalid) {
@@ -783,7 +765,6 @@ function prepareStart() {
           '<br>Check client_id in CONFIG.js.<br>Note: OAuth2 flow only is supported for Domoticz >=2023.2<br>';
       }
       throw new Error(err);
-      return;
     }
   }
 }
@@ -1602,11 +1583,6 @@ function infoMessage(sub, msg, timeOut) {
       $('.update').fadeOut();
     }, timeOut);
   }
-}
-
-// eslint-disable-next-line no-unused-vars
-function removeLoading() {
-  $('#loadingMessage').css('display', 'none');
 }
 
 function disableStandby() {

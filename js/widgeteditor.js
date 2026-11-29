@@ -1,4 +1,4 @@
-/* global settings columns columns_standby blocks screens standby_screen language DashticzScreenSwitcher standbyActive DashticzLayoutEditor DT_function DashticzDeviceEditor */
+/* global settings columns columns_standby blocks screens standby_screen language DashticzScreenSwitcher standbyActive DashticzLayoutEditor DT_function DashticzDeviceEditor DT_simpleblock DT_streamplayer configEditorUrl */
 // eslint-disable-next-line no-unused-vars
 var DashticzWidgetEditor = (function () {
   'use strict';
@@ -34,8 +34,8 @@ var DashticzWidgetEditor = (function () {
     {
       id: 'postnl',
       blockKey: 'widget_postnl',
-      title: 'PostNL',
-      description: 'Incoming and sent PostNL, DHL and DPD shipments.',
+      title: 'Parcel Tracker',
+      description: 'Incoming and sent PostNL, DHL and DPD parcels.',
       icon: 'fas fa-box',
       width: 6,
       height: 160,

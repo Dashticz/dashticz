@@ -1,3 +1,4 @@
+/* global settings */
 var DashticzTopbar = (function () {
   'use strict';
 

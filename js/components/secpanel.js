@@ -137,7 +137,6 @@ var DT_secpanel = {
         }
       })
       .catch(function (data) {
-        console.log(data);
         switch (data.status) {
           case 401:
             DT_secpanel.ShowMsg('401: UNAUTHORISED');

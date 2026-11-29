@@ -1,5 +1,5 @@
 /* eslint-disable no-debugger */
-/*global getBlockTypesBlock, language, settings*/
+/*global getBlockTypesBlock, language, settings DashticzDeviceRules*/
 /*global Dashticz, DashticzLayoutEditor, DT_function, Domoticz, Debug */
 /*global moment, number_format */
 /*from bundle.js*/
@@ -16,7 +16,7 @@
 /*global google*/
 /*from config.js (or main.js)*/
 /*global blocks*/
-/* exported getSecurityBlock getMediaPlayer getSelectorSwitch*/
+/* exported getSecurityBlock getSelectorSwitch*/
 
 var alldevices = 'initial value';
 
@@ -686,8 +686,6 @@ function getBlockClick(block, selector) {
         .addClass('hover')
         .off('click')
         .on('click', function () {
-          /*          if (target === '_blank') window.open(block.link);
-          else if (target === 'iframe') addBlockClickFrame(block);*/
           DT_function.clickHandler({ block: block });
         });
     }
@@ -699,8 +697,6 @@ function getBlockClick(block, selector) {
         .addClass('hover')
         .off('click')
         .on('click', function () {
-          /*          if (target === '_blank') window.open(block.link);
-          else if (target === 'iframe') addBlockClickFrame(block);*/
           DT_function.clickHandler({ block: block });
         });
     }
@@ -732,34 +728,6 @@ function getBlockClick(block, selector) {
         });
     }
   }
-}
-
-// eslint-disable-next-line no-unused-vars
-function addBlockClickFrame(block) {
-  var idx = block.idx;
-  var link = block.link;
-  $('#button_' + idx).remove();
-  var html =
-    '<div class="modal fade" id="button_' +
-    idx +
-    '" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">';
-  html += '<div class="modal-dialog">';
-  html += '<div class="modal-content">';
-  html += '<div class="modal-header">';
-  html +=
-    '<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>';
-  html += '</div>';
-  html += '<div class="modal-body">';
-  html +=
-    '<iframe src="' +
-    link +
-    '" width="100%" height="570" frameborder="0" allowtransparency="true"></iframe> ';
-  html += '</div>';
-  html += '</div>';
-  html += '</div>';
-  html += '</div>';
-  $('body').append(html);
-  $('#button_' + idx).modal('show');
 }
 
 /**
@@ -1514,17 +1482,6 @@ function playAudio(file) {
   play();
 }
 
-/*Todo: make map a regular block*/
-// eslint-disable-next-line no-unused-vars
-function initMap() {
-  if ($('#trafficm').length > 0) {
-    showMap('trafficm');
-    setInterval(function () {
-      showMap('trafficm');
-    }, 60000 * 5);
-  }
-}
-
 function showMap(mapid, map) {
   if (
     typeof settings['gm_api'] == 'undefined' ||
@@ -1682,24 +1639,6 @@ function getBlockTitle(block) {
     block.protoBlock && block.protoBlock.title,
     block.device && block.device.Name
   );
-}
-
-function getMediaPlayer(block) {
-  var html = '';
-  var device = block.device;
-  if (device['HardwareType'] == 'Kodi Media Server')
-    html += iconORimage(block, '', 'kodi.png', 'on icon', '', 2);
-  else html += iconORimage(block, 'fas fa-film', '', 'on icon', '', 2);
-  html += '<div class="col-xs-10 col-data">';
-  html += '<strong class="title">' + block.title + '</strong><br />';
-  if (device['Data'] === '') {
-    device['Data'] = language.misc.mediaplayer_nothing_playing;
-    if (settings['hide_mediaplayer'] == 1) $('div.block_' + block.key).hide();
-  } else {
-    $('div.block_' + block.key).show();
-  }
-  html += '<span class="value h4">' + device['Data'] + '</span>';
-  return html;
 }
 
 function getSelectorSwitch(block) {

@@ -1,4 +1,4 @@
-/* global Domoticz settings columns columns_standby blocks blocktypes screens standby_screen DashticzScreenSwitcher standbyActive language getBlockTypesBlock DashticzLayoutEditor DashticzDeviceRules DT_function b64_to_utf8 */
+/* global Domoticz settings columns columns_standby blocks blocktypes screens standby_screen DashticzScreenSwitcher standbyActive language getBlockTypesBlock DashticzLayoutEditor DashticzDeviceRules DT_function b64_to_utf8 DT_lms_api DT_simpleblock DashticzWidgetEditor _PHP_INSTALLED config configEditorUrl widgetEditorTranslations */
 // eslint-disable-next-line no-unused-vars
 var DashticzDeviceEditor = (function () {
   'use strict';
@@ -1491,7 +1491,7 @@ var DashticzDeviceEditor = (function () {
     var translatedTitles = {
       weather: t.weather_title || 'Weather',
       garbage: t.garbage_title || 'Garbage',
-      postnl: t.postnl_title || 'PostNL',
+      postnl: t.postnl_title || 'Parcel Tracker',
       hpilo: t.hpilo_title || 'HP iLO',
       spotify: t.spotify_title || 'Spotify',
       sonarr: t.sonarr_title || 'Sonarr',

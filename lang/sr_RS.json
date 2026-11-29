@@ -1,10 +1,7 @@
 {
   "editmode": {
-    "add_block": "Dodaj blok",
-    "add_plugin": "Dodaj plugin",
     "clock": "Časovnik",
     "currentweather_big": "Trenutni vremenski uslovi (Veliki)",
-    "edit": "Uredi",
     "news": "Novosti",
     "sunrise": "Izlazak Sunca"
   },
@@ -23,8 +20,7 @@
     "energy_totals": "Ukupno",
     "energy_usage": "Energija",
     "energy_usagetoday": "Energija danas",
-    "gas_usagetoday": "Gas danas",
-    "temp_toon": "Dnevna soba"
+    "gas_usagetoday": "Gas danas"
   },
   "graph": {
     "last_hours": "poslednjih sati",
@@ -38,7 +34,6 @@
     "mediaplayer_nothing_playing": "Trenutno se ništa ne reprodukuje",
     "new_version": "Dostupna je nova verzija",
     "notifications_ns": "obaveštenja dodao NS",
-    "scheduled": "Planirano",
     "select": "Izaberite",
     "spotify_back_to_playlist": "Nazad na spisak numera",
     "spotify_select_device": "Izaberi uređaj",
@@ -52,7 +47,6 @@
     "about": {
       "title": "Info"
     },
-    "blocksave": "Sačuvajte kod ispod u Vaš CONFIG.js da primenite promene. Ponovo učitati Dashticz nakon toga.",
     "close": "Zatvori",
     "close_reload": "Zatvori i ponovo učitaj!",
     "garbage": {
@@ -79,7 +73,6 @@
     "general": {
       "app_title": "Ime aplikacije",
       "auto_positioning": "Automatski dodaj sve uređaje",
-      "auto_positioning_help": "Ne želite da konfigurišete pozicije u CONFIG.JS, izaberite ovu opciju",
       "dashticz_refresh": "Osveži Dashticz (minuta)",
       "default_news_url": "Podrazumevani URL vesti",
       "disable_googleanalytics": "Onemogućite Google Analytics",
@@ -87,7 +80,6 @@
       "domoticz_ip": "URL adresa Domoticz-a",
       "domoticz_ip_help": "Unesite URL adresu Domoticz-a, na primer: http://192.168.1.1:8080. Možete uneti korisnika i lozinke, na primer: http://user:password@192.168.1.1:8080",
       "domoticz_refresh": "Osveži Domoticz (u sekundama)",
-      "hide_off_button": "Sakrij dugme za isključivanje u Selektoru Prekidača",
       "last_update": "Prikaži datum i vreme poslednjeg ažuriranja",
       "login": "Prijavi se",
       "login_to_dashticz": "Prijava u Dashticz",
@@ -98,10 +90,8 @@
       "pass_word": "Lozinka",
       "room_plan": "Koristi ID plana sobe (0 = sve)",
       "room_plan_help": "Promeni u ID plana sobe koji je kreiran u Domoticz-u, ne koristiti zajedno sa \"omiljenim lokacijama\"",
-      "selector_instead_of_buttons": "Birač umesto dugmića",
       "title": "Opšte",
       "use_favorites": "Koristite samo omiljene uređaje",
-      "use_favorites_help": "Koristi se samo kada se koristi automatsko pozicioniranje",
       "user_name": "Korisničko ime",
       "user_name_help": "Postavi Dashticz korisničko ime i lozinku",
       "disable_update_check": "Disable update check",
@@ -121,8 +111,7 @@
       "dashticz_refresh_help": "The refresh rate of the Dashticz Dashboard",
       "domoticz_refresh_help": "The refresh rate of Dashticz to get information from Domoticz",
       "loginEnabled_help": "Enable if you want a login form to the Dashticz Dashboard",
-      "use_hidden": "Use hidden devices as well",
-      "use_hidden_help": "In Domoticz hidden devices start with $"
+      "use_hidden": "Use hidden devices as well"
     },
     "infosave": "Po podrazumevanim postavkama, postavke se skladište u vašem pregledaču. Negativna strana ove metode je da će raditi samo u trenutnom pregledaču. Ako to nije problem, možete nastaviti. U suprotnom, kopirajte kôd ispod u vaš CONFIG.JS da bi ste zadržali postavke za sve pregledače i uređaje.",
     "localize": {
@@ -167,13 +156,11 @@
     "media": {
       "hide_mediaplayer": "Sakrij mediaplayer kada je isključen",
       "host_nzbget": "NZBget putanja",
-      "host_nzbget_help": "Ako koristite NZBget, unesite ip adresu i port, npr: http://192.168.1.32:8080",
       "sonarr_apikey": "Sonarr Api Ključ",
       "sonarr_maxitems": "Maksimalni broj stavki u Sonarr listi",
       "sonarr_url": "Sonarr URL adresa",
       "spot_clientid": "Spotify ClientID",
       "switch_horizon": "Ziggo/UPC Mediabox putanja",
-      "switch_horizon_help": "Ako imate mediabox iz ZIGGO-a ili UPC-a (Horizon), kopirajte \"switch_horizon.php\" na veb server unutar vaše mreže i promenite IP (za Horizon) unutar ove datoteke.",
       "title": "Mediji"
     },
     "save": "Sačuvaj",
@@ -192,8 +179,6 @@
       "standby_after": "Idi u stanje pripravnosti nakon (minuta, 0 = nikada)",
       "title": "Ekran",
       "security_button_icons": "Icons instead of text on security switch",
-      "blink_color": "Фласх боја и непрозирност (РГБА)",
-      "blink_color_help": "Подеси боју и непрозирност блица (црвена, зелена, плава, алфа)",
       "start_page": "Број почетне странице (прва страница = 1)",
       "enable_swiper": "Омогући Свипер",
       "enable_swiper_help": "0: Онемогућите клизач; 1: Омогућавање на уским екранима; 2: Омогући",
@@ -206,7 +191,6 @@
     },
     "weather": {
       "idx_moonpicture": "IDX slike meseca",
-      "idx_moonpicture_help": "Pogledajte wiki da biste saznali kako da dodate sliku trenutne Mesečeve mene.",
       "static_weathericons": "Koristite statične ikone vremenske prognoze",
       "title": "Trenutni vremenski uslovi",
       "translate_windspeed": "Prevedi brzinu vetra",
@@ -257,14 +241,8 @@
   },
   "weekdays": {
     "entire_day": "Čitav dan",
-    "friday": "Petak",
-    "monday": "Ponedeljak",
-    "saturday": "Subota",
-    "sunday": "Nedelja",
-    "thursday": "Četvrtak",
     "today": "Danas",
     "tomorrow": "sutra",
-    "tuesday": "Utorak",
     "wednesday": "Sreda"
   },
   "wind": {

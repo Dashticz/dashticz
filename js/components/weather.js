@@ -559,6 +559,7 @@ var DT_weather = (function () {
     var currentDay,
       dayTempMin,
       dayTempMax,
+      dayRain,
       dayDescription,
       dayWindDeg,
       dayWindGust,

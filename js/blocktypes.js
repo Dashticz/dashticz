@@ -542,8 +542,6 @@ SwitchType['Media Player'] = {
   hidden: function (device) {
     return settings['hide_mediaplayer'] && !device.Data;
   },
-
-  //  handler: getMediaPlayer
 };
 
 SwitchType['Selector'] = {

@@ -1,4 +1,4 @@
-/* global Dashticz DT_function settings */
+/* global Dashticz DT_function settings Domoticz */
 //# sourceURL=js/components/f1.js
 /* F1 widget: shows the upcoming Formula 1 race weekend, based on the
  * domoticz_F1 plugin (https://github.com/MadPatrick/domoticz_F1). It is
