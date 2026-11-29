@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2091 (29-11-2026)
+----------------------
+
+* **Language**
+
+Added the missing German translations (1323 texts for the editors, widgets and settings). The remaining 23 option lists of the Device Editor still fall back to English.
+
 v4.2090 (29-11-2026)
 ----------------------
 
