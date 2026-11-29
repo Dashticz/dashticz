@@ -6,10 +6,17 @@ var COIN_REFRESH_MS = 60000;
 var COIN_SYMBOLS = { EUR: '€', GBP: '£', USD: '$' };
 
 // eslint-disable-next-line no-unused-vars
+// One refresh timer per coin: drawing the block again replaces the timer
+// instead of adding a second loop, and the loop ends when the block is gone.
+var coinTimers = {};
+
 function getCoin(coin) {
+  var key = coin['key'];
+  clearTimeout(coinTimers[key]);
   appendCoin(coin);
-  setTimeout(function () {
-    getCoin(coin);
+  coinTimers[key] = setTimeout(function () {
+    if ($('.coins-' + key).length) getCoin(coin);
+    else delete coinTimers[key];
   }, COIN_REFRESH_MS);
 }
 

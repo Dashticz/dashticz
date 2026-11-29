@@ -1,4 +1,4 @@
 {
-    "version": "4.2084",
-    "last_changes": "Cleanup: unused functions, a template component, commented-out code, an empty plugins stylesheet, the Flash color setting that did nothing and 28 unused translation keys are removed (no change in behaviour)."
+    "version": "4.2085",
+    "last_changes": "Fix: the coin widget and the Spotify widget no longer start an extra refresh loop each time the block is drawn again, and stop refreshing when the block is gone."
 }

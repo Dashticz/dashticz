@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2085 (29-11-2026)
+----------------------
+
+* **Fixes**
+
+- Coin widget and Spotify widget: drawing the block again (for example after a screen change) no longer adds another refresh loop; the loop also stops when the block is gone.
+
 v4.2084 (29-11-2026)
 ----------------------
 

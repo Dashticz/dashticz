@@ -10,12 +10,21 @@ function load() {
   const requests = [];
   const mounted = {};
   const timers = [];
+  const cleared = [];
+  const callbacks = [];
   const context = {
     requests,
     mounted,
     timers,
+    cleared,
+    callbacks,
+    present: true,
     number_format: (value, decimals) => Number(value).toFixed(decimals),
-    setTimeout: (fn, ms) => timers.push(ms),
+    setTimeout: (fn, ms) => {
+      callbacks.push(fn);
+      return timers.push(ms);
+    },
+    clearTimeout: (id) => cleared.push(id),
     $: Object.assign(
       (selector) => {
         if (typeof selector === 'string' && selector[0] === '<') {
@@ -30,7 +39,12 @@ function load() {
             },
           };
         }
-        return { html: (html) => (mounted[selector] = html) };
+        return {
+          html: (html) => (mounted[selector] = html),
+          get length() {
+            return context.present ? 1 : 0;
+          },
+        };
       },
       {
         getJSON: (url, callback) => requests.push({ url, callback }),
@@ -72,4 +86,24 @@ test('a response without a price leaves the block unchanged', () => {
   ctx.getCoin({ key: 'bitcoin', currency: 'EUR' });
   ctx.requests[0].callback({});
   assert.equal(ctx.mounted['.coins-bitcoin'], undefined);
+});
+
+test('drawing a coin again replaces its refresh timer', () => {
+  const ctx = load();
+  ctx.getCoin({ key: 'bitcoin', currency: 'EUR' });
+  ctx.getCoin({ key: 'bitcoin', currency: 'EUR' });
+  assert.equal(ctx.cleared.length, 2);
+  assert.equal(ctx.cleared[1], 1);
+});
+
+test('the refresh loop stops when the coin block is gone', () => {
+  const ctx = load();
+  ctx.getCoin({ key: 'bitcoin', currency: 'EUR' });
+  ctx.present = false;
+  ctx.callbacks[0]();
+  assert.equal(ctx.requests.length, 1);
+  ctx.present = true;
+  ctx.getCoin({ key: 'ethereum', currency: 'EUR' });
+  ctx.callbacks[1]();
+  assert.equal(ctx.requests.length, 3);
 });

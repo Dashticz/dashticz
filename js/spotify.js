@@ -1,5 +1,6 @@
 /* global SpotifyWebApi getRandomInt Cookies URLToArray language settings infoMessage*/
 var SpotifyModule = (function () {
+  var dataTimer = null;
   // Names come from Spotify (and from other people's playlists): escape them
   // before they go into HTML. Ids and URIs only keep their safe characters.
   function _esc(value) {
@@ -91,7 +92,14 @@ var SpotifyModule = (function () {
       html += '</div>';
       $(columndiv).append(html);
       _getMe();
-      setInterval(function () {
+      // One poll timer: drawing the block again replaces it, and it stops
+      // when the block is gone.
+      clearInterval(dataTimer);
+      dataTimer = setInterval(function () {
+        if (!$(columndiv + ' #current').length) {
+          clearInterval(dataTimer);
+          return;
+        }
         _getData(columndiv, random);
       }, 2000);
     } else if (!settings['spot_clientid']) {
