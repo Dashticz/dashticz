@@ -233,8 +233,6 @@ function getCalendarData(key, calendars, isnew, ishol) {
  * @param {string}  key  The block name of the calendar.
  */
 function generateAgenda(opt, key) {
-  //  createModalIframe(key);
-
   templateEngine.load('calendar_' + opt).then(function (template) {
     var data = {
       maxitems: cal[key].maxitems,
@@ -511,13 +509,6 @@ function makeUrl(key, url) {
  * Creates the modal Dialog to show the url after clicking on the calendar.
  * @param {string}  key  The block name of the calendar.
  */
-function createModalIframe(key) {
-  $('#agenda-modal_' + key).remove();
-  templateEngine.load('calendar_modal_iframe').then(function (template) {
-    $('body').append(template({ key: key, url: cal[key].url }));
-  });
-}
-
 /**
  * Converts a DateTime format to a Date only format.
  * @param {string}  f  The input DateTime format.

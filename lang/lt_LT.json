@@ -1,10 +1,7 @@
 {
   "editmode": {
-    "add_block": "Pridėti bloką",
-    "add_plugin": "Pridėti įskiepį",
     "clock": "Laikrodis",
     "currentweather_big": "Oras dabar(didelis)",
-    "edit": "Redaguoti",
     "news": "Naujienos",
     "sunrise": "Saulėtekis"
   },
@@ -23,8 +20,7 @@
     "energy_totals": "Iš viso",
     "energy_usage": "Elektra",
     "energy_usagetoday": "Sunaudota elektros šiandien",
-    "gas_usagetoday": "Sunaudota dujų šiandien",
-    "temp_toon": "Svetainė"
+    "gas_usagetoday": "Sunaudota dujų šiandien"
   },
   "graph": {
     "last_hours": "paskutinės valandos",
@@ -38,7 +34,6 @@
     "mediaplayer_nothing_playing": "Nieko šiuo metu negrojama",
     "new_version": "Yra nauja versija",
     "notifications_ns": "pridedami pranešimai",
-    "scheduled": "Planuojama",
     "select": "Pasirinkite",
     "spotify_back_to_playlist": "Atgal į grojaraštį",
     "spotify_select_device": "Pasirinkite įrenginį",
@@ -52,7 +47,6 @@
     "about": {
       "title": "Informacija"
     },
-    "blocksave": "Išsaugoti pakeitimus byloje CONGIF.js. Po to paliesti iš naujo Dashticz.",
     "close": "Uždaryti",
     "close_reload": "Uždaryti ir perkraukite!",
     "garbage": {
@@ -79,7 +73,6 @@
     "general": {
       "app_title": "Programos pavadinimas",
       "auto_positioning": "Automatiškai pridėti visus įrenginius",
-      "auto_positioning_help": "Nenorite konfigūruoti pozicijų CONFIG.JS byloje, pasirinkite šią parinktį",
       "dashticz_refresh": "Atnaujinti Dashticz (minutėmis)",
       "default_news_url": "Numatytoji naujienų URL",
       "disable_googleanalytics": "Išjungti Google Analytics",
@@ -87,7 +80,6 @@
       "domoticz_ip": "Domoticz URL",
       "domoticz_ip_help": "Įveskite domoticz URL, pvz .: http://192.168.1.1:8080. Taip pat galite įvesti vartotoją ir slaptažodį, pavyzdžiui: http://user:password@192.168.1.1:8080",
       "domoticz_refresh": "Atnaujinti „Domoticz“ (sekundes)",
-      "hide_off_button": "Slėpti išjungimo mygtuką pasirinkimo jungikliuose",
       "last_update": "Rodyti paskutinio atnaujinimo laiką/datą",
       "login": "Prisijungti",
       "login_to_dashticz": "Dashticz Prisijungti",
@@ -98,10 +90,8 @@
       "pass_word": "Slaptažodis",
       "room_plan": "Naudoti kambario plano ID (0 = visi)",
       "room_plan_help": "Pakeiskite Domoticz sukurto kambario plano ID, nenaudoti su mėgstamiausiai įrenginiais",
-      "selector_instead_of_buttons": "Pasirinkimas vietoj mygtukų",
       "title": "Bendrieji",
       "use_favorites": "Naudoti tik mėgstamus įrenginius",
-      "use_favorites_help": "Naudojama tik naudojant automatinį padėties nustatymą",
       "user_name": "Vartotojo vardas",
       "user_name_help": "Nustatykite Dashticz naudotojo vardą ir slaptažodį",
       "disable_update_check": "Išjungti naujinimo patikrinimą",
@@ -121,8 +111,7 @@
       "dashticz_refresh_help": "The refresh rate of the Dashticz Dashboard",
       "domoticz_refresh_help": "The refresh rate of Dashticz to get information from Domoticz",
       "loginEnabled_help": "Enable if you want a login form to the Dashticz Dashboard",
-      "use_hidden": "Use hidden devices as well",
-      "use_hidden_help": "In Domoticz hidden devices start with $"
+      "use_hidden": "Use hidden devices as well"
     },
     "infosave": "Pagal nutylėjimą, nustatymo parametrai yra saugomi jūsų naršyklės. Kitaip nukopijuokite kodą į CONFIG.JS bylą  norėdami išsaugoti parametrus visose naršyklėse.",
     "localize": {
@@ -167,13 +156,11 @@
     "media": {
       "hide_mediaplayer": "Slėpti grotuvą, kai jis išjungtas",
       "host_nzbget": "NZBget Kelias",
-      "host_nzbget_help": "Jei naudojate NZBget, įveskite IP adresą ir prievadą, pvz .: http://192.168.1.32:8080",
       "sonarr_apikey": "Sonarr API ranktas",
       "sonarr_maxitems": "Sonarr maks. elementai sąraše",
       "sonarr_url": "Sonarr URL",
       "spot_clientid": "Spotify Kliento ID",
       "switch_horizon": "Ziggo/UPC lauką kelias",
-      "switch_horizon_help": "Jei turite grotuvą iš ZIGGO arba UPC (Horizon), nukopijuokite switch_horizon.php bylą savo serveryje ir pakeiskite IP.",
       "title": "Grotuvas"
     },
     "save": "Išsaugoti",
@@ -192,8 +179,6 @@
       "standby_after": "Budėjimo režimas po (minutės, 0 = niekada)",
       "title": "Ekranas",
       "security_button_icons": "Piktogramos vietoj teksto apsaugos jungiklių",
-      "blink_color": "Blykstės spalva ir neskaidrumas (RGBA)",
-      "blink_color_help": "Nustatykite blykstės spalvą ir neskaidrumą (raudona, žalia, mėlyna, alfa)",
       "start_page": "Pradinio puslapio numeris (pirmasis puslapis = 1)",
       "enable_swiper": "Įgalinti „Swiper“",
       "enable_swiper_help": "0: išjungti megztinį; 1: įgalinti siauruose ekranuose; 2: Įgalinti",
@@ -206,7 +191,6 @@
     },
     "weather": {
       "idx_moonpicture": "Mėnulio piktogramų IDX",
-      "idx_moonpicture_help": "Žiūrėkite  į wiki puslapį, kaip pridėti mėnulio fazių vaizdą.",
       "static_weathericons": "Naudokite statines orų piktogramas",
       "title": "Orai",
       "translate_windspeed": "Versti vėjo greitį",
@@ -257,14 +241,8 @@
   },
   "weekdays": {
     "entire_day": "Visą dieną",
-    "friday": "Penktadienis",
-    "monday": "Pirmadienis",
-    "saturday": "Šeštadienis",
-    "sunday": "Sekmadienis",
-    "thursday": "Ketvirtadienis",
     "today": "Šiandien",
     "tomorrow": "rytoj",
-    "tuesday": "Antradienis",
     "wednesday": "Trečiadienis"
   },
   "wind": {

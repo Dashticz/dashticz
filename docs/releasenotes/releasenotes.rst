@@ -1,6 +1,15 @@
 Release Notes
 =============
 
+v4.2084 (29-11-2026)
+----------------------
+
+* **Code**
+
+- Removed the unused functions initMap, getMediaPlayer, addBlockClickFrame, createModalIframe and removeLoading, the never loaded components/template.js, blocks of commented-out code, the empty css/plugins.css (Morris and Spectrum styles) and the unused image img/moon/moon.0.png.
+- Removed the Flash color and opacity (blink_color) entry from Settings -> Screen: nothing read it.
+- Removed 28 translation keys that no code uses from all language files.
+
 v4.2083 (29-11-2026)
 ----------------------
 

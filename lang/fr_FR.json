@@ -1,10 +1,7 @@
 {
   "editmode": {
-    "add_block": "Ajouter un bloc",
-    "add_plugin": "Ajouter un plugin",
     "clock": "Horloge",
     "currentweather_big": "Météo actuelle (grand)",
-    "edit": "Modifier",
     "news": "Actualités",
     "sunrise": "Lever du soleil"
   },
@@ -29,8 +26,7 @@
     "energy_totals": "Total",
     "energy_usage": "Énergie",
     "energy_usagetoday": "Énergie aujourd’hui",
-    "gas_usagetoday": "Gaz aujourd’hui",
-    "temp_toon": "Salon"
+    "gas_usagetoday": "Gaz aujourd’hui"
   },
   "graph": {
     "last_hours": "dernières heures",
@@ -92,7 +88,6 @@
     "newer_local_version": "Votre version locale est plus récente que",
     "latest_version": "Vous utilisez la dernière version de",
     "notifications_ns": "notifications ajoutées par NS",
-    "scheduled": "Programmé",
     "select": "Sélectionner",
     "spotify_back_to_playlist": "Retour aux playlists",
     "spotify_select_device": "Sélectionner un appareil",
@@ -241,7 +236,6 @@
       "community": "Forum",
       "not_installed": "Non installé"
     },
-    "blocksave": "Enregistrez le code ci-dessous dans votre CONFIG.js pour appliquer les changements. Rechargez Dashticz ensuite.",
     "close": "Fermer",
     "close_reload": "Fermer et recharger !",
     "back": "Retour",
@@ -332,7 +326,6 @@
       "editor_title": "Éditeur d’appareils",
       "configured_items": "Appareils et widgets dans Dashticz",
       "empty_items": "Aucun appareil ou widget configuré dans Dashticz.",
-      "add_item": "Ajouter un appareil ou un bloc",
       "select_item": "Sélectionner un appareil ou un bloc",
       "dummy_device": "Appareil factice",
       "title_block": "Titre",
@@ -808,10 +801,8 @@
       "save": "Enregistrer",
       "saved": "Enregistré",
       "saving_layout": "Enregistrement de la disposition…",
-      "saving_grid": "Enregistrement de la grille…",
       "saved_reloading": "Enregistré. Rechargement du tableau de bord…",
       "save_failed": "La disposition n’a pas pu être enregistrée.",
-      "grid_save_failed": "La grille n’a pas pu être enregistrée.",
       "no_active_screen": "Aucun écran actif trouvé.",
       "invalid_grid_blocks": "L’édition de la grille exige que chaque bloc ait une définition blocks[\"nom\"] montée et correctement nommée. Attendez la fin du chargement puis réessayez.",
       "no_editable_screen": "Aucun appareil ou widget modifiable n’est disponible sur cet écran.",
@@ -897,8 +888,6 @@
       "hayman_clock": "Horloge Hayman",
       "miniclock": "Mini-horloge",
       "ical_google": "iCal / Google",
-      "open_device_editor": "Ouvrir l’éditeur d’appareils",
-      "open_widget_editor": "Ouvrir l’éditeur de widgets",
       "open_layout_editor": "Ouvrir l’éditeur de disposition",
       "open_settings": "Ouvrir les paramètres",
       "settings_title": "Paramètres",
@@ -989,7 +978,6 @@
       "custom_devices": "Appareils personnalisés",
       "multi_device": "Appareil multiple",
       "separator": "Séparateur",
-      "add_widgets": "Ajouter des widgets",
       "move_tiles": "Déplacer et redimensionner les tuiles",
       "iframe_title": "iFrame",
       "iframe_description": "Intégrez n'importe quel site ou URL locale dans un cadre en ligne.",
@@ -1155,7 +1143,6 @@
     "general": {
       "app_title": "Titre de l’application",
       "auto_positioning": "Ajouter automatiquement tous les appareils",
-      "auto_positioning_help": "Si vous ne voulez pas configurer les positions dans CONFIG.JS, activez cette option",
       "dashticz_refresh": "Rafraîchissement Dashticz (minutes)",
       "default_news_url": "URL des actualités par défaut",
       "disable_googleanalytics": "Désactiver Google Analytics",
@@ -1163,7 +1150,6 @@
       "domoticz_ip": "URL Domoticz",
       "domoticz_ip_help": "Exemple : http://192.168.1.1:8080 ou http://user:password@192.168.1.1:8080",
       "domoticz_refresh": "Rafraîchissement Domoticz (secondes)",
-      "hide_off_button": "Masquer le bouton OFF sur les sélecteurs",
       "last_update": "Afficher l’heure/date de dernière mise à jour",
       "login": "Connexion",
       "login_to_dashticz": "Connexion à Dashticz",
@@ -1174,10 +1160,8 @@
       "pass_word": "Mot de passe",
       "room_plan": "Utiliser l’ID du plan de pièce (0 = tous)",
       "room_plan_help": "Changer pour l’ID du plan de pièce créé dans Domoticz, ne pas utiliser avec les favoris",
-      "selector_instead_of_buttons": "Sélecteur au lieu de boutons",
       "title": "Général",
       "use_favorites": "Utiliser uniquement les appareils favoris",
-      "use_favorites_help": "Utilisé uniquement avec le positionnement automatique",
       "user_name": "Nom d’utilisateur",
       "user_name_help": "Définir le nom d’utilisateur et le mot de passe Dashticz",
       "disable_update_check": "Désactiver la vérification de mise à jour",
@@ -1200,8 +1184,7 @@
       "dashticz_refresh_help": "Fréquence de rafraîchissement du tableau de bord Dashticz",
       "domoticz_refresh_help": "Fréquence de récupération des informations depuis Domoticz",
       "loginEnabled_help": "Activer si vous voulez un formulaire de connexion au tableau de bord Dashticz",
-      "use_hidden": "Utiliser aussi les appareils cachés",
-      "use_hidden_help": "Dans Domoticz, les appareils cachés commencent par $"
+      "use_hidden": "Utiliser aussi les appareils cachés"
     },
     "infosave": "Par défaut, les paramètres sont stockés dans votre navigateur. Inconvénient : cela ne fonctionne que dans ce navigateur. Sinon, copiez le code ci-dessous dans CONFIG.JS pour conserver les paramètres sur tous les appareils.",
     "localize": {
@@ -1250,13 +1233,11 @@
     "media": {
       "hide_mediaplayer": "Masquer le lecteur multimédia lorsqu’il est éteint",
       "host_nzbget": "Chemin NZBget",
-      "host_nzbget_help": "Si vous utilisez NZBget, entrez l’adresse IP et le port, ex : http://192.168.1.32:8080",
       "sonarr_apikey": "Clé API Sonarr",
       "sonarr_maxitems": "Nombre maximum d’éléments Sonarr dans la liste",
       "sonarr_url": "URL Sonarr",
       "spot_clientid": "ID client Spotify",
       "switch_horizon": "Chemin Mediabox Ziggo/UPC",
-      "switch_horizon_help": "Si vous avez une mediabox ZIGGO ou UPC (Horizon), copiez switch_horizon.php sur un serveur web dans votre réseau et changez l’IP (de Horizon) dans ce fichier.",
       "title": "Média"
     },
     "save": "Enregistrer",
@@ -1282,8 +1263,6 @@
       "topbar_timeout": "Masquer la barre supérieure après (secondes, 0 = Désactivé)",
       "topbar_timeout_help": "Masquer la barre supérieure après x secondes. Il suffit de déplacer le pointeur de la souris vers le haut pour la faire réapparaître.",
       "security_button_icons": "Icônes au lieu du texte sur le bouton de sécurité",
-      "blink_color": "Couleur et opacité du flash (RGBA)",
-      "blink_color_help": "Définir la couleur et l’opacité du flash (rouge, vert, bleu, alpha)",
       "start_page": "Numéro de page de démarrage (Première page = 1)",
       "enable_swiper": "Activer Swiper",
       "enable_swiper_help": "0 : Désactiver Swiper ; 1 : Activer sur les écrans étroits ; 2 : Activer",
@@ -1303,7 +1282,6 @@
     },
     "weather": {
       "idx_moonpicture": "IDX de l’image de la lune",
-      "idx_moonpicture_help": "Consultez le wiki pour apprendre à ajouter une image de la phase actuelle de la lune.",
       "static_weathericons": "Utiliser des icônes météo statiques",
       "show_rain": "Afficher la pluie",
       "show_description": "Afficher la description",
@@ -2076,14 +2054,8 @@
   },
   "weekdays": {
     "entire_day": "Toute la journée",
-    "friday": "Vendredi",
-    "monday": "Lundi",
-    "saturday": "Samedi",
-    "sunday": "Dimanche",
-    "thursday": "Jeudi",
     "today": "Aujourd’hui",
     "tomorrow": "Demain",
-    "tuesday": "Mardi",
     "wednesday": "Mercredi"
   },
   "wind": {

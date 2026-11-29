@@ -379,8 +379,6 @@ var DT_function = (function () {
         url +
         '" width="100%" height="100%" frameborder="0" allowtransparency="true"';
 
-      //    html += ' style="'+setHeight ? 'height: ' + myheight + '; ' : '';
-      //    html += '" onload="removeLoading()"';
       html += '></' + htmlel + '> ';
     }
     html += '</div>';

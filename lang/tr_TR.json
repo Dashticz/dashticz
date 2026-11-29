@@ -1,10 +1,7 @@
 {
   "editmode": {
-    "add_block": "Blok ekle",
-    "add_plugin": "Eklenti ekle",
     "clock": "Saat",
     "currentweather_big": "Mevcut Hava Durumu (Büyük)",
-    "edit": "Düzenle",
     "news": "Haberler",
     "sunrise": "Gün Doğumu"
   },
@@ -23,8 +20,7 @@
     "energy_totals": "Toplam",
     "energy_usage": "Enerji",
     "energy_usagetoday": "Bugünkü Enerji",
-    "gas_usagetoday": "Bugünkü Gaz",
-    "temp_toon": "Oturma Odası"
+    "gas_usagetoday": "Bugünkü Gaz"
   },
   "graph": {
     "last_hours": "son saatler",
@@ -38,7 +34,6 @@
     "mediaplayer_nothing_playing": "Şu anda hiçbirşey çalmıyor",
     "new_version": "New version is available",
     "notifications_ns": "NS tarafından eklenen bildirimler",
-    "scheduled": "Planlanmış",
     "select": "Seç",
     "spotify_back_to_playlist": "Çalma listelerine geri dön",
     "spotify_select_device": "Aygıt seç",
@@ -52,7 +47,6 @@
     "about": {
       "title": "Bilgi"
     },
-    "blocksave": "Değişiklikleri uygulamak için aşağıdaki kodu CONFIG.js dosyanıza kaydedin. Daha sonra Dashticz'i yeniden yükleyin.",
     "close": "Kapat",
     "close_reload": "Kapat ve tekrar yükle!",
     "garbage": {
@@ -79,7 +73,6 @@
     "general": {
       "app_title": "Uygulama başlığı",
       "auto_positioning": "Otomatik olarak tüm aygıtları ekle",
-      "auto_positioning_help": "CONFIG.JS'deki konumları yapılandırmak istemiyorsanız, bu seçeneği seçin",
       "dashticz_refresh": "Dashticz'i yenile (dakika)",
       "default_news_url": "Varsayılan haber URL'si",
       "disable_googleanalytics": "Disable Google Analytics",
@@ -87,7 +80,6 @@
       "domoticz_ip": "Domoticz URL Adresi",
       "domoticz_ip_help": "Enter Domoticz url, for example: http://192.168.1.1:8080. You can also enter users and password, for example: http://user:password@192.168.1.1:8080",
       "domoticz_refresh": "Domoticz'i yenile (saniye)",
-      "hide_off_button": "Seçme Anahtarlarında Kapalı Düğmesini Gizle",
       "last_update": "Son güncelleme saat/tarih göster",
       "login": "Log in",
       "login_to_dashticz": "Dashticz Login",
@@ -98,10 +90,8 @@
       "pass_word": "Password",
       "room_plan": "Use room plan id (0 = all)",
       "room_plan_help": "Change to the id of the room plan you created in Domoticz, do not use with favorites",
-      "selector_instead_of_buttons": "Düğme yerine seçme anahtarı kullan",
       "title": "Genel",
       "use_favorites": "Sadece favori cihazları kullan",
-      "use_favorites_help": "Sadece otomatik konumlandırma açıkken kullan",
       "user_name": "Username",
       "user_name_help": "Set Dashticz username and password",
       "disable_update_check": "Disable update check",
@@ -121,8 +111,7 @@
       "dashticz_refresh_help": "The refresh rate of the Dashticz Dashboard",
       "domoticz_refresh_help": "The refresh rate of Dashticz to get information from Domoticz",
       "loginEnabled_help": "Enable if you want a login form to the Dashticz Dashboard",
-      "use_hidden": "Use hidden devices as well",
-      "use_hidden_help": "In Domoticz hidden devices start with $"
+      "use_hidden": "Use hidden devices as well"
     },
     "infosave": "Varsayılan olarak, ayarlar tarayıcınızda saklanır. Bu yöntemin dezavantajı yalnızca geçerli tarayıcınızda çalışacak olmasıdır. Bu bir sorun değilse, devam edebilirsiniz. Aksi takdirde, ayarları tüm tarayıcılarda ve aygıtlarda kullanmak için CONFIG.JS dosyasına aşağıdaki kodu kopyalayın.",
     "localize": {
@@ -167,13 +156,11 @@
     "media": {
       "hide_mediaplayer": "Mediaplayer kapalıyken gizle",
       "host_nzbget": "NZBget Yolu",
-      "host_nzbget_help": "NZBget kullanıyorsanız, ip adresi ve portunu girin, örneğin: http://192.168.1.32:8080",
       "sonarr_apikey": "Sonarr ApiKey",
       "sonarr_maxitems": "Sonarr Listedeki max öğe sayısı",
       "sonarr_url": "Sonarr URL'si",
       "spot_clientid": "Spotify ClientID",
       "switch_horizon": "Ziggo / UPC Mediabox Yolu",
-      "switch_horizon_help": "ZIGGO veya UPC (Horizon) marka bir mediaboxunuz varsa, ağınızdaki bir web sunucusuna switch_horizon.php dosyasını kopyalayın ve bu dosyanın içindeki IP'yi (Horizon'un) değiştirin.",
       "title": "Medya"
     },
     "save": "Kaydet",
@@ -192,8 +179,6 @@
       "standby_after": "Bekleme modu (dakika, 0= bekleme modu kapalı)",
       "title": "Ekran",
       "security_button_icons": "Icons instead of text on security switch",
-      "blink_color": "Flaş rengi ve opaklığı (RGBA)",
-      "blink_color_help": "Flaş rengini ve opaklığını ayarla (kırmızı, yeşil, mavi, alfa)",
       "start_page": "Başlangıç sayfası numarası (İlk sayfa = 1)",
       "enable_swiper": "Swiper'ı etkinleştir",
       "enable_swiper_help": "0: Kesiciyi devre dışı bırak; 1: Dar ekranlarda etkinleştirin; 2: Etkinleştir",
@@ -206,7 +191,6 @@
     },
     "weather": {
       "idx_moonpicture": "Ay Evresi Simge IDX",
-      "idx_moonpicture_help": "Geçerli ay evresi simgesini nasıl ekleyeceğinizi öğrenmek için wiki'ye göz atın.",
       "static_weathericons": "Sabit hava durumu ikonlarını kullanın",
       "title": "Hava Durumu",
       "translate_windspeed": "Rüzgar hızı tipini değiştir",
@@ -257,14 +241,8 @@
   },
   "weekdays": {
     "entire_day": "Tüm Gün",
-    "friday": "Cuma",
-    "monday": "Pazartesi",
-    "saturday": "Cumartesi",
-    "sunday": "Pazar",
-    "thursday": "Perşembe",
     "today": "Bugün",
     "tomorrow": "yarın",
-    "tuesday": "Salı",
     "wednesday": "Çarşamba"
   },
   "wind": {

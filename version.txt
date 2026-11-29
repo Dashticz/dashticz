@@ -1,4 +1,4 @@
 {
-    "version": "4.2083",
-    "last_changes": "Fixes: the Spotify widget escapes artist, track, album and playlist names, rain graphs are summed instead of averaged, the weather widget no longer shares its rain total through a global, and the log can no longer break its caller on circular objects."
+    "version": "4.2084",
+    "last_changes": "Cleanup: unused functions, a template component, commented-out code, an empty plugins stylesheet, the Flash color setting that did nothing and 28 unused translation keys are removed (no change in behaviour)."
 }

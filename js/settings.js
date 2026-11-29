@@ -196,13 +196,6 @@ settingList['screen']['standard_graph']['options']['month'] =
 settingList['screen']['standard_graph']['options']['day'] =
   language.graph.today;
 
-settingList['screen']['blink_color'] = {};
-settingList['screen']['blink_color']['title'] =
-  language.settings.screen.blink_color;
-settingList['screen']['blink_color']['type'] = 'text';
-settingList['screen']['blink_color']['help'] =
-  language.settings.screen.blink_color_help;
-
 settingList['localize'] = {};
 settingList['localize']['title'] = language.settings.localize.title;
 
@@ -838,11 +831,6 @@ settingList['other']['setpoint_max'] = {};
 settingList['other']['setpoint_max']['title'] =
   language.settings.other.setpoint_max;
 settingList['other']['setpoint_max']['type'] = 'text';
-
-/* settingList['other']['evohome_status'] = {};
-settingList['other']['evohome_status']['title'] = language.settings.other.evohome_status;
-settingList['other']['evohome_status']['type'] = 'text';
-settingList['other']['evohome_status']['help'] = language.settings.other.evohome_status_help; */
 
 settingList['other']['evohome_boost_zone'] = {};
 settingList['other']['evohome_boost_zone']['title'] =

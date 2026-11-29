@@ -1,10 +1,7 @@
 {
   "editmode": {
-    "add_block": "Legg til blokk",
-    "add_plugin": "Legg til plugin",
     "clock": "Klokke",
     "currentweather_big": "Nåværende vær (stor)",
-    "edit": "Rediger",
     "news": "Nyheter",
     "sunrise": "Soloppgang"
   },
@@ -23,8 +20,7 @@
     "energy_totals": "Totalt",
     "energy_usage": "Energi",
     "energy_usagetoday": "Energi i dag",
-    "gas_usagetoday": "Gass i dag",
-    "temp_toon": "Stue"
+    "gas_usagetoday": "Gass i dag"
   },
   "graph": {
     "last_hours": "siste timene",
@@ -38,7 +34,6 @@
     "mediaplayer_nothing_playing": "Ingenting spilles akkurat nå",
     "new_version": "Ny versjon er tilgjengelig",
     "notifications_ns": "meldinger lagt til av NS",
-    "scheduled": "Planlagt",
     "select": "Velg",
     "spotify_back_to_playlist": "Tilbake til spillelister",
     "spotify_select_device": "Velg enhet",
@@ -52,7 +47,6 @@
     "about": {
       "title": "Info"
     },
-    "blocksave": "Lagre koden nedenfor til CONFIG.js for å bruke endringene. Oppdater Dashticz etterpå.",
     "close": "Lukk",
     "close_reload": "Lukk og oppdater!",
     "garbage": {
@@ -79,7 +73,6 @@
     "general": {
       "app_title": "Apptittel",
       "auto_positioning": "Legg automatisk til alle enheter",
-      "auto_positioning_help": "Ønsker ikke å konfigurere posisjoner i CONFIG.JS, velg dette alternativet",
       "dashticz_refresh": "Oppdater Dashticz (minutter)",
       "default_news_url": "Standard nyhetsadresse",
       "disable_googleanalytics": "Deaktiver Google Analytics",
@@ -87,7 +80,6 @@
       "domoticz_ip": "Domoticz URL",
       "domoticz_ip_help": "Skriv inn Domoticz url, for eksempel http://192.168.1.1:8080. Du kan også legge til brukernavn og passord, for eksempel http://brukernavn:passord@192.168.1.1:8080",
       "domoticz_refresh": "Oppdater Domoticz (sekunder)",
-      "hide_off_button": "Skjul av-knappen ved valgbrytere",
       "last_update": "Vis siste oppdatering tid/dato",
       "login": "Innlogging",
       "login_to_dashticz": "Dashticz innlogging",
@@ -98,10 +90,8 @@
       "pass_word": "Passord",
       "room_plan": "Bruk romplan_id (0 = all)",
       "room_plan_help": "Endre til ID til romplanen du opprettet i Domoticz, ikke bruk med favoritter",
-      "selector_instead_of_buttons": "Nedtrekksliste i stedet for knappevelger",
       "title": "Generelt",
       "use_favorites": "Bruk bare favorittenheter",
-      "use_favorites_help": "Brukes kun når du bruker automatisk posisjonering",
       "user_name": "Brukernavn",
       "user_name_help": "Sett Dashticz brukernavn og passord",
       "disable_update_check": "Disable update check",
@@ -121,8 +111,7 @@
       "dashticz_refresh_help": "The refresh rate of the Dashticz Dashboard",
       "domoticz_refresh_help": "The refresh rate of Dashticz to get information from Domoticz",
       "loginEnabled_help": "Enable if you want a login form to the Dashticz Dashboard",
-      "use_hidden": "Use hidden devices as well",
-      "use_hidden_help": "In Domoticz hidden devices start with $"
+      "use_hidden": "Use hidden devices as well"
     },
     "infosave": "Som standard lagres innstillingene i nettleseren din. Ulempen med denne metoden er at den bare vil fungere i din nåværende nettleser. Hvis det ikke er et problem, kan du fortsette. Ellers kopier koden nedenfor til CONFIG.JS for å holde innstillingene over alle nettlesere og enheter.",
     "localize": {
@@ -167,13 +156,11 @@
     "media": {
       "hide_mediaplayer": "Skjul mediaplayer når den er av",
       "host_nzbget": "NZBget Banen",
-      "host_nzbget_help": "Hvis du bruker NZBget, skriver du inn ip-adressen og porten, for eksempel: http://192.168.1.32:8080",
       "sonarr_apikey": "Sonarr ApiKey",
       "sonarr_maxitems": "Sonarr maks elementer i listen",
       "sonarr_url": "Sonarr URL",
       "spot_clientid": "Spotify ClientID",
       "switch_horizon": "Ziggo/UPC Mediabox Banen",
-      "switch_horizon_help": "Hvis du har en mediabox fra ZIGGO eller UPC (Horizon), kopier switch_horizon.php på en webserver i nettverket ditt og endre IP (av Horizon) i denne filen.",
       "title": "Media"
     },
     "save": "Lagre",
@@ -192,8 +179,6 @@
       "standby_after": "Aktiver standby etter (minutter, 0 = dekativert)",
       "title": "Skjerm",
       "security_button_icons": "Bruk ikoner i stedet for tekst på alarmvelger",
-      "blink_color": "Flash-farge og opasitet (RGBA)",
-      "blink_color_help": "Angi blitsfarge og opasitet (rød, grønn, blå, alfa)",
       "start_page": "Startside nummer (Første side = 1)",
       "enable_swiper": "Aktiver swiper",
       "enable_swiper_help": "0: Deaktiver swiper; 1: Aktiver på smale skjermer; 2: Aktiver",
@@ -206,7 +191,6 @@
     },
     "weather": {
       "idx_moonpicture": "IDX av moonpicture",
-      "idx_moonpicture_help": "Les wiki for beskrivelse av hvordan man legger til bilde av den nåværende månenfasen.",
       "static_weathericons": "Bruke statiske værikoner",
       "title": "Vær",
       "translate_windspeed": "Oversett vindhastighet",
@@ -257,14 +241,8 @@
   },
   "weekdays": {
     "entire_day": "Hele dagen",
-    "friday": "Fredag",
-    "monday": "Mandag",
-    "saturday": "Lørdag",
-    "sunday": "Søndag",
-    "thursday": "Torsdag",
     "today": "i dag",
     "tomorrow": "i morgen",
-    "tuesday": "Tirsdag",
     "wednesday": "Onsdag"
   },
   "wind": {
