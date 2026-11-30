@@ -10870,3 +10870,56 @@ input[id$='-carstatus-fontsize'] {
   border-radius: 4px;
   object-fit: contain;
 }
+
+/* Color picker button of RGB dimmers (js/colorpicker.js). The class names
+   come from the former Spectrum color picker. */
+.sp-replacer,
+.sp-preview {
+  -webkit-user-select: none;
+  -moz-user-select: -moz-none;
+  -o-user-select: none;
+  user-select: none;
+}
+.sp-replacer {
+  cursor: pointer;
+  border: solid 1px #91765d;
+  background: #eee;
+  color: #333;
+  float: left;
+}
+.sp-replacer:hover,
+.sp-replacer.sp-active {
+  border-color: #f0c49b;
+  color: #111;
+}
+.sp-replacer.sp-disabled {
+  cursor: default;
+  border-color: silver;
+  color: silver;
+}
+.sp-dd {
+  padding: 0;
+  margin-right: 3px;
+  height: 16px;
+  line-height: 16px;
+  float: left;
+  font-size: 12px;
+}
+.sp-preview {
+  position: relative;
+  width: 25px;
+  height: 20px;
+  border: solid 1px #222;
+  margin-right: 5px;
+  float: left;
+  z-index: 0;
+  background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAIAAADZF8uwAAAAGUlEQVQYV2M4gwH+YwCGIasIUwhT25BVBADtzYNYrHvv4gAAAABJRU5ErkJggg==);
+}
+.sp-preview-inner {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+}

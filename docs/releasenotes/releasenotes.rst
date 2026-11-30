@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2095 (30-11-2026)
+----------------------
+
+* **Fixes**
+
+Fix: the color preview swatch of RGB lamp tiles is visible again. Its styling was removed together with plugins.css in 4.2084, so the swatch had no size and showed no color.
+
 v4.2094 (29-11-2026)
 ----------------------
 
