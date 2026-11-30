@@ -1,6 +1,27 @@
 Release Notes
 =============
 
+v4.2095 (30-11-2026)
+----------------------
+
+* **Fixes**
+
+Fix: the color preview swatch of RGB lamp tiles is visible again. Its styling was removed together with plugins.css in 4.2084, so the swatch had no size and showed no color.
+
+v4.2094 (29-11-2026)
+----------------------
+
+* **Enhancements**
+
+Lyrion (LMS) favorites selector: the pulldown selects the station that is playing, also when it was started outside Dashticz (text of the sibling Track device, or nowplayingidx). A station that is not in the list is shown by name.
+
+v4.2093 (29-11-2026)
+----------------------
+
+* **Enhancements**
+
+Lyrion (LMS) selector tiles: the control tile shows the playing station, artist and title (sibling Track device, or set nowplayingidx; optional album cover via nowplayingcover), and a selector dropdown shows a placeholder instead of the first level while its hidden off level is active.
+
 v4.2092 (29-11-2026)
 ----------------------
 

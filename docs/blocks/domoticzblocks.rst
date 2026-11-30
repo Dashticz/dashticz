@@ -269,6 +269,17 @@ Block parameters
       | ``15``: Only show the battery icon when the battery level is below 15%.
   * - hide_title
     - | Hide title for selector switch in case parameter hide_title is ``true``, title is ``0`` or title is ``''``
+  * - nowplayingidx
+    - | Idx of a text device describing what a media player is playing, lines separated by ``<br>``
+      | (station, artist, title), for example the Track device of the Lyrion Music Server plugin.
+      | For the Lyrion control and favorites selectors the Track device is found automatically.
+      | Selector switch with a pulldown: the level named after the playing radio station is selected.
+      | Selector switch with buttons: ``artist - title`` is shown below the buttons.
+      | ``nowplayingidx: 1483``
+  * - nowplayingcover
+    - | Shows the album cover from Lyrion instead of the icon of a selector with now playing text.
+      | The key of an existing LMS block, or an object with ``server``, ``port`` and ``player``.
+      | ``nowplayingcover: 'lms_2'``
   * - sortOrder
     - | Set sort order for selection switches
       | ``0``: No sorting (default)
