@@ -1,7 +1,7 @@
 /* eslint-disable no-debugger */
 /*global getBlockTypesBlock, language, settings DashticzDeviceRules*/
 /*global Dashticz, DashticzLayoutEditor, DT_function, Domoticz, Debug */
-/*global moment, number_format */
+/*global moment, number_format, DT_lms_api */
 /*from bundle.js*/
 /*global isDefined*/
 /*from main.js*/
@@ -1641,10 +1641,254 @@ function getBlockTitle(block) {
   );
 }
 
+/**
+ * Idx of a text device with the "now playing" info for a selector block.
+ * Configure it with block.nowplayingidx. The Lyrion Music Server plugin
+ * control selector (levels Off|Pause|Play|Stop, name ending with "Control")
+ * and favorites selector (name ending with "Favorites") are detected
+ * automatically: their sibling "Track" device is used.
+ * @param {object} block
+ * @returns {number|undefined}
+ */
+// eslint-disable-next-line no-unused-vars
+function getNowPlayingIdx(block) {
+  var device = block && block.device;
+  if (!device || device.SwitchType !== 'Selector') return undefined;
+  if (block.nowplayingidx === false || block.nowPlayingIdx === false)
+    return undefined;
+  if (block.nowplayingidx || block.nowPlayingIdx)
+    return block.nowplayingidx || block.nowPlayingIdx;
+  if (typeof device.HardwareID === 'undefined') return undefined;
+  var names = String(device.LevelNames || '');
+  if (Domoticz.info && Domoticz.info.levelNamesEncoded && names)
+    names = b64_to_utf8(names);
+  var name = String(device.Name || '');
+  var isControl = names === 'Off|Pause|Play|Stop' && / Control$/.test(name);
+  var isFavorites = / Favorites$/.test(name) && names.indexOf('Select|') === 0;
+  if (!isControl && !isFavorites) return undefined;
+  var wanted = name.replace(/ (Control|Favorites)$/, ' Track');
+  var all = Domoticz.getAllDevices();
+  for (var key in all) {
+    var d = all[key];
+    if (
+      d &&
+      d.HardwareID === device.HardwareID &&
+      d.Name === wanted &&
+      d.SubType === 'Text'
+    )
+      return d.idx;
+  }
+  return undefined;
+}
+
+/**
+ * Artist and title of a Domoticz text device (which may contain HTML).
+ * @param {number|string} idx
+ * @returns {string} escaped HTML with "artist - title"
+ */
+function nowPlayingHtml(idx) {
+  var device = Domoticz.getAllDevices(idx);
+  if (!device || !device.Data) return '';
+  var text = new DOMParser().parseFromString(
+    String(device.Data).replace(/<br\s*\/?>/gi, '\n'),
+    'text/html'
+  ).body.textContent;
+  // Lines: station, artist, title. Show only "artist - title" on one line.
+  var lines = text
+    .split('\n')
+    .map(function (line) {
+      return line.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim();
+    })
+    .filter(Boolean);
+  if (lines.length >= 3) lines.shift();
+  var line = lines.join(' - ');
+  return line
+    ? '<div class="selector-nowplaying">' +
+        $('<div>').text(line).html() +
+        '</div>'
+    : '';
+}
+
+/**
+ * When the current level is the hidden off level (e.g. no favorite is
+ * playing), return its name as hidden, disabled placeholder option, so the
+ * dropdown doesn't show the first real level as if it were active.
+ */
+/**
+ * Album cover from Lyrion for a selector block with block.nowplayingcover:
+ * the key of an existing lms block, or an object {server, port, player,
+ * username, password}. Returns the <img> column that replaces the icon, or ''
+ * while no cover is known. The cover is fetched through the LMS bridge and
+ * the block is redrawn when it arrives.
+ * @param {object} block
+ * @param {number|undefined} nowPlayingIdx
+ * @returns {string}
+ */
+function nowPlayingCoverHtml(block, nowPlayingIdx) {
+  var cfg = block.nowplayingcover;
+  if (typeof cfg === 'string') cfg = blocks[cfg];
+  if (!cfg || !cfg.server || !cfg.player || typeof DT_lms_api === 'undefined')
+    return '';
+  var device = nowPlayingIdx && Domoticz.getAllDevices(nowPlayingIdx);
+  var playing = block.device && block.device.Status !== 'Off';
+  var key = playing && device ? String(device.Data || '') : '';
+  var state = block._nowPlayingCover;
+  if (!state || state.key !== key) {
+    state = { key: key, dataUrl: '' };
+    Object.defineProperty(block, '_nowPlayingCover', {
+      value: state,
+      writable: true,
+      configurable: true,
+      enumerable: false,
+    });
+    if (key)
+      DT_lms_api.cover(cfg, cfg.player, '', '')
+        .then(function (dataUrl) {
+          if (block._nowPlayingCover !== state || !dataUrl) return;
+          state.dataUrl = dataUrl;
+          deviceUpdateHandler(block);
+        })
+        .catch(function () {});
+  }
+  if (!state.dataUrl) return '';
+  return (
+    '<div class="col-xs-4 col-icon"><img class="selector-cover" alt="" src="' +
+    state.dataUrl.replace(/"/g, '') +
+    '"></div>'
+  );
+}
+
+function selectorPlaceholderOption(device, nameValues) {
+  if (
+    parseFloat(device['Level']) === 0 &&
+    device['LevelOffHidden'] === true &&
+    nameValues.length &&
+    nameValues[0].value === 0
+  )
+    return (
+      '<option value="0" selected disabled hidden>' +
+      nameValues[0].name +
+      '</option>'
+    );
+  return '';
+}
+
+/* Selector Switch with a now playing text device (see getNowPlayingIdx): the idx of a text device that
+   describes what a media player is playing, one item per line separated by
+   <br> (for example the Track device of the Lyrion Music Server plugin).
+   A pulldown selector selects the level named after the radio station in that
+   text, a button selector shows the text below its buttons. */
+function getNowPlayingLines(block) {
+  if (!getNowPlayingIdx(block)) return [];
+  var source = Domoticz.getAllDevices(getNowPlayingIdx(block));
+  return String((source && source.Data) || '')
+    .split(/<br\s*\/?>/i)
+    .filter(function (line) {
+      return getPlainText(line) !== '';
+    });
+}
+
+function getPlainText(html) {
+  var text = String(html);
+  var previous;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>/g, '');
+  } while (text !== previous);
+  return text
+    .replace(/&#(x?)([0-9a-f]+);/gi, function (match, hex, code) {
+      var point = parseInt(code, hex ? 16 : 10);
+      return point <= 0x10ffff ? String.fromCodePoint(point) : match;
+    })
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .trim();
+}
+
+/* Whether a level name and a station name mean the same station. The shorter
+   one has to be the start of the longer one, up to a word boundary, so that
+   "Radio 1" does not match "Radio 10". Level names of 25 characters or more
+   may be cut off in the middle of a word. */
+function isSameStation(levelName, station) {
+  var name = levelName.trim().toLowerCase();
+  var playing = station.trim().toLowerCase();
+  if (!name || !playing) return false;
+  if (name.length >= 25 && playing.indexOf(name) === 0) return true;
+  var shortest = name.length <= playing.length ? name : playing;
+  var longest = shortest === name ? playing : name;
+  return (
+    longest.indexOf(shortest) === 0 &&
+    !/[a-z0-9]/.test(longest.charAt(shortest.length))
+  );
+}
+
+/* Which entry a pulldown selector with nowPlayingIdx has to show: the value of
+   a level, or a label when the station that is playing is not one of them. */
+function getNowPlayingSelection(block, levels) {
+  var current = parseFloat(block.device.Level);
+  var line = getNowPlayingLines(block)[0] || '';
+  var plain = getPlainText(line);
+  // U+1F4FB (radio) marks a station line, U+1F514 (bell) a server notice.
+  if (plain.indexOf('\uD83D\uDD14') === 0) return { value: current };
+  var isStation = plain.indexOf('\uD83D\uDCFB') === 0;
+  var station = plain.replace(/^(\uD83D\uDCFB|\s)+/, '');
+  var matches = levels.filter(function (level) {
+    return level.value > 0 && isSameStation(level.name, station);
+  });
+  var match =
+    matches.find(function (level) {
+      return level.value * 10 === current;
+    }) || (matches.length === 1 ? matches[0] : undefined);
+  if (match) return { value: match.value * 10 };
+  if (isStation) return { label: station };
+  return { value: current };
+}
+
+function escapeSelectorText(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* The level a pulldown selector has to show as selected. Only a selector with
+   nowPlayingIdx can get a disabled extra entry, and only while none of its
+   levels is the selected one: otherwise the browser shows the first level as
+   if that one was playing. */
+function getDropdownSelection(block, nameValues) {
+  var device = block.device;
+  var current = parseFloat(device.Level);
+  if (!getNowPlayingIdx(block))
+    return {
+      value: current,
+      extraOption: selectorPlaceholderOption(device, nameValues),
+    };
+  var shownLevels = nameValues.filter(function (nv) {
+    return nv.value > 0 || !device.LevelOffHidden;
+  });
+  var selection = getNowPlayingSelection(block, shownLevels);
+  var hasLevel = shownLevels.some(function (nv) {
+    return nv.value * 10 === selection.value;
+  });
+  return {
+    value: selection.value,
+    extraOption: hasLevel
+      ? ''
+      : '<option value="" selected disabled>' +
+        escapeSelectorText(selection.label || '-') +
+        '</option>',
+  };
+}
+
 function getSelectorSwitch(block) {
   var device = block.device;
   var html = '';
   var nameValues;
+  var nowPlayingIdx = getNowPlayingIdx(block);
+  var nowPlaying = nowPlayingIdx ? nowPlayingHtml(nowPlayingIdx) : '';
   if (
     typeof device['LevelActions'] !== 'undefined' &&
     device['LevelNames'] !== ''
@@ -1666,7 +1910,9 @@ function getSelectorSwitch(block) {
       });
     }
 
-    if (device['Status'] === 'Off')
+    var coverHtml = nowPlayingCoverHtml(block, nowPlayingIdx);
+    if (coverHtml) html += coverHtml;
+    else if (device['Status'] === 'Off')
       html += iconORimage(
         block,
         'far fa-lightbulb',
@@ -1689,7 +1935,9 @@ function getSelectorSwitch(block) {
       html += '<div class="col-xs-8 col-data">';
       if (!hideTitle(block))
         html += '<strong class="title">' + block.title + '</strong><br />';
+      var selection = getDropdownSelection(block, nameValues);
       html += '<select name="selector-level">';
+      html += selection.extraOption;
       // No placeholder "Select..." option here on purpose: a Selector
       // Switch's dropdown is meant to show only its own real levels (a
       // device's own hidden/off level already stays out via LevelOffHidden
@@ -1704,7 +1952,7 @@ function getSelectorSwitch(block) {
               device['LevelOffHidden'] === false))
         ) {
           var s = '';
-          if (nv.value * 10 == parseFloat(device['Level'])) s = 'selected';
+          if (nv.value * 10 === selection.value) s = 'selected';
           html +=
             '<option value="' +
             nv.value * 10 +
@@ -1796,6 +2044,7 @@ function getSelectorSwitch(block) {
         }
       }
       html += '</div>';
+      html += nowPlaying;
       html += '</div>';
       block.$mountPoint
         .find('.mh')
