@@ -1,4 +1,4 @@
 {
-    "version": "4.2097",
-    "last_changes": "The Toon widget is now called Thermostat in the Widgets menu (it also works for any thermometer, setpoint and humidity device)."
+    "version": "4.2098",
+    "last_changes": "Toon/Thermostat widget: optional boiler mode and modulation devices (idx) in the widget settings, next to the temperature, setpoint and humidity devices."
 }

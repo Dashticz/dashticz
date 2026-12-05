@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2098 (05-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon/Thermostat widget: optional boiler mode and modulation devices (idx) in the widget settings, next to the temperature, setpoint and humidity devices.
+
 v4.2097 (05-12-2026)
 ----------------------
 

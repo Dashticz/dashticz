@@ -10101,6 +10101,8 @@ var DashticzDeviceEditor = (function () {
     { key: 'room', type: 'text', def: '', max: 9 },
     { key: 'setpoint', type: 'text', def: '', max: 9 },
     { key: 'humidity', type: 'text', def: '', max: 9 },
+    { key: 'boiler', type: 'text', def: '', max: 9 },
+    { key: 'modulation', type: 'text', def: '', max: 9 },
   ];
   var MOWER_OWN = [
     { key: 'clientid', type: 'text', def: '', max: 100 },

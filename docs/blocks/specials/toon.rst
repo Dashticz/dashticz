@@ -64,7 +64,9 @@ the humidity of a ``Temp + Humidity`` temperature device is shown.
     toonmode: 'info',
     toonroom: 420,       // thermometer device
     toonsetpoint: 421,   // setpoint device (shown with - and + buttons)
-    toonhumidity: 422    // optional humidity device
+    toonhumidity: 422,   // optional humidity device
+    toonboiler: 423,     // optional boiler mode device
+    toonmodulation: 424  // optional modulation device
   };
 
 Settings
@@ -85,6 +87,10 @@ Settings
     - Optional Domoticz idx of the setpoint device, instead of the Toon device found by name.
   * - toonhumidity
     - Optional Domoticz idx of a humidity device. Shown below the temperature.
+  * - toonboiler
+    - Optional Domoticz idx of the boiler mode device, instead of the Toon device found by name.
+  * - toonmodulation
+    - Optional Domoticz idx of the modulation device, instead of the Toon device found by name.
 
 Example
 -------
