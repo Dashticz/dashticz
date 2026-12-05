@@ -24,7 +24,7 @@ function dashticz_validate_source_fields($customFields, $prefix)
         }
     }
     if ($prefix === 'toon') {
-        foreach (array('room', 'setpoint', 'humidity') as $field) {
+        foreach (array('room', 'setpoint', 'humidity', 'boiler', 'modulation') as $field) {
             $key = 'toon' . $field;
             if (isset($customFields[$key])
                 && $customFields[$key] !== ''

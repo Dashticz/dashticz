@@ -428,6 +428,8 @@ test('Toon uses chosen devices for room, setpoint and humidity', () => {
     10: { idx: '10', HardwareName: 'Other', Type: 'Temp', Temp: 21.2 },
     11: { idx: '11', HardwareName: 'Other', Type: 'Setpoint', SetPoint: '22' },
     12: { idx: '12', HardwareName: 'Other', Type: 'Humidity', Data: '48' },
+    13: { idx: '13', HardwareName: 'Other', Type: 'General', Data: 'Heating' },
+    14: { idx: '14', HardwareName: 'Other', Type: 'General', Data: '40 %' },
   };
   const toon = loadComponent('js/components/toon.js', {
     DT_function: {
@@ -441,7 +443,11 @@ test('Toon uses chosen devices for room, setpoint and humidity', () => {
     toonroom: 10,
     toonsetpoint: '11',
     toonhumidity: 12,
+    toonboiler: 13,
+    toonmodulation: '14',
   });
+  assert.equal(chosen.boiler.idx, '13');
+  assert.equal(chosen.modulation.idx, '14');
   assert.equal(chosen.room.idx, '10');
   assert.equal(chosen.setpoint.idx, '11');
   assert.equal(chosen.humidity.idx, '12');

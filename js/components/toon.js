@@ -11,7 +11,8 @@
  * asked directly, by vendor/dashticz/toon/index.php, with the settings of the
  * block (toonhost, toonport, toonpoll in seconds).
  * Only the devices that exist are drawn.
- * With the optional block settings toonroom, toonsetpoint and toonhumidity
+ * With the optional block settings toonroom, toonsetpoint, toonhumidity, toonboiler and
+ * toonmodulation
  * (Domoticz idx) a part uses that device instead of the one found by name, so
  * the tile also works as a general thermostat tile for any thermometer, setpoint
  * and humidity device (source 'domoticz' only).
@@ -63,6 +64,8 @@ var DT_toon = (function () {
     room: 'toonroom',
     setpoint: 'toonsetpoint',
     humidity: 'toonhumidity',
+    boiler: 'toonboiler',
+    modulation: 'toonmodulation',
   };
   var STEP = 0.5;
   var SCENES = [

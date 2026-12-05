@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2098": "Toon/Thermostat widget: optional boiler mode and modulation devices (idx) in the widget settings, next to the temperature, setpoint and humidity devices.",
     "4.2097": "The Toon widget is now called Thermostat in the Widgets menu (it also works for any thermometer, setpoint and humidity device).",
     "4.2096": "Toon widget: optional temperature, setpoint and humidity devices (idx) in the Toon settings, so the tile works as a general thermostat tile for any thermometer, setpoint and humidity device. The humidity is shown in the tile, also from a Temp + Humidity device.",
     "4.2095": "Fix: the color preview swatch of RGB lamp tiles is visible again. Its styling was removed together with plugins.css in 4.2084, so the swatch had no size and showed no color.",
