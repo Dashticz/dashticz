@@ -11,6 +11,10 @@
  * asked directly, by vendor/dashticz/toon/index.php, with the settings of the
  * block (toonhost, toonport, toonpoll in seconds).
  * Only the devices that exist are drawn.
+ * With the optional block settings toonroom, toonsetpoint and toonhumidity
+ * (Domoticz idx) a part uses that device instead of the one found by name, so
+ * the tile also works as a general thermostat tile for any thermometer, setpoint
+ * and humidity device (source 'domoticz' only).
  */
 var DT_toon = (function () {
   // key: a function that tells whether a Domoticz device is that Toon device.
@@ -20,6 +24,9 @@ var DT_toon = (function () {
     },
     setpoint: function (d) {
       return d.Type === 'Setpoint';
+    },
+    humidity: function (d) {
+      return d.Type === 'Humidity';
     },
     pressure: function (d) {
       return d.SubType === 'Pressure' || /keteldruk|pressure/i.test(d.Name);
@@ -43,6 +50,7 @@ var DT_toon = (function () {
   var ORDER = [
     'room',
     'setpoint',
+    'humidity',
     'pressure',
     'boiler',
     'modulation',
@@ -50,6 +58,12 @@ var DT_toon = (function () {
     'program',
     'summer',
   ];
+  // Block setting that overrules the device found by name, per part.
+  var OVERRIDES = {
+    room: 'toonroom',
+    setpoint: 'toonsetpoint',
+    humidity: 'toonhumidity',
+  };
   var STEP = 0.5;
   var SCENES = [
     [10, 'Weg'],
@@ -107,6 +121,7 @@ var DT_toon = (function () {
     fromBridge: fromBridge,
     levels: levels,
     parseNumber: parseNumber,
+    humidityOf: humidityOf,
   };
 
   function esc(value) {
@@ -215,7 +230,15 @@ var DT_toon = (function () {
       });
     var result = {};
     ORDER.forEach(function (key) {
-      result[key] = toon.filter(FINDERS[key])[0] || null;
+      var idx = block && OVERRIDES[key] ? block[OVERRIDES[key]] : '';
+      var chosen =
+        idx !== undefined && idx !== null && idx !== ''
+          ? all[DT_function.getDomoticzIdx(idx)] || null
+          : null;
+      // A device chosen in the block is used as it is, a missing one is not
+      // replaced by a device found by name.
+      result[key] =
+        chosen || (idx ? null : toon.filter(FINDERS[key])[0] || null);
     });
     return result;
   }
@@ -262,6 +285,24 @@ var DT_toon = (function () {
     );
   }
 
+  // The humidity of the chosen humidity device, or else of a temperature
+  // device that measures it as well.
+  function humidityOf(dev) {
+    if (dev.humidity)
+      return parseNumber(
+        dev.humidity.Humidity !== undefined
+          ? dev.humidity.Humidity
+          : dev.humidity.Data
+      );
+    if (
+      dev.room &&
+      dev.room.Humidity !== undefined &&
+      dev.room.Type !== undefined
+    )
+      return parseNumber(dev.room.Humidity);
+    return null;
+  }
+
   function mainHtml(dev) {
     var room = dev.room
       ? parseNumber(dev.room.Temp !== undefined ? dev.room.Temp : dev.room.Data)
@@ -294,6 +335,9 @@ var DT_toon = (function () {
 
   function infoHtml(dev) {
     var html = '';
+    var humidity = humidityOf(dev);
+    if (humidity !== null)
+      html += pair('humidity', 'Humidity', Math.round(humidity) + ' %');
     if (dev.pressure)
       html += pair('pressure', 'Boiler pressure', dev.pressure.Data);
     if (dev.boiler) html += pair('boiler', 'Boiler', dev.boiler.Data);

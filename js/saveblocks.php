@@ -23,6 +23,17 @@ function dashticz_validate_source_fields($customFields, $prefix)
             dashticz_json_error(400, 'Enter a valid number for the ' . $prefix . ' settings.');
         }
     }
+    if ($prefix === 'toon') {
+        foreach (array('room', 'setpoint', 'humidity') as $field) {
+            $key = 'toon' . $field;
+            if (isset($customFields[$key])
+                && $customFields[$key] !== ''
+                && (!(is_string($customFields[$key]) || is_int($customFields[$key]))
+                    || !preg_match('/^[0-9]{1,9}$/', (string) $customFields[$key]))) {
+                dashticz_json_error(400, 'Enter a valid Domoticz idx for the Toon devices.');
+            }
+        }
+    }
     $texts = $prefix === 'toon'
         ? array('host' => '/^[A-Za-z0-9.\-_:\[\]]{1,253}$/')
         : array('clientid' => '/^[A-Za-z0-9._-]{1,100}$/', 'clientsecret' => '/^.{1,200}$/', 'name' => '/^.{1,100}$/');
