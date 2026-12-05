@@ -10095,6 +10095,13 @@ var DashticzDeviceEditor = (function () {
     { key: 'port', type: 'number', def: 80, range: [1, 65535, 1] },
     { key: 'poll', type: 'number', def: 30, range: [5, 600, 1] },
   ];
+  // Source Domoticz: optional devices that replace the Toon device found by
+  // name, so the tile also works as a general thermostat tile.
+  var TOON_DEVICES = [
+    { key: 'room', type: 'text', def: '', max: 9 },
+    { key: 'setpoint', type: 'text', def: '', max: 9 },
+    { key: 'humidity', type: 'text', def: '', max: 9 },
+  ];
   var MOWER_OWN = [
     { key: 'clientid', type: 'text', def: '', max: 100 },
     { key: 'clientsecret', type: 'password', def: '', max: 200 },
@@ -10103,8 +10110,12 @@ var DashticzDeviceEditor = (function () {
     { key: 'start', type: 'number', def: 120, range: [1, 1440, 1] },
   ];
 
-  function _sourceDef(prefix, own) {
+  function _sourceDef(prefix, own, devices) {
+    devices = devices || [];
     var keys = own.map(function (setting) {
+      return setting.key;
+    });
+    var deviceKeys = devices.map(function (setting) {
       return setting.key;
     });
     var section = {
@@ -10112,7 +10123,7 @@ var DashticzDeviceEditor = (function () {
       idPart: prefix,
       labelPrefix: prefix + '_block_',
       fieldClass: 'de-car-field',
-      saveOrder: ['source'].concat(keys).join(' '),
+      saveOrder: ['source'].concat(keys, deviceKeys).join(' '),
       settings: [
         {
           key: 'source',
@@ -10126,17 +10137,18 @@ var DashticzDeviceEditor = (function () {
             ];
           },
         },
-      ].concat(own),
+      ].concat(own, devices),
     };
     return {
       prefix: prefix,
       mode: prefix + 'mode',
       section: section,
       keys: keys,
+      deviceKeys: deviceKeys,
       fields: _settingFieldNames(section, prefix + 'mode'),
     };
   }
-  var TOON_SRC = _sourceDef('toon', TOON_OWN);
+  var TOON_SRC = _sourceDef('toon', TOON_OWN, TOON_DEVICES);
   var MOWER_SRC = _sourceDef('mower', MOWER_OWN);
 
   // Stored custom-field rows -> the source and device values of a block.
@@ -10144,6 +10156,12 @@ var DashticzDeviceEditor = (function () {
     var values = _settingsFromRows(src.section, rows, src.fields);
     delete values._stored;
     return values;
+  }
+
+  function _sourceSetting(src, key) {
+    return src.section.settings.filter(function (item) {
+      return item.key === key;
+    })[0];
   }
 
   // The source choice, with the device lists when the devices are chosen here.
@@ -10159,18 +10177,38 @@ var DashticzDeviceEditor = (function () {
       t
     );
     html +=
-      '<p class="form-text de-source-domoticz">' +
+      '<div class="de-source-domoticz"><p class="form-text">' +
       _esc(t[src.prefix + '_source']) +
       '</p>';
+    if (src.deviceKeys.length) {
+      html +=
+        '<p class="form-text">' +
+        _esc(t[src.prefix + '_source_devices']) +
+        '</p><div class="de-car-grid">';
+      src.deviceKeys.forEach(function (key) {
+        html += _settingHtml(
+          src.section,
+          prefix,
+          _sourceSetting(src, key),
+          v[key],
+          t
+        );
+      });
+      html += '</div>';
+    }
+    html += '</div>';
     html +=
       '<div class="de-source-devices"><p class="form-text">' +
       _esc(t[src.prefix + '_source_dashticz']) +
       '</p><div class="de-car-grid">';
     src.keys.forEach(function (key) {
-      var setting = src.section.settings.filter(function (item) {
-        return item.key === key;
-      })[0];
-      html += _settingHtml(src.section, prefix, setting, v[key], t);
+      html += _settingHtml(
+        src.section,
+        prefix,
+        _sourceSetting(src, key),
+        v[key],
+        t
+      );
     });
     return html + '</div></div></div>';
   }
@@ -10200,8 +10238,12 @@ var DashticzDeviceEditor = (function () {
   // Dashticz.
   function _sourceCustomRows(src, values) {
     var rows = [{ field: src.mode, setting: 'info', value: 'info' }];
-    if (values.source !== 'dashticz') return rows;
-    return rows.concat(_settingRows(src.section, values));
+    var dashticz = values.source === 'dashticz';
+    // The own settings only for the source Dashticz, the chosen devices only
+    // for the source Domoticz.
+    var keys = dashticz ? ['source'].concat(src.keys) : src.deviceKeys;
+    var section = $.extend({}, src.section, { saveOrder: keys.join(' ') });
+    return rows.concat(_settingRows(section, values));
   }
 
   function _showToonPopup() {

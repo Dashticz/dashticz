@@ -421,6 +421,60 @@ test('Toon finds its devices by name and draws only those', () => {
   assert.doesNotMatch(html, /toon-boiler/);
 });
 
+test('Toon uses chosen devices for room, setpoint and humidity', () => {
+  const devices = {
+    1: { idx: '1', HardwareName: 'Toon', Type: 'Temp', Temp: 19.7 },
+    2: { idx: '2', HardwareName: 'Toon', Type: 'Setpoint', SetPoint: '19.5' },
+    10: { idx: '10', HardwareName: 'Other', Type: 'Temp', Temp: 21.2 },
+    11: { idx: '11', HardwareName: 'Other', Type: 'Setpoint', SetPoint: '22' },
+    12: { idx: '12', HardwareName: 'Other', Type: 'Humidity', Data: '48' },
+  };
+  const toon = loadComponent('js/components/toon.js', {
+    DT_function: {
+      escapeHtml: (value) => String(value),
+      getDomoticzIdx: (idx) => String(idx),
+    },
+    Domoticz: { getAllDevices: (idx) => (idx ? devices[idx] : devices) },
+    atob: (value) => Buffer.from(value, 'base64').toString(),
+  });
+  const chosen = toon.findDevices({
+    toonroom: 10,
+    toonsetpoint: '11',
+    toonhumidity: 12,
+  });
+  assert.equal(chosen.room.idx, '10');
+  assert.equal(chosen.setpoint.idx, '11');
+  assert.equal(chosen.humidity.idx, '12');
+  // A chosen device that does not exist is not replaced by one found by name.
+  assert.equal(toon.findDevices({ toonroom: 99 }).room, null);
+  // Without choices the devices of the Toon hardware are used, no humidity.
+  const byName = toon.findDevices({});
+  assert.equal(byName.room.idx, '1');
+  assert.equal(byName.humidity, null);
+  assert.equal(toon.humidityOf(chosen), 48);
+  assert.equal(
+    toon.humidityOf({ room: { Type: 'Temp + Humidity', Humidity: 51 } }),
+    51
+  );
+  assert.equal(toon.humidityOf({ room: { Type: 'Temp', Temp: 20 } }), null);
+  let html = '';
+  const state = {
+    html(value) {
+      html = value;
+      return state;
+    },
+  };
+  toon.render({
+    block: { toonroom: 10, toonsetpoint: 11, toonhumidity: 12 },
+    $mountPoint: { find: () => state },
+  });
+  assert.match(html, /toon-temp-value">21.2/);
+  assert.match(
+    html,
+    /toon-humidity"><span class="toon-caption">Humidity<\/span><span class="toon-value">48 %/
+  );
+});
+
 test('Mower finds its devices by name and shows only Start and Park', () => {
   const names =
     '|(select)|Start (2.0h)|Pause|ResumeSchedule|ParkUntilFurtherNotice|ParkUntilNextSchedule';

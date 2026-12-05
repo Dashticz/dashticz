@@ -1,6 +1,20 @@
 Release Notes
 =============
 
+v4.2097 (05-12-2026)
+----------------------
+
+* **Enhancements**
+
+The Toon widget is now called Thermostat in the Widgets menu (it also works for any thermometer, setpoint and humidity device).
+
+v4.2096 (05-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: optional temperature, setpoint and humidity devices (idx) in the Toon settings, so the tile works as a general thermostat tile for any thermometer, setpoint and humidity device. The humidity is shown in the tile, also from a Temp + Humidity device.
+
 v4.2095 (30-11-2026)
 ----------------------
 
