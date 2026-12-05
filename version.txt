@@ -1,4 +1,4 @@
 {
-    "version": "4.2096",
-    "last_changes": "Toon widget: optional temperature, setpoint and humidity devices (idx) in the Toon settings, so the tile works as a general thermostat tile for any thermometer, setpoint and humidity device. The humidity is shown in the tile, also from a Temp + Humidity device."
+    "version": "4.2097",
+    "last_changes": "The Toon widget is now called Thermostat in the Widgets menu (it also works for any thermometer, setpoint and humidity device)."
 }

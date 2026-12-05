@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2097 (05-12-2026)
+----------------------
+
+* **Enhancements**
+
+The Toon widget is now called Thermostat in the Widgets menu (it also works for any thermometer, setpoint and humidity device).
+
 v4.2096 (05-12-2026)
 ----------------------
 

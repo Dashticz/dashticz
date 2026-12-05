@@ -13,7 +13,7 @@ the boiler pressure, boiler state and modulation (with a bar), the scene
 buttons, the program info and a summer mode button. A device that does not
 exist is not shown.
 
-Add the widget via the Screen Editor: "Add items" -> Widgets -> Toon.
+Add the widget via the Screen Editor: "Add items" -> Widgets -> Thermostat.
 
 Data source
 -----------
