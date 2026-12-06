@@ -135,7 +135,7 @@ var DT_toon = (function () {
     },
     defaultCfg: {
       width: 6,
-      icon: 'fas fa-temperature-half',
+      image: 'custom/thermostat.png',
       containerClass: 'toon-block',
       template: 1,
     },

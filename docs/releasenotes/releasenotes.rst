@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2104 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: a new tile gets the small blue thermostat image as its icon (like the Tablet and Temperature widgets), and the tile no longer shows a scrollbar.
+
 v4.2103 (06-12-2026)
 ----------------------
 

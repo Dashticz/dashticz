@@ -3379,7 +3379,10 @@ var DashticzDeviceEditor = (function () {
       '">';
     html += '<label class="form-label">' + _esc(t.icon) + '</label>';
     html += _customFieldRowHtml(
-      { field: 'icon', setting: defaults.iconValue || '' },
+      {
+        field: defaults.iconField || 'icon',
+        setting: defaults.iconValue || '',
+      },
       { hideButtons: true }
     );
     html += '</div>';
@@ -10380,7 +10383,8 @@ var DashticzDeviceEditor = (function () {
     html += _sourceFieldsHtml(TOON_SRC, 'toon', {});
     html += _quickOptionsHtml('toon', {
       icon: true,
-      iconValue: 'fas fa-temperature-half',
+      iconField: 'image',
+      iconValue: 'custom/thermostat.png',
       lastUpdate: false,
       showTitle: true,
     });
