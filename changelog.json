@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2106": "Toon widget: the icons in front of the info rows have the size of the text instead of the 30px of the general icon rule.",
     "4.2105": "Toon widget: a selector for the mode shows all its levels (also the off level when the switch does not hide it), and the tile image or icon can follow the status device with imageOn and imageOff (or iconOn and iconOff).",
     "4.2104": "Toon widget: a new tile gets the small blue thermostat image as its icon (like the Tablet and Temperature widgets), and the tile no longer shows a scrollbar.",
     "4.2103": "Toon widget: the rows with extra information (humidity, floor temperature, status, boiler and so on) have a small blue icon in front of the caption.",

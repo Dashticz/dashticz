@@ -9756,9 +9756,12 @@ canvas {
   line-height: 1;
 }
 
-.toon-icon {
+/* A global .fas rule sets 30px, and some icons have their own margins. */
+.toon-pair .toon-icon {
   width: 1.3em;
-  margin-right: 6px;
+  margin: 0 6px 0 0 !important;
+  font-size: 1em;
+  line-height: 1;
   color: var(--toon-icon-color, #2f8fe6);
   text-align: center;
 }

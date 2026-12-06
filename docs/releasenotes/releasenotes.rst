@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2106 (06-12-2026)
+----------------------
+
+* **Fixes**
+
+Toon widget: the icons in front of the info rows have the size of the text instead of the 30px of the general icon rule.
+
 v4.2105 (06-12-2026)
 ----------------------
 
