@@ -1,4 +1,4 @@
 {
-    "version": "4.2109",
-    "last_changes": "Mower widget: the battery bar now sits between the state text and the location/battery lines, and the buttons are moved up a little."
+    "version": "4.2110",
+    "last_changes": "Mower widget: the battery bar is now on the battery line, between the caption and the percentage."
 }

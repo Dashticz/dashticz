@@ -9940,6 +9940,15 @@ canvas {
   box-shadow: 0 0 10px 2px var(--button-active);
 }
 
+.mower-battery {
+  align-items: center;
+}
+
+.mower-battery .mower-bar {
+  flex: 1 1 auto;
+  align-self: center;
+}
+
 .mower-bar {
   height: 6px;
   border-radius: 3px;

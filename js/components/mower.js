@@ -353,17 +353,20 @@ var DT_mower = (function () {
         '<div class="mower-state">' +
         esc(cleanText(dev.state.Data).join(' ') || '-') +
         '</div>';
-    // The battery bar sits between the state text and the location/battery
-    // lines.
-    var level = dev.battery ? parseInt(dev.battery.BatteryLevel, 10) : 0;
-    if (dev.battery)
-      html +=
-        '<div class="mower-bar"><span class="mower-bar-fill" style="width:' +
-        level +
-        '%"></span></div>';
+    // The battery line: caption, the bar, and the percentage.
     if (dev.location)
       html += pair('location', 'Location', cleanText(dev.location.Data));
-    if (dev.battery) html += pair('battery', 'Battery', [level + ' %']);
+    if (dev.battery) {
+      var level = parseInt(dev.battery.BatteryLevel, 10);
+      html +=
+        '<div class="mower-pair mower-battery"><span class="mower-caption">' +
+        esc(label('battery', 'Battery')) +
+        '</span><div class="mower-bar"><span class="mower-bar-fill" style="width:' +
+        level +
+        '%"></span></div><span class="mower-value">' +
+        level +
+        ' %</span></div>';
+    }
     if (dev.run) {
       var on = /^on$/i.test(dev.run.Status || dev.run.Data);
       buttons +=

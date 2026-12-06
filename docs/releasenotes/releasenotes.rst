@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2110 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Mower widget: the battery bar is now on the battery line, between the caption and the percentage.
+
 v4.2109 (06-12-2026)
 ----------------------
 
