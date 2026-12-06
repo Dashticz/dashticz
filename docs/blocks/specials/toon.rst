@@ -42,19 +42,26 @@ In the widget settings (cog icon) the setting "Data source" has two choices:
   * - toonpoll
     - Refresh interval in seconds (5-600). Default ``30``.
 
-Using the tile for any thermostat
----------------------------------
+Widget type: Toon, Thermostat or Pellet stove
+---------------------------------------------
 
-By default the widget finds the devices of the Toon hardware by name. You can
-also choose the devices yourself (data source Domoticz), so that the tile works
-as a general thermostat tile for any thermometer, setpoint and humidity device
-of Domoticz. In the widget settings (cog icon) enter the Domoticz idx of the
-temperature device, the setpoint device and/or the humidity device. A part
-without idx still uses the Toon device that is found automatically. A chosen
-idx that does not exist is not replaced by another device.
+In the widget settings (cog icon) the push buttons "Type" choose what the tile
+is:
 
-The humidity is shown below the temperature. When no humidity device is chosen,
-the humidity of a ``Temp + Humidity`` temperature device is shown.
+- **Toon** (default): as described above. Nothing has to be chosen.
+- **Thermostat**: any thermostat. You choose the Domoticz devices (idx) of the
+  current temperature, the setpoint (shown with - and + buttons) and
+  optionally the humidity, the boiler mode and the modulation. The
+  temperature is shown centered and larger than the setpoint. When no humidity
+  device is chosen, the humidity of a ``Temp + Humidity`` temperature device
+  is shown.
+- **Pellet stove**: a pellet stove. You choose the devices (idx) of the
+  current temperature, the setpoint, the power switch (button), the status
+  (text), the power level (a selector switch is shown as buttons, a dimmer with
+  - and +), the exhaust temperature and the amount of pellets. A part without
+  device is not shown.
+
+A chosen idx that does not exist is not replaced by another device.
 
 .. code-block:: javascript
 
@@ -62,9 +69,25 @@ the humidity of a ``Temp + Humidity`` temperature device is shown.
     title: 'Living room',
     icon: 'fas fa-temperature-half',
     toonmode: 'info',
+    toontype: 'thermostat',
     toonroom: 420,       // thermometer device
-    toonsetpoint: 421,   // setpoint device (shown with - and + buttons)
-    toonhumidity: 422    // optional humidity device
+    toonsetpoint: 421,   // setpoint device
+    toonhumidity: 422,   // optional humidity device
+    toonboiler: 423,     // optional boiler mode device
+    toonmodulation: 424  // optional modulation device
+  };
+
+  blocks['pellet_stove'] = {
+    title: 'Pellet stove',
+    toonmode: 'info',
+    toontype: 'pellet',
+    toonroom: 430,       // temperature
+    toonsetpoint: 431,   // setpoint
+    toonpower: 432,      // on/off switch
+    toonstatus: 433,     // status (text device)
+    toonlevel: 434,      // power level (selector or dimmer)
+    toonexhaust: 435,    // exhaust temperature
+    toonfuel: 436        // pellets
   };
 
 Settings
@@ -79,12 +102,28 @@ Settings
     - Description
   * - toonmode
     - Always ``'info'``. This makes the block a Toon tile.
+  * - toontype
+    - ``'toon'`` (default), ``'thermostat'`` or ``'pellet'``. A block without toontype that has chosen devices is a thermostat.
   * - toonroom
-    - Optional Domoticz idx of the temperature device, instead of the Toon device found by name.
+    - Domoticz idx of the current temperature device (thermostat and pellet).
   * - toonsetpoint
-    - Optional Domoticz idx of the setpoint device, instead of the Toon device found by name.
+    - Domoticz idx of the setpoint device (thermostat and pellet).
   * - toonhumidity
-    - Optional Domoticz idx of a humidity device. Shown below the temperature.
+    - Optional Domoticz idx of a humidity device (thermostat).
+  * - toonboiler
+    - Optional Domoticz idx of the boiler mode device (thermostat).
+  * - toonmodulation
+    - Optional Domoticz idx of the modulation device (thermostat).
+  * - toonpower
+    - Domoticz idx of the on/off switch of the stove (pellet).
+  * - toonstatus
+    - Domoticz idx of a status (text) device (pellet).
+  * - toonlevel
+    - Domoticz idx of the power level, a selector switch or a dimmer (pellet).
+  * - toonexhaust
+    - Optional Domoticz idx of the exhaust temperature device (pellet).
+  * - toonfuel
+    - Optional Domoticz idx of a pellet amount device (pellet).
 
 Example
 -------

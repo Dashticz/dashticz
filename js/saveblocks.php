@@ -24,13 +24,17 @@ function dashticz_validate_source_fields($customFields, $prefix)
         }
     }
     if ($prefix === 'toon') {
-        foreach (array('room', 'setpoint', 'humidity') as $field) {
+        if (isset($customFields['toontype'])
+            && !in_array($customFields['toontype'], array('toon', 'thermostat', 'pellet'), true)) {
+            dashticz_json_error(400, 'Choose a valid type for the Toon widget.');
+        }
+        foreach (array('room', 'setpoint', 'humidity', 'boiler', 'modulation', 'power', 'status', 'level', 'exhaust', 'fuel') as $field) {
             $key = 'toon' . $field;
             if (isset($customFields[$key])
                 && $customFields[$key] !== ''
                 && (!(is_string($customFields[$key]) || is_int($customFields[$key]))
                     || !preg_match('/^[0-9]{1,9}$/', (string) $customFields[$key]))) {
-                dashticz_json_error(400, 'Enter a valid Domoticz idx for the Toon devices.');
+                dashticz_json_error(400, 'Enter a valid Domoticz idx for the devices of the widget.');
             }
         }
     }

@@ -8167,7 +8167,7 @@ var DashticzDeviceEditor = (function () {
     var values = { _stored: stored };
     section.settings.forEach(function (setting) {
       var raw = stored[_settingField(section, setting)];
-      if (setting.type === 'select') {
+      if (setting.type === 'select' || setting.type === 'buttons') {
         values[setting.key] = _settingOption(setting, raw);
       } else if (setting.type === 'parts') {
         values[setting.key] = _settingParts(setting, raw);
@@ -8235,6 +8235,34 @@ var DashticzDeviceEditor = (function () {
           })
           .join('') +
         '</ul>'
+      );
+    }
+    if (setting.type === 'buttons') {
+      // Push buttons: one choice, kept in data-value (see _wireSourceFields).
+      return (
+        '<div class="btn-group d-flex de-seg" role="group" id="' +
+        id +
+        '" data-value="' +
+        _esc(value) +
+        '">' +
+        setting
+          .options(t)
+          .map(function (option) {
+            var active = String(value) === option[0];
+            return (
+              '<button type="button" class="btn btn-outline-primary flex-fill de-seg-btn' +
+              (active ? ' active' : '') +
+              '" data-value="' +
+              _esc(option[0]) +
+              '" aria-pressed="' +
+              active +
+              '">' +
+              _esc(option[1]) +
+              '</button>'
+            );
+          })
+          .join('') +
+        '</div>'
       );
     }
     if (setting.type === 'select') {
@@ -8438,7 +8466,11 @@ var DashticzDeviceEditor = (function () {
       (setting.full ? ' ' + section.fieldClass + '-full' : '') +
       (setting.rowstart ? ' ' + section.fieldClass + '-rowstart' : '') +
       (setting.type === 'switch' ? ' de-setting-switch' : '') +
-      '"><div class="mb-3"><label class="form-label" for="' +
+      '"' +
+      (setting.types
+        ? ' data-types="' + _esc(setting.types.join(' ')) + '"'
+        : '') +
+      '><div class="mb-3"><label class="form-label" for="' +
       id +
       '">' +
       _esc(t[label]) +
@@ -8457,6 +8489,8 @@ var DashticzDeviceEditor = (function () {
     var $field = $('#' + prefix + '-' + section.idPart + '-' + setting.key);
     var raw = String($field.val() || '').trim();
     var range = setting.range || [];
+    if (setting.type === 'buttons')
+      return _settingOption(setting, String($field.attr('data-value') || ''));
     if (setting.type === 'select') return _settingOption(setting, raw);
     if (setting.type === 'parts') {
       return _settingParts(
@@ -10095,13 +10129,24 @@ var DashticzDeviceEditor = (function () {
     { key: 'port', type: 'number', def: 80, range: [1, 65535, 1] },
     { key: 'poll', type: 'number', def: 30, range: [5, 600, 1] },
   ];
-  // Source Domoticz: optional devices that replace the Toon device found by
-  // name, so the tile also works as a general thermostat tile.
+  // The Toon widget is a Toon, a thermostat or a pellet stove (toontype). A
+  // thermostat or pellet tile uses the devices chosen here (Domoticz idx); the
+  // types field tells for which type a device field is shown.
+  var TOON_TYPES = ['toon', 'thermostat', 'pellet'];
   var TOON_DEVICES = [
-    { key: 'room', type: 'text', def: '', max: 9 },
-    { key: 'setpoint', type: 'text', def: '', max: 9 },
-    { key: 'humidity', type: 'text', def: '', max: 9 },
-  ];
+    { key: 'room', types: ['thermostat', 'pellet'] },
+    { key: 'setpoint', types: ['thermostat', 'pellet'] },
+    { key: 'humidity', types: ['thermostat'] },
+    { key: 'boiler', types: ['thermostat'] },
+    { key: 'modulation', types: ['thermostat'] },
+    { key: 'power', types: ['pellet'] },
+    { key: 'status', types: ['pellet'] },
+    { key: 'level', types: ['pellet'] },
+    { key: 'exhaust', types: ['pellet'] },
+    { key: 'fuel', types: ['pellet'] },
+  ].map(function (device) {
+    return $.extend({ type: 'text', def: '', max: 9 }, device);
+  });
   var MOWER_OWN = [
     { key: 'clientid', type: 'text', def: '', max: 100 },
     { key: 'clientsecret', type: 'password', def: '', max: 200 },
@@ -10118,27 +10163,46 @@ var DashticzDeviceEditor = (function () {
     var deviceKeys = devices.map(function (setting) {
       return setting.key;
     });
+    var first = [];
+    if (devices.length) {
+      first.push({
+        key: 'type',
+        type: 'buttons',
+        def: 'toon',
+        full: 1,
+        options: function (t) {
+          return TOON_TYPES.map(function (type) {
+            return [type, t['toon_block_type_' + type]];
+          });
+        },
+      });
+    }
     var section = {
       fieldPrefix: prefix,
       idPart: prefix,
       labelPrefix: prefix + '_block_',
       fieldClass: 'de-car-field',
-      saveOrder: ['source'].concat(keys, deviceKeys).join(' '),
-      settings: [
-        {
-          key: 'source',
-          type: 'select',
-          def: 'domoticz',
-          full: 1,
-          options: function (t) {
-            return [
-              ['domoticz', t.source_domoticz],
-              ['dashticz', t.source_dashticz],
-            ];
+      saveOrder: ['type', 'source'].concat(keys, deviceKeys).join(' '),
+      settings: first
+        .concat([
+          {
+            key: 'source',
+            type: 'select',
+            def: 'domoticz',
+            full: 1,
+            options: function (t) {
+              return [
+                ['domoticz', t.source_domoticz],
+                ['dashticz', t.source_dashticz],
+              ];
+            },
           },
-        },
-      ].concat(own, devices),
+        ])
+        .concat(own, devices),
     };
+    if (!devices.length) {
+      section.saveOrder = ['source'].concat(keys).join(' ');
+    }
     return {
       prefix: prefix,
       mode: prefix + 'mode',
@@ -10164,39 +10228,33 @@ var DashticzDeviceEditor = (function () {
     })[0];
   }
 
-  // The source choice, with the device lists when the devices are chosen here.
+  // The type choice (Toon widget), the source choice, with the device lists
+  // when the devices are chosen here.
   function _sourceFieldsHtml(src, prefix, values) {
     var t = _translations();
     var v = $.extend(_sourceValuesFromRows(src, []), values || {});
+    var typed = src.deviceKeys.length > 0;
     var html = '<div class="de-source-fields">';
+    if (typed)
+      html += _settingHtml(
+        src.section,
+        prefix,
+        _sourceSetting(src, 'type'),
+        v.type,
+        t
+      );
+    html += '<div class="de-type-toon">';
     html += _settingHtml(
       src.section,
       prefix,
-      src.section.settings[0],
+      _sourceSetting(src, 'source'),
       v.source,
       t
     );
     html +=
-      '<div class="de-source-domoticz"><p class="form-text">' +
+      '<p class="form-text de-source-domoticz">' +
       _esc(t[src.prefix + '_source']) +
       '</p>';
-    if (src.deviceKeys.length) {
-      html +=
-        '<p class="form-text">' +
-        _esc(t[src.prefix + '_source_devices']) +
-        '</p><div class="de-car-grid">';
-      src.deviceKeys.forEach(function (key) {
-        html += _settingHtml(
-          src.section,
-          prefix,
-          _sourceSetting(src, key),
-          v[key],
-          t
-        );
-      });
-      html += '</div>';
-    }
-    html += '</div>';
     html +=
       '<div class="de-source-devices"><p class="form-text">' +
       _esc(t[src.prefix + '_source_dashticz']) +
@@ -10210,19 +10268,57 @@ var DashticzDeviceEditor = (function () {
         t
       );
     });
-    return html + '</div></div></div>';
+    html += '</div></div></div>';
+    if (typed) {
+      html +=
+        '<div class="de-type-devices"><p class="form-text">' +
+        _esc(t[src.prefix + '_source_devices']) +
+        '</p><div class="de-car-grid">';
+      src.deviceKeys.forEach(function (key) {
+        html += _settingHtml(
+          src.section,
+          prefix,
+          _sourceSetting(src, key),
+          v[key],
+          t
+        );
+      });
+      html += '</div></div>';
+    }
+    return html + '</div>';
   }
 
-  // Shows the device lists only for the source Dashticz.
+  // Shows the fields of the chosen type, and the device lists of the Toon
+  // only for the source Dashticz.
   function _wireSourceFields($popup) {
     function apply() {
       $popup.find('.de-source-fields').each(function () {
-        var own = $(this).find('select').first().val() === 'dashticz';
-        $(this).find('.de-source-devices').toggle(own);
-        $(this).find('.de-source-domoticz').toggle(!own);
+        var $fields = $(this);
+        var $type = $fields.find('.de-seg').first();
+        var type = $type.length ? String($type.attr('data-value')) : 'toon';
+        var own = $fields.find('select').first().val() === 'dashticz';
+        $fields.find('.de-type-toon').toggle(type === 'toon');
+        $fields.find('.de-type-devices').toggle(type !== 'toon');
+        $fields.find('.de-type-devices [data-types]').each(function () {
+          $(this).toggle(
+            String($(this).attr('data-types')).split(' ').indexOf(type) > -1
+          );
+        });
+        $fields.find('.de-source-devices').toggle(own);
+        $fields.find('.de-source-domoticz').toggle(!own);
       });
     }
     $popup.on('change', '.de-source-fields select', apply);
+    $popup.on('click', '.de-seg-btn', function () {
+      var $group = $(this).closest('.de-seg');
+      $group.attr('data-value', String($(this).attr('data-value')));
+      $group
+        .find('.de-seg-btn')
+        .removeClass('active')
+        .attr('aria-pressed', 'false');
+      $(this).addClass('active').attr('aria-pressed', 'true');
+      apply();
+    });
     apply();
   }
 
@@ -10238,10 +10334,24 @@ var DashticzDeviceEditor = (function () {
   // Dashticz.
   function _sourceCustomRows(src, values) {
     var rows = [{ field: src.mode, setting: 'info', value: 'info' }];
-    var dashticz = values.source === 'dashticz';
-    // The own settings only for the source Dashticz, the chosen devices only
-    // for the source Domoticz.
-    var keys = dashticz ? ['source'].concat(src.keys) : src.deviceKeys;
+    var type = values.type || 'toon';
+    // The type, and the settings of that type only: the source and the Toon
+    // settings for a Toon (source Dashticz: all), the chosen devices of a
+    // thermostat or pellet tile.
+    var keys = ['type'];
+    if (type === 'toon')
+      keys = keys.concat(
+        values.source === 'dashticz' ? ['source'].concat(src.keys) : []
+      );
+    else
+      keys = keys.concat(
+        src.deviceKeys.filter(function (key) {
+          return _sourceSetting(src, key).types.indexOf(type) > -1;
+        })
+      );
+    keys = keys.filter(function (key) {
+      return key !== 'type' || src.deviceKeys.length;
+    });
     var section = $.extend({}, src.section, { saveOrder: keys.join(' ') });
     return rows.concat(_settingRows(section, values));
   }

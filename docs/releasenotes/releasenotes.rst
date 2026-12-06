@@ -1,6 +1,20 @@
 Release Notes
 =============
 
+v4.2099 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: choose the type with push buttons (Toon, Thermostat or Pellet stove). A thermostat uses chosen temperature, setpoint, humidity, boiler and modulation devices, with the temperature centered and larger; the new pellet stove tile has a power button, status, power level and exhaust and pellet info.
+
+v4.2098 (05-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon/Thermostat widget: optional boiler mode and modulation devices (idx) in the widget settings, next to the temperature, setpoint and humidity devices.
+
 v4.2097 (05-12-2026)
 ----------------------
 
