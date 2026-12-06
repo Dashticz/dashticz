@@ -654,6 +654,33 @@ test('Toon thermostat with a selector switch as setpoint and a mode selector', (
   );
 });
 
+test('Toon thermostat shows every level of a mode selector and follows the state', () => {
+  const names = Buffer.from('Off|Manuel|Auto P1').toString('base64');
+  const toon = loadComponent('js/components/toon.js', {
+    DT_function: { escapeHtml: (value) => String(value) },
+    Domoticz: {},
+    atob: (value) => Buffer.from(value, 'base64').toString(),
+  });
+  // A selector that does not hide its off level: all 3 states.
+  assert.equal(
+    toon.levels({ LevelNames: names, LevelOffHidden: false }, true).length,
+    3
+  );
+  // A hidden off level, or a Toon scene (no withOff): without level 0.
+  assert.equal(
+    toon.levels({ LevelNames: names, LevelOffHidden: true }, true).length,
+    2
+  );
+  assert.equal(
+    toon.levels({ LevelNames: names, LevelOffHidden: false }).length,
+    2
+  );
+  assert.equal(toon.isOn({ Status: 'On' }), true);
+  assert.equal(toon.isOn({ Data: 'Off' }), false);
+  assert.equal(toon.isOn({ Data: 'idle' }), false);
+  assert.equal(toon.isOn({ Data: 'Burning' }), true);
+});
+
 test('Mower finds its devices by name and shows only Start and Park', () => {
   const names =
     '|(select)|Start (2.0h)|Pause|ResumeSchedule|ParkUntilFurtherNotice|ParkUntilNextSchedule';

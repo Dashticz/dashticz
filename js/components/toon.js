@@ -175,6 +175,7 @@ var DT_toon = (function () {
     render: render,
     findDevices: findDevices,
     typeOf: typeOf,
+    isOn: isOn,
     nextSetpointLevel: nextSetpointLevel,
     fromBridge: fromBridge,
     levels: levels,
@@ -331,8 +332,9 @@ var DT_toon = (function () {
     return match ? parseFloat(match[1].replace(',', '.')) : null;
   }
 
-  // [[level, name], ...] of a selector switch, without the hidden off level.
-  function levels(dev) {
+  // [[level, name], ...] of a selector switch, without the hidden off level;
+  // with withOff the off level is kept when the switch does not hide it.
+  function levels(dev, withOff) {
     if (dev.Levels) return dev.Levels;
     var names = '';
     try {
@@ -346,7 +348,10 @@ var DT_toon = (function () {
         return [i * 10, name];
       })
       .filter(function (item) {
-        return item[1] !== '' && item[0] > 0;
+        return (
+          item[1] !== '' &&
+          (item[0] > 0 || (withOff && dev.LevelOffHidden === false))
+        );
       });
   }
 
@@ -494,7 +499,40 @@ var DT_toon = (function () {
   }
 
   function isOn(device) {
-    return !/^off$/i.test(String(device.Status || device.Data || '').trim());
+    return !/^(off|uit|aus|arr[êe]t|idle|standby|stopped)$/i.test(
+      String(device.Status || device.Data || '').trim()
+    );
+  }
+
+  // The icon or image of the tile follows the state of the status device (or
+  // else the power switch): the block settings imageOn and imageOff (file in
+  // img/, for example custom/stove.png) or iconOn and iconOff (icon class).
+  function applyStateIcon(me, dev) {
+    var block = me.block || {};
+    if (!block.imageOn && !block.imageOff && !block.iconOn && !block.iconOff)
+      return;
+    var device = dev.status || dev.power || dev.state || null;
+    if (!device || !me.$mountPoint) return;
+    var on = isOn(device);
+    var image = on ? block.imageOn : block.imageOff;
+    var icon = on ? block.iconOn : block.iconOff;
+    var $col = me.$mountPoint.find('.col-icon').first();
+    if (!$col.length) return;
+    if (image) {
+      var $img = $col.find('img.icon');
+      if (!$img.length) {
+        $col.find('em.icon').remove();
+        $img = $('<img class="icon"/>').appendTo($col);
+      }
+      $img.attr('src', 'img/' + image);
+    } else if (icon) {
+      var $em = $col.find('em.icon');
+      if (!$em.length) {
+        $col.find('img.icon').remove();
+        $em = $('<em class="icon"></em>').appendTo($col);
+      }
+      $em.attr('class', icon + ' icon');
+    }
   }
 
   // The power level of a pellet stove: the levels of a selector as buttons,
@@ -507,7 +545,7 @@ var DT_toon = (function () {
         '<div class="toon-scenes toon-levels" role="group" aria-label="' +
         esc(label('level', 'Power level')) +
         '">' +
-        levels(dev.level)
+        levels(dev.level, true)
           .map(function (item) {
             return (
               '<button type="button" class="toon-btn toon-scene' +
@@ -573,6 +611,7 @@ var DT_toon = (function () {
       scenesHtml(dev) +
       levelHtml(dev) +
       footHtml(dev);
+    applyStateIcon(me, dev);
     if (me.error) DT_function.widgetLog('Toon', me.error, 'error');
     if (html && me.error)
       html += '<div class="toon-error">' + esc(me.error) + '</div>';

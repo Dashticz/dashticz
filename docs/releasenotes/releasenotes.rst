@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2105 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: a selector for the mode shows all its levels (also the off level when the switch does not hide it), and the tile image or icon can follow the status device with imageOn and imageOff (or iconOn and iconOff).
+
 v4.2104 (06-12-2026)
 ----------------------
 

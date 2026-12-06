@@ -72,6 +72,12 @@ is:
 
 A chosen idx that does not exist is not replaced by another device.
 
+For the thermostat, pellet stove and Heatit tiles the icon of the tile can
+follow the state of the status device (or else the power switch or the heating
+state): set ``imageOn`` and ``imageOff`` (a file in the img folder, for example
+``custom/stove.png``) or ``iconOn`` and ``iconOff`` (an icon class). The state
+is off when the status is ``Off``, ``idle``, ``standby`` or ``stopped``.
+
 .. code-block:: javascript
 
   blocks['livingroom_thermostat'] = {
@@ -127,6 +133,8 @@ Settings
     - Description
   * - toonmode
     - Always ``'info'``. This makes the block a Toon tile.
+  * - imageOn, imageOff, iconOn, iconOff
+    - Optional icon or image of the tile while the status device is on or off (thermostat, pellet and heatit).
   * - toontype
     - ``'toon'`` (default), ``'thermostat'``, ``'pellet'`` or ``'heatit'``. A block without toontype that has chosen devices is a thermostat.
   * - toonroom

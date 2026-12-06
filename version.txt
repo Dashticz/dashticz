@@ -1,4 +1,4 @@
 {
-    "version": "4.2104",
-    "last_changes": "Toon widget: a new tile gets the small blue thermostat image as its icon (like the Tablet and Temperature widgets), and the tile no longer shows a scrollbar."
+    "version": "4.2105",
+    "last_changes": "Toon widget: a selector for the mode shows all its levels (also the off level when the switch does not hide it), and the tile image or icon can follow the status device with imageOn and imageOff (or iconOn and iconOff)."
 }
