@@ -1,4 +1,4 @@
 {
-    "version": "4.2106",
-    "last_changes": "Toon widget: the icons in front of the info rows have the size of the text instead of the 30px of the general icon rule."
+    "version": "4.2111",
+    "last_changes": "Dependencies: updated cross-spawn, terser, minimatch, hammerjs, swiper, eslint, globals, Babel and Playwright to their latest patch/minor versions."
 }
