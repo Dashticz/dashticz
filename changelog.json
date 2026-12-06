@@ -1,5 +1,18 @@
 {
   "changelog": {
+    "4.2108": "Toon widget: the setpoint and the - and + buttons are 5px smaller.",
+    "4.2107": "Toon widget: the tile icon is active while the thermostat (status device) is on and dimmed when it is off.",
+    "4.2106": "Toon widget: the icons in front of the info rows have the size of the text instead of the 30px of the general icon rule.",
+    "4.2105": "Toon widget: a selector for the mode shows all its levels (also the off level when the switch does not hide it), and the tile image or icon can follow the status device with imageOn and imageOff (or iconOn and iconOff).",
+    "4.2104": "Toon widget: a new tile gets the small blue thermostat image as its icon (like the Tablet and Temperature widgets), and the tile no longer shows a scrollbar.",
+    "4.2103": "Toon widget: the rows with extra information (humidity, floor temperature, status, boiler and so on) have a small blue icon in front of the caption.",
+    "4.2102": "Toon widget, type Thermostat: the setpoint can be a selector switch with temperatures as levels, and a status device and a selector switch (for example the mode) can be shown.",
+    "4.2101": "Toon widget: the thermostat, pellet stove and Heatit tiles use the same layout as the Toon tile (temperature next to the icon, large setpoint).",
+    "4.2100": "Toon widget: the new type Heatit Z-TRM3 shows a Heatit floor thermostat with the room temperature, setpoint, floor temperature, climate mode, heating state and power usage.",
+    "4.2099": "Toon widget: choose the type with push buttons (Toon, Thermostat or Pellet stove). A thermostat uses chosen temperature, setpoint, humidity, boiler and modulation devices, with the temperature centered and larger; the new pellet stove tile has a power button, status, power level and exhaust and pellet info.",
+    "4.2098": "Toon/Thermostat widget: optional boiler mode and modulation devices (idx) in the widget settings, next to the temperature, setpoint and humidity devices.",
+    "4.2097": "The Toon widget is now called Thermostat in the Widgets menu (it also works for any thermometer, setpoint and humidity device).",
+    "4.2096": "Toon widget: optional temperature, setpoint and humidity devices (idx) in the Toon settings, so the tile works as a general thermostat tile for any thermometer, setpoint and humidity device. The humidity is shown in the tile, also from a Temp + Humidity device.",
     "4.2095": "Fix: the color preview swatch of RGB lamp tiles is visible again. Its styling was removed together with plugins.css in 4.2084, so the swatch had no size and showed no color.",
     "4.2094": "Lyrion (LMS) favorites selector: the pulldown selects the station that is playing, also when it was started outside Dashticz (text of the sibling Track device, or nowplayingidx). A station that is not in the list is shown by name.",
     "4.2093": "Lyrion (LMS) selector tiles: the control tile shows the playing station, artist and title (sibling Track device, or set nowplayingidx; optional album cover via nowplayingcover), and a selector dropdown shows a placeholder instead of the first level while its hidden off level is active.",

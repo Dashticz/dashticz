@@ -1,4 +1,4 @@
 {
-    "version": "4.2095",
-    "last_changes": "Fix: the color preview swatch of RGB lamp tiles is visible again. Its styling was removed together with plugins.css in 4.2084, so the swatch had no size and showed no color."
+    "version": "4.2108",
+    "last_changes": "Toon widget: the icons in front of the info rows have the size of the text instead of the 30px of the general icon rule."
 }

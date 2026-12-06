@@ -23,6 +23,21 @@ function dashticz_validate_source_fields($customFields, $prefix)
             dashticz_json_error(400, 'Enter a valid number for the ' . $prefix . ' settings.');
         }
     }
+    if ($prefix === 'toon') {
+        if (isset($customFields['toontype'])
+            && !in_array($customFields['toontype'], array('toon', 'thermostat', 'pellet', 'heatit'), true)) {
+            dashticz_json_error(400, 'Choose a valid type for the Toon widget.');
+        }
+        foreach (array('room', 'setpoint', 'humidity', 'boiler', 'modulation', 'power', 'status', 'level', 'exhaust', 'fuel', 'floor', 'climate', 'state', 'usage') as $field) {
+            $key = 'toon' . $field;
+            if (isset($customFields[$key])
+                && $customFields[$key] !== ''
+                && (!(is_string($customFields[$key]) || is_int($customFields[$key]))
+                    || !preg_match('/^[0-9]{1,9}$/', (string) $customFields[$key]))) {
+                dashticz_json_error(400, 'Enter a valid Domoticz idx for the devices of the widget.');
+            }
+        }
+    }
     $texts = $prefix === 'toon'
         ? array('host' => '/^[A-Za-z0-9.\-_:\[\]]{1,253}$/')
         : array('clientid' => '/^[A-Za-z0-9._-]{1,100}$/', 'clientsecret' => '/^.{1,200}$/', 'name' => '/^.{1,100}$/');
