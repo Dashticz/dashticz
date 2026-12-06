@@ -51,7 +51,10 @@ is:
 - **Toon** (default): as described above. Nothing has to be chosen.
 - **Thermostat**: any thermostat. You choose the Domoticz devices (idx) of the
   current temperature, the setpoint (shown with - and + buttons) and
-  optionally the humidity, the boiler mode and the modulation. The tile has the
+  optionally the humidity, the boiler mode, the modulation, a status (text)
+  and a selector switch (for example the mode, shown as buttons). The setpoint
+  can also be a selector switch with the temperatures as levels (for example
+  ``20.0 °C``); the - and + buttons then select the next level. The tile has the
   same layout as the Toon tile. When no humidity
   device is chosen, the humidity of a ``Temp + Humidity`` temperature device
   is shown.
@@ -135,9 +138,9 @@ Settings
   * - toonpower
     - Domoticz idx of the on/off switch of the stove (pellet).
   * - toonstatus
-    - Domoticz idx of a status (text) device (pellet).
+    - Domoticz idx of a status (text) device (thermostat and pellet).
   * - toonlevel
-    - Domoticz idx of the power level, a selector switch or a dimmer (pellet).
+    - Domoticz idx of a selector switch, for example the mode of the thermostat, or the power level of a pellet stove (selector switch or dimmer).
   * - toonexhaust
     - Optional Domoticz idx of the exhaust temperature device (pellet).
   * - toonfuel

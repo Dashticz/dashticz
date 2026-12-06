@@ -14,7 +14,9 @@
  * The block setting toontype chooses what the tile is:
  *   'toon' (default): as described above, nothing to choose.
  *   'thermostat': any thermostat; the devices are chosen in the block (idx):
- *     toonroom, toonsetpoint, toonhumidity, toonboiler, toonmodulation.
+ *     toonroom, toonsetpoint (also a selector switch with temperatures as
+ *     levels), toonhumidity, toonboiler, toonmodulation, toonstatus,
+ *     toonlevel (a selector switch, for example the mode).
  *   'heatit': a Heatit Z-TRM3 floor thermostat; the devices are chosen in the
  *     block (idx): toonroom, toonsetpoint, toonfloor (floor temperature),
  *     toonclimate (mode), toonstate (heating or idle), toonusage (watt).
@@ -74,6 +76,8 @@ var DT_toon = (function () {
       humidity: 'toonhumidity',
       boiler: 'toonboiler',
       modulation: 'toonmodulation',
+      status: 'toonstatus',
+      level: 'toonlevel',
     },
     pellet: {
       room: 'toonroom',
@@ -155,6 +159,7 @@ var DT_toon = (function () {
     render: render,
     findDevices: findDevices,
     typeOf: typeOf,
+    nextSetpointLevel: nextSetpointLevel,
     fromBridge: fromBridge,
     levels: levels,
     parseNumber: parseNumber,
@@ -327,6 +332,28 @@ var DT_toon = (function () {
       .filter(function (item) {
         return item[1] !== '' && item[0] > 0;
       });
+  }
+
+  // The level of a selector switch that is a setpoint (levels named after a
+  // temperature, like 20.0 °C) next to the current one, in the direction dir
+  // (1 or -1); null when there is none.
+  function nextSetpointLevel(dev, dir) {
+    var temperatures = levels(dev)
+      .map(function (item) {
+        return { level: item[0], value: parseNumber(item[1]) };
+      })
+      .filter(function (item) {
+        return item.value !== null;
+      })
+      .sort(function (a, b) {
+        return a.value - b.value;
+      });
+    var current = parseNumber(dev.Data);
+    var next = temperatures.filter(function (item) {
+      return dir > 0 ? item.value > current : item.value < current;
+    });
+    if (!next.length) return null;
+    return dir > 0 ? next[0] : next[next.length - 1];
   }
 
   function degrees(value) {
@@ -551,6 +578,7 @@ var DT_toon = (function () {
       var act = $(this).attr('data-act');
       if (act === 'up' || act === 'down') {
         if (!dev.setpoint) return;
+        var selector = !!dev.setpoint.LevelNames && !bridge;
         var current = parseNumber(
           dev.setpoint.SetPoint !== undefined
             ? dev.setpoint.SetPoint
@@ -559,6 +587,24 @@ var DT_toon = (function () {
         if (current === null) return;
         var value =
           Math.round((current + (act === 'up' ? STEP : -STEP)) / STEP) * STEP;
+        if (selector) {
+          // A setpoint that is a selector switch: the next or previous level
+          // with a temperature as name.
+          var step = nextSetpointLevel(dev.setpoint, act === 'up' ? 1 : -1);
+          if (!step) return;
+          value = step.value;
+          Domoticz.request(
+            'type=command&param=switchlight&idx=' +
+              dev.setpoint.idx +
+              '&switchcmd=Set%20Level&level=' +
+              step.level
+          );
+          $(this)
+            .closest('.toon-main')
+            .find('.toon-sp-value')
+            .text(degrees(value));
+          return;
+        }
         $(this)
           .closest('.toon-main')
           .find('.toon-sp-value')

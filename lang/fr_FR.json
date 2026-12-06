@@ -725,7 +725,7 @@
       "toon_block_type_pellet": "Poêle à granulés",
       "toon_block_power": "Appareil marche/arrêt (idx)",
       "toon_block_status": "Appareil d'état (idx)",
-      "toon_block_level": "Appareil de puissance (idx)",
+      "toon_block_level": "Appareil de mode / puissance (idx)",
       "toon_block_exhaust": "Appareil de température des fumées (idx)",
       "toon_block_fuel": "Appareil de pellets (idx)",
       "toon_block_type_heatit": "Heatit Z-TRM3",

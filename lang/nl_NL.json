@@ -639,7 +639,7 @@
       "toon_block_type_pellet": "Pelletkachel",
       "toon_block_power": "Aan/uit-schakelaar, apparaat (idx)",
       "toon_block_status": "Status, apparaat (idx)",
-      "toon_block_level": "Vermogen, apparaat (idx)",
+      "toon_block_level": "Modus / vermogen, apparaat (idx)",
       "toon_block_exhaust": "Rookgastemperatuur, apparaat (idx)",
       "toon_block_fuel": "Pellets, apparaat (idx)",
       "toon_block_type_heatit": "Heatit Z-TRM3",

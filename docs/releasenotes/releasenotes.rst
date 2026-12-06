@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2102 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget, type Thermostat: the setpoint can be a selector switch with temperatures as levels, and a status device and a selector switch (for example the mode) can be shown.
+
 v4.2101 (06-12-2026)
 ----------------------
 
