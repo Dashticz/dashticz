@@ -9741,6 +9741,13 @@ canvas {
   line-height: 1;
 }
 
+.toon-icon {
+  width: 1.3em;
+  margin-right: 6px;
+  color: var(--toon-icon-color, #2f8fe6);
+  text-align: center;
+}
+
 .toon-caption {
   opacity: 0.7;
   font-size: 0.85em;

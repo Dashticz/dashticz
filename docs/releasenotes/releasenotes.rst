@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2103 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: the rows with extra information (humidity, floor temperature, status, boiler and so on) have a small blue icon in front of the caption.
+
 v4.2102 (06-12-2026)
 ----------------------
 

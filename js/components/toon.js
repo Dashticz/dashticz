@@ -104,6 +104,22 @@ var DT_toon = (function () {
     'toonboiler',
     'toonmodulation',
   ];
+  // A small icon in front of the caption of a row.
+  var ICONS = {
+    humidity: 'fa-droplet',
+    floor: 'fa-temperature-low',
+    state: 'fa-fire',
+    climate: 'fa-sliders',
+    usage: 'fa-bolt',
+    status: 'fa-circle-info',
+    exhaust: 'fa-temperature-arrow-up',
+    fuel: 'fa-cubes',
+    pressure: 'fa-gauge',
+    boiler: 'fa-fire-flame-curved',
+    modulation: 'fa-wave-square',
+    level: 'fa-gauge-high',
+  };
+
   var STEP = 0.5;
   var SCENES = [
     [10, 'Weg'],
@@ -365,6 +381,9 @@ var DT_toon = (function () {
       '<div class="toon-pair toon-' +
       key +
       '"><span class="toon-caption">' +
+      (ICONS[key]
+        ? '<i class="fas ' + ICONS[key] + ' toon-icon" aria-hidden="true"></i>'
+        : '') +
       esc(label(key, fallback)) +
       '</span><span class="toon-value">' +
       esc(value) +
