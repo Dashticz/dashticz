@@ -1,4 +1,4 @@
 {
-    "version": "4.2105",
-    "last_changes": "Toon widget: a selector for the mode shows all its levels (also the off level when the switch does not hide it), and the tile image or icon can follow the status device with imageOn and imageOff (or iconOn and iconOff)."
+    "version": "4.2106",
+    "last_changes": "Toon widget: the icons in front of the info rows have the size of the text instead of the 30px of the general icon rule."
 }
