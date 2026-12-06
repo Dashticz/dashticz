@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2109": "Mower widget: the battery bar now sits between the state text and the location/battery lines, and the buttons are moved up a little.",
     "4.2108": "Toon widget: the setpoint and the - and + buttons are 5px smaller.",
     "4.2107": "Toon widget: the tile icon is active while the thermostat (status device) is on and dimmed when it is off.",
     "4.2106": "Toon widget: the icons in front of the info rows have the size of the text instead of the 30px of the general icon rule.",

@@ -1,4 +1,4 @@
 {
-    "version": "4.2108",
-    "last_changes": "Toon widget: the icons in front of the info rows have the size of the text instead of the 30px of the general icon rule."
+    "version": "4.2109",
+    "last_changes": "Mower widget: the battery bar now sits between the state text and the location/battery lines, and the buttons are moved up a little."
 }

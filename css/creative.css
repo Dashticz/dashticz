@@ -9907,7 +9907,7 @@ canvas {
 .mower-actions {
   display: flex;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 2px;
 }
 
 .mower-btn {

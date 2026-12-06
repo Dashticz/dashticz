@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2109 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Mower widget: the battery bar now sits between the state text and the location/battery lines, and the buttons are moved up a little.
+
 v4.2108 (06-12-2026)
 ----------------------
 
