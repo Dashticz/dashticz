@@ -1,6 +1,118 @@
 Release Notes
 =============
 
+v4.2111 (06-12-2026)
+----------------------
+
+* **Code**
+
+Dependencies: updated cross-spawn, terser, minimatch, hammerjs, swiper, eslint, globals, Babel and Playwright to their latest patch/minor versions.
+
+v4.2110 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Mower widget: the battery bar is now on the battery line, between the caption and the percentage.
+
+v4.2109 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Mower widget: the battery bar now sits between the state text and the location/battery lines, and the buttons are moved up a little.
+
+v4.2108 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: the setpoint and the - and + buttons are 5px smaller.
+
+v4.2107 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: the tile icon is active while the thermostat (status device) is on and dimmed when it is off.
+
+v4.2106 (06-12-2026)
+----------------------
+
+* **Fixes**
+
+Toon widget: the icons in front of the info rows have the size of the text instead of the 30px of the general icon rule.
+
+v4.2105 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: a selector for the mode shows all its levels (also the off level when the switch does not hide it), and the tile image or icon can follow the status device with imageOn and imageOff (or iconOn and iconOff).
+
+v4.2104 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: a new tile gets the small blue thermostat image as its icon (like the Tablet and Temperature widgets), and the tile no longer shows a scrollbar.
+
+v4.2103 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: the rows with extra information (humidity, floor temperature, status, boiler and so on) have a small blue icon in front of the caption.
+
+v4.2102 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget, type Thermostat: the setpoint can be a selector switch with temperatures as levels, and a status device and a selector switch (for example the mode) can be shown.
+
+v4.2101 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: the thermostat, pellet stove and Heatit tiles use the same layout as the Toon tile (temperature next to the icon, large setpoint).
+
+v4.2100 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: the new type Heatit Z-TRM3 shows a Heatit floor thermostat with the room temperature, setpoint, floor temperature, climate mode, heating state and power usage.
+
+v4.2099 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: choose the type with push buttons (Toon, Thermostat or Pellet stove). A thermostat uses chosen temperature, setpoint, humidity, boiler and modulation devices, with the temperature centered and larger; the new pellet stove tile has a power button, status, power level and exhaust and pellet info.
+
+v4.2098 (05-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon/Thermostat widget: optional boiler mode and modulation devices (idx) in the widget settings, next to the temperature, setpoint and humidity devices.
+
+v4.2097 (05-12-2026)
+----------------------
+
+* **Enhancements**
+
+The Toon widget is now called Thermostat in the Widgets menu (it also works for any thermometer, setpoint and humidity device).
+
+v4.2096 (05-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: optional temperature, setpoint and humidity devices (idx) in the Toon settings, so the tile works as a general thermostat tile for any thermometer, setpoint and humidity device. The humidity is shown in the tile, also from a Temp + Humidity device.
+
 v4.2095 (30-11-2026)
 ----------------------
 

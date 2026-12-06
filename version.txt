@@ -1,4 +1,4 @@
 {
-    "version": "4.2095",
-    "last_changes": "Fix: the color preview swatch of RGB lamp tiles is visible again. Its styling was removed together with plugins.css in 4.2084, so the swatch had no size and showed no color."
+    "version": "4.2111",
+    "last_changes": "Dependencies: updated cross-spawn, terser, minimatch, hammerjs, swiper, eslint, globals, Babel and Playwright to their latest patch/minor versions."
 }

@@ -421,6 +421,266 @@ test('Toon finds its devices by name and draws only those', () => {
   assert.doesNotMatch(html, /toon-boiler/);
 });
 
+test('Toon uses chosen devices for room, setpoint and humidity', () => {
+  const devices = {
+    1: { idx: '1', HardwareName: 'Toon', Type: 'Temp', Temp: 19.7 },
+    2: { idx: '2', HardwareName: 'Toon', Type: 'Setpoint', SetPoint: '19.5' },
+    10: { idx: '10', HardwareName: 'Other', Type: 'Temp', Temp: 21.2 },
+    11: { idx: '11', HardwareName: 'Other', Type: 'Setpoint', SetPoint: '22' },
+    12: { idx: '12', HardwareName: 'Other', Type: 'Humidity', Data: '48' },
+    13: { idx: '13', HardwareName: 'Other', Type: 'General', Data: 'Heating' },
+    14: { idx: '14', HardwareName: 'Other', Type: 'General', Data: '40 %' },
+  };
+  const toon = loadComponent('js/components/toon.js', {
+    DT_function: {
+      escapeHtml: (value) => String(value),
+      getDomoticzIdx: (idx) => String(idx),
+    },
+    Domoticz: { getAllDevices: (idx) => (idx ? devices[idx] : devices) },
+    atob: (value) => Buffer.from(value, 'base64').toString(),
+  });
+  const chosen = toon.findDevices({
+    toonroom: 10,
+    toonsetpoint: '11',
+    toonhumidity: 12,
+    toonboiler: 13,
+    toonmodulation: '14',
+  });
+  assert.equal(chosen.boiler.idx, '13');
+  assert.equal(chosen.modulation.idx, '14');
+  assert.equal(chosen.room.idx, '10');
+  assert.equal(chosen.setpoint.idx, '11');
+  assert.equal(chosen.humidity.idx, '12');
+  // A chosen device that does not exist is not replaced by one found by name.
+  assert.equal(toon.findDevices({ toonroom: 99 }).room, null);
+  // Without choices the devices of the Toon hardware are used, no humidity.
+  const byName = toon.findDevices({});
+  assert.equal(byName.room.idx, '1');
+  assert.equal(byName.humidity, null);
+  assert.equal(toon.humidityOf(chosen), 48);
+  assert.equal(
+    toon.humidityOf({ room: { Type: 'Temp + Humidity', Humidity: 51 } }),
+    51
+  );
+  assert.equal(toon.humidityOf({ room: { Type: 'Temp', Temp: 20 } }), null);
+  let html = '';
+  const state = {
+    html(value) {
+      html = value;
+      return state;
+    },
+  };
+  toon.render({
+    block: { toonroom: 10, toonsetpoint: 11, toonhumidity: 12 },
+    $mountPoint: { find: () => state },
+  });
+  assert.match(html, /toon-temp-value">21.2/);
+  assert.match(
+    html,
+    /toon-humidity"><span class="toon-caption">(?:<i [^>]*><\/i>)?Humidity<\/span><span class="toon-value">48 %/
+  );
+});
+
+test('Toon widget type: toon, thermostat or pellet stove', () => {
+  const devices = {
+    1: { idx: '1', HardwareName: 'Toon', Type: 'Temp', Temp: 19.7 },
+    10: { idx: '10', HardwareName: 'Other', Type: 'Temp', Temp: 21.2 },
+    11: { idx: '11', HardwareName: 'Other', Type: 'Setpoint', SetPoint: '22' },
+    20: {
+      idx: '20',
+      HardwareName: 'Stove',
+      Type: 'Light/Switch',
+      Status: 'On',
+    },
+    21: { idx: '21', HardwareName: 'Stove', Type: 'General', Data: 'Burning' },
+    22: {
+      idx: '22',
+      HardwareName: 'Stove',
+      Type: 'Light/Switch',
+      Level: 20,
+      LevelNames: Buffer.from('|P1|P2|P3').toString('base64'),
+    },
+    23: { idx: '23', HardwareName: 'Stove', Type: 'Temp', Temp: 120 },
+  };
+  const toon = loadComponent('js/components/toon.js', {
+    DT_function: {
+      escapeHtml: (value) => String(value),
+      getDomoticzIdx: (idx) => String(idx),
+    },
+    Domoticz: { getAllDevices: (idx) => (idx ? devices[idx] : devices) },
+    atob: (value) => Buffer.from(value, 'base64').toString(),
+  });
+  assert.equal(toon.typeOf({}), 'toon');
+  assert.equal(toon.typeOf({ toontype: 'pellet' }), 'pellet');
+  assert.equal(toon.typeOf({ toontype: 'other' }), 'toon');
+  // Chosen devices without a type: a thermostat from before the type choice.
+  assert.equal(toon.typeOf({ toonroom: 10 }), 'thermostat');
+  // A Toon keeps finding its devices by name and ignores the chosen ones.
+  assert.equal(
+    toon.findDevices({ toontype: 'toon', toonroom: 10 }).room.idx,
+    '1'
+  );
+  // A thermostat uses the chosen devices only, nothing found by name.
+  const thermostat = toon.findDevices({
+    toontype: 'thermostat',
+    toonsetpoint: 11,
+  });
+  assert.equal(thermostat.setpoint.idx, '11');
+  assert.equal(thermostat.room, null);
+  const block = {
+    toontype: 'pellet',
+    toonroom: 10,
+    toonsetpoint: 11,
+    toonpower: 20,
+    toonstatus: 21,
+    toonlevel: 22,
+    toonexhaust: 23,
+  };
+  const heatit = toon.findDevices({
+    toontype: 'heatit',
+    toonroom: 10,
+    toonsetpoint: 11,
+    toonfloor: 23,
+    toonstate: 21,
+  });
+  assert.equal(heatit.floor.idx, '23');
+  assert.equal(heatit.state.idx, '21');
+  assert.equal(heatit.power, undefined);
+  const pellet = toon.findDevices(block);
+  assert.equal(pellet.power.idx, '20');
+  assert.equal(pellet.level.idx, '22');
+  let html = '';
+  const state = {
+    html(value) {
+      html = value;
+      return state;
+    },
+  };
+  toon.render({ block: block, $mountPoint: { find: () => state } });
+  assert.match(html, /toon-widget toon-type-pellet/);
+  assert.match(html, /toon-temp-value">21.2/);
+  assert.match(
+    html,
+    /toon-status"><span class="toon-caption">(?:<i [^>]*><\/i>)?Status<\/span><span class="toon-value">Burning/
+  );
+  assert.match(html, /toon-power active" data-act="power"/);
+  assert.match(html, /toon-scene active" data-act="level" data-level="20"/);
+  toon.render({
+    block: { toontype: 'heatit', toonroom: 10, toonfloor: 23, toonstate: 21 },
+    $mountPoint: { find: () => state },
+  });
+  assert.match(html, /toon-widget toon-type-heatit/);
+  assert.match(
+    html,
+    /toon-floor"><span class="toon-caption">(?:<i [^>]*><\/i>)?Floor temperature<\/span><span class="toon-value">/
+  );
+  assert.match(
+    html,
+    /toon-state"><span class="toon-caption">(?:<i [^>]*><\/i>)?State<\/span><span class="toon-value">Burning/
+  );
+  toon.render({
+    block: { toontype: 'thermostat' },
+    $mountPoint: { find: () => state },
+  });
+  assert.match(html, /Choose the devices in the widget settings/);
+});
+
+test('Toon thermostat with a selector switch as setpoint and a mode selector', () => {
+  const names = (list) => Buffer.from(list).toString('base64');
+  const devices = {
+    463: {
+      idx: '463',
+      Type: 'Temp + Humidity',
+      Temp: 20.2,
+      Humidity: 43,
+      Data: '20.2 C, 43 %',
+    },
+    356: {
+      idx: '356',
+      Type: 'Light/Switch',
+      Level: 30,
+      Data: '20.0 °C',
+      LevelNames: names('Off|18.0 °C|19.0 °C|20.0 °C|21.0 °C'),
+    },
+    177: {
+      idx: '177',
+      Type: 'Light/Switch',
+      Level: 20,
+      Data: 'Auto P1',
+      LevelNames: names('Off|Manuel|Auto P1'),
+    },
+  };
+  const toon = loadComponent('js/components/toon.js', {
+    DT_function: {
+      escapeHtml: (value) => String(value),
+      getDomoticzIdx: (idx) => String(idx),
+    },
+    Domoticz: { getAllDevices: (idx) => (idx ? devices[idx] : devices) },
+    atob: (value) => Buffer.from(value, 'base64').toString(),
+  });
+  const up = toon.nextSetpointLevel(devices[356], 1);
+  assert.equal(up.value, 21);
+  assert.equal(up.level, 40);
+  const down = toon.nextSetpointLevel(devices[356], -1);
+  assert.equal(down.value, 19);
+  assert.equal(down.level, 20);
+  assert.equal(
+    toon.nextSetpointLevel({ ...devices[356], Data: '21.0 °C' }, 1),
+    null
+  );
+  const block = {
+    toontype: 'thermostat',
+    toonroom: 463,
+    toonsetpoint: 356,
+    toonlevel: 177,
+  };
+  let html = '';
+  const state = {
+    html(value) {
+      html = value;
+      return state;
+    },
+  };
+  toon.render({ block: block, $mountPoint: { find: () => state } });
+  assert.match(html, /toon-temp-value">20.2/);
+  assert.match(html, /toon-sp-value">20.0/);
+  assert.match(
+    html,
+    /toon-humidity"><span class="toon-caption">(?:<i [^>]*><\/i>)?Humidity<\/span><span class="toon-value">43 %/
+  );
+  assert.match(
+    html,
+    /toon-scene active" data-act="level" data-level="20">Auto P1/
+  );
+});
+
+test('Toon thermostat shows every level of a mode selector and follows the state', () => {
+  const names = Buffer.from('Off|Manuel|Auto P1').toString('base64');
+  const toon = loadComponent('js/components/toon.js', {
+    DT_function: { escapeHtml: (value) => String(value) },
+    Domoticz: {},
+    atob: (value) => Buffer.from(value, 'base64').toString(),
+  });
+  // A selector that does not hide its off level: all 3 states.
+  assert.equal(
+    toon.levels({ LevelNames: names, LevelOffHidden: false }, true).length,
+    3
+  );
+  // A hidden off level, or a Toon scene (no withOff): without level 0.
+  assert.equal(
+    toon.levels({ LevelNames: names, LevelOffHidden: true }, true).length,
+    2
+  );
+  assert.equal(
+    toon.levels({ LevelNames: names, LevelOffHidden: false }).length,
+    2
+  );
+  assert.equal(toon.isOn({ Status: 'On' }), true);
+  assert.equal(toon.isOn({ Data: 'Off' }), false);
+  assert.equal(toon.isOn({ Data: 'idle' }), false);
+  assert.equal(toon.isOn({ Data: 'Burning' }), true);
+});
+
 test('Mower finds its devices by name and shows only Start and Park', () => {
   const names =
     '|(select)|Start (2.0h)|Pause|ResumeSchedule|ParkUntilFurtherNotice|ParkUntilNextSchedule';
