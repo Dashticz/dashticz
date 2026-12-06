@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2101 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: the thermostat, pellet stove and Heatit tiles use the same layout as the Toon tile (temperature next to the icon, large setpoint).
+
 v4.2100 (06-12-2026)
 ----------------------
 

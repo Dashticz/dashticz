@@ -51,8 +51,8 @@ is:
 - **Toon** (default): as described above. Nothing has to be chosen.
 - **Thermostat**: any thermostat. You choose the Domoticz devices (idx) of the
   current temperature, the setpoint (shown with - and + buttons) and
-  optionally the humidity, the boiler mode and the modulation. The
-  temperature is shown centered and larger than the setpoint. When no humidity
+  optionally the humidity, the boiler mode and the modulation. The tile has the
+  same layout as the Toon tile. When no humidity
   device is chosen, the humidity of a ``Temp + Humidity`` temperature device
   is shown.
 - **Pellet stove**: a pellet stove. You choose the devices (idx) of the

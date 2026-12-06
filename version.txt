@@ -1,4 +1,4 @@
 {
-    "version": "4.2100",
-    "last_changes": "Toon widget: the new type Heatit Z-TRM3 shows a Heatit floor thermostat with the room temperature, setpoint, floor temperature, climate mode, heating state and power usage."
+    "version": "4.2101",
+    "last_changes": "Toon widget: the thermostat, pellet stove and Heatit tiles use the same layout as the Toon tile (temperature next to the icon, large setpoint)."
 }
