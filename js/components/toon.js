@@ -11,11 +11,14 @@
  * asked directly, by vendor/dashticz/toon/index.php, with the settings of the
  * block (toonhost, toonport, toonpoll in seconds).
  * Only the devices that exist are drawn.
- * With the optional block settings toonroom, toonsetpoint, toonhumidity, toonboiler and
- * toonmodulation
- * (Domoticz idx) a part uses that device instead of the one found by name, so
- * the tile also works as a general thermostat tile for any thermometer, setpoint
- * and humidity device (source 'domoticz' only).
+ * The block setting toontype chooses what the tile is:
+ *   'toon' (default): as described above, nothing to choose.
+ *   'thermostat': any thermostat; the devices are chosen in the block (idx):
+ *     toonroom, toonsetpoint, toonhumidity, toonboiler, toonmodulation.
+ *   'pellet': a pellet stove; the devices are chosen in the block (idx):
+ *     toonroom, toonsetpoint, toonpower (switch), toonstatus (text),
+ *     toonlevel (selector or dimmer), toonexhaust, toonfuel.
+ * A block without toontype that has chosen devices is a thermostat.
  */
 var DT_toon = (function () {
   // key: a function that tells whether a Domoticz device is that Toon device.
@@ -59,14 +62,33 @@ var DT_toon = (function () {
     'program',
     'summer',
   ];
-  // Block setting that overrules the device found by name, per part.
-  var OVERRIDES = {
-    room: 'toonroom',
-    setpoint: 'toonsetpoint',
-    humidity: 'toonhumidity',
-    boiler: 'toonboiler',
-    modulation: 'toonmodulation',
+  var TYPES = ['toon', 'thermostat', 'pellet'];
+  // type -> part -> block setting with the idx of the device of that part.
+  var CHOSEN = {
+    thermostat: {
+      room: 'toonroom',
+      setpoint: 'toonsetpoint',
+      humidity: 'toonhumidity',
+      boiler: 'toonboiler',
+      modulation: 'toonmodulation',
+    },
+    pellet: {
+      room: 'toonroom',
+      setpoint: 'toonsetpoint',
+      power: 'toonpower',
+      status: 'toonstatus',
+      level: 'toonlevel',
+      exhaust: 'toonexhaust',
+      fuel: 'toonfuel',
+    },
   };
+  var LEGACY_FIELDS = [
+    'toonroom',
+    'toonsetpoint',
+    'toonhumidity',
+    'toonboiler',
+    'toonmodulation',
+  ];
   var STEP = 0.5;
   var SCENES = [
     [10, 'Weg'],
@@ -104,8 +126,8 @@ var DT_toon = (function () {
         );
         return;
       }
-      var devices = findDevices();
-      ORDER.forEach(function (key) {
+      var devices = findDevices(me.block);
+      Object.keys(devices).forEach(function (key) {
         if (devices[key])
           Dashticz.subscribeDevice(me, devices[key].idx, false, function () {
             render(me);
@@ -121,6 +143,7 @@ var DT_toon = (function () {
     // Exposed for the tests.
     render: render,
     findDevices: findDevices,
+    typeOf: typeOf,
     fromBridge: fromBridge,
     levels: levels,
     parseNumber: parseNumber,
@@ -136,8 +159,20 @@ var DT_toon = (function () {
     return misc['toon_' + key] || fallback;
   }
 
+  function typeOf(block) {
+    if (!block) return 'toon';
+    if (TYPES.indexOf(block.toontype) > -1) return block.toontype;
+    // A block from before the type choice that has chosen devices.
+    var chosen = LEGACY_FIELDS.some(function (field) {
+      return block[field] !== undefined && block[field] !== '';
+    });
+    return chosen ? 'thermostat' : 'toon';
+  }
+
   function usesBridge(block) {
-    return !!block && block.toonsource === 'dashticz';
+    return (
+      !!block && block.toonsource === 'dashticz' && typeOf(block) === 'toon'
+    );
   }
 
   function pollSeconds(block) {
@@ -218,9 +253,28 @@ var DT_toon = (function () {
     );
   }
 
-  // {room: device, setpoint: device, ...} of the Toon hardware, or the Toon
+  // The devices a thermostat or pellet tile uses: the ones chosen in the
+  // block. A chosen device that does not exist is not replaced by another one.
+  function chosenDevices(block, type) {
+    var all =
+      (typeof Domoticz !== 'undefined' && Domoticz.getAllDevices()) || {};
+    var result = {};
+    Object.keys(CHOSEN[type]).forEach(function (key) {
+      var idx = block[CHOSEN[type][key]];
+      result[key] =
+        idx !== undefined && idx !== null && idx !== ''
+          ? all[DT_function.getDomoticzIdx(idx)] || null
+          : null;
+    });
+    return result;
+  }
+
+  // {room: device, setpoint: device, ...} of the tile: the devices of the Toon
+  // hardware, the chosen devices of a thermostat or pellet tile, or the Toon
   // itself (data of the bridge) when the block's source is Dashticz.
   function findDevices(block, data) {
+    var type = typeOf(block);
+    if (type !== 'toon') return chosenDevices(block, type);
     if (usesBridge(block)) return fromBridge(data);
     var all =
       (typeof Domoticz !== 'undefined' && Domoticz.getAllDevices()) || {};
@@ -233,15 +287,7 @@ var DT_toon = (function () {
       });
     var result = {};
     ORDER.forEach(function (key) {
-      var idx = block && OVERRIDES[key] ? block[OVERRIDES[key]] : '';
-      var chosen =
-        idx !== undefined && idx !== null && idx !== ''
-          ? all[DT_function.getDomoticzIdx(idx)] || null
-          : null;
-      // A device chosen in the block is used as it is, a missing one is not
-      // replaced by a device found by name.
-      result[key] =
-        chosen || (idx ? null : toon.filter(FINDERS[key])[0] || null);
+      result[key] = toon.filter(FINDERS[key])[0] || null;
     });
     return result;
   }
@@ -341,6 +387,10 @@ var DT_toon = (function () {
     var humidity = humidityOf(dev);
     if (humidity !== null)
       html += pair('humidity', 'Humidity', Math.round(humidity) + ' %');
+    if (dev.status) html += pair('status', 'Status', dev.status.Data);
+    if (dev.exhaust)
+      html += pair('exhaust', 'Exhaust temperature', dev.exhaust.Data);
+    if (dev.fuel) html += pair('fuel', 'Pellets', dev.fuel.Data);
     if (dev.pressure)
       html += pair('pressure', 'Boiler pressure', dev.pressure.Data);
     if (dev.boiler) html += pair('boiler', 'Boiler', dev.boiler.Data);
@@ -382,8 +432,58 @@ var DT_toon = (function () {
     );
   }
 
+  function isOn(device) {
+    return !/^off$/i.test(String(device.Status || device.Data || '').trim());
+  }
+
+  // The power level of a pellet stove: the levels of a selector as buttons,
+  // or - and + for a dimmer.
+  function levelHtml(dev) {
+    if (!dev.level) return '';
+    var current = parseInt(dev.level.Level, 10);
+    if (dev.level.LevelNames)
+      return (
+        '<div class="toon-scenes toon-levels" role="group" aria-label="' +
+        esc(label('level', 'Power level')) +
+        '">' +
+        levels(dev.level)
+          .map(function (item) {
+            return (
+              '<button type="button" class="toon-btn toon-scene' +
+              (item[0] === current ? ' active' : '') +
+              '" data-act="level" data-level="' +
+              item[0] +
+              '">' +
+              esc(item[1]) +
+              '</button>'
+            );
+          })
+          .join('') +
+        '</div>'
+      );
+    return (
+      '<div class="toon-pair toon-level"><span class="toon-caption">' +
+      esc(label('level', 'Power level')) +
+      '</span><span class="toon-sp-row"><button type="button" class="toon-btn" data-act="leveldown" aria-label="-">&minus;</button>' +
+      '<span class="toon-value">' +
+      esc(isNaN(current) ? '-' : current + ' %') +
+      '</span><button type="button" class="toon-btn" data-act="levelup" aria-label="+">+</button></span></div>'
+    );
+  }
+
   function footHtml(dev) {
     var html = '';
+    if (dev.power) {
+      var running = isOn(dev.power);
+      html +=
+        '<button type="button" class="btn toon-btn toon-power' +
+        (running ? ' active' : '') +
+        '" data-act="power" aria-pressed="' +
+        running +
+        '">' +
+        esc(label('power', 'Power')) +
+        '</button>';
+    }
     if (dev.program)
       html +=
         '<span class="toon-program">' + esc(dev.program.Data || '') + '</span>';
@@ -405,16 +505,24 @@ var DT_toon = (function () {
     var bridge = usesBridge(me.block);
     var dev = findDevices(me.block, me.data);
     var $state = me.$mountPoint.find('.dt_state');
-    var html = mainHtml(dev) + infoHtml(dev) + scenesHtml(dev) + footHtml(dev);
+    var type = typeOf(me.block);
+    var html =
+      mainHtml(dev) +
+      infoHtml(dev) +
+      scenesHtml(dev) +
+      levelHtml(dev) +
+      footHtml(dev);
     if (me.error) DT_function.widgetLog('Toon', me.error, 'error');
     if (html && me.error)
       html += '<div class="toon-error">' + esc(me.error) + '</div>';
     var empty = bridge
       ? me.error || label('loading', 'Loading...')
-      : label('not_found', 'No Toon devices found in Domoticz.');
+      : type !== 'toon'
+        ? label('not_chosen', 'Choose the devices in the widget settings.')
+        : label('not_found', 'No Toon devices found in Domoticz.');
     $state.html(
       html
-        ? '<div class="toon-widget">' + html + '</div>'
+        ? '<div class="toon-widget toon-type-' + type + '">' + html + '</div>'
         : '<div class="toon-empty">' + esc(empty) + '</div>'
     );
   }
@@ -458,6 +566,32 @@ var DT_toon = (function () {
             dev.scene.idx +
             '&switchcmd=Set%20Level&level=' +
             parseInt($(this).attr('data-level'), 10)
+        );
+      } else if (act === 'power' && dev.power) {
+        Domoticz.request(
+          'type=command&param=switchlight&idx=' +
+            dev.power.idx +
+            '&switchcmd=' +
+            (isOn(dev.power) ? 'Off' : 'On')
+        );
+      } else if (act === 'level' && dev.level) {
+        Domoticz.request(
+          'type=command&param=switchlight&idx=' +
+            dev.level.idx +
+            '&switchcmd=Set%20Level&level=' +
+            parseInt($(this).attr('data-level'), 10)
+        );
+      } else if ((act === 'levelup' || act === 'leveldown') && dev.level) {
+        var level = parseInt(dev.level.Level, 10) || 0;
+        level = Math.max(
+          0,
+          Math.min(100, level + (act === 'levelup' ? 10 : -10))
+        );
+        Domoticz.request(
+          'type=command&param=switchlight&idx=' +
+            dev.level.idx +
+            '&switchcmd=Set%20Level&level=' +
+            level
         );
       } else if (act === 'summer' && dev.summer) {
         var on = /^on$/i.test(dev.summer.Status || dev.summer.Data);

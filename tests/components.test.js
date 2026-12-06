@@ -481,6 +481,87 @@ test('Toon uses chosen devices for room, setpoint and humidity', () => {
   );
 });
 
+test('Toon widget type: toon, thermostat or pellet stove', () => {
+  const devices = {
+    1: { idx: '1', HardwareName: 'Toon', Type: 'Temp', Temp: 19.7 },
+    10: { idx: '10', HardwareName: 'Other', Type: 'Temp', Temp: 21.2 },
+    11: { idx: '11', HardwareName: 'Other', Type: 'Setpoint', SetPoint: '22' },
+    20: {
+      idx: '20',
+      HardwareName: 'Stove',
+      Type: 'Light/Switch',
+      Status: 'On',
+    },
+    21: { idx: '21', HardwareName: 'Stove', Type: 'General', Data: 'Burning' },
+    22: {
+      idx: '22',
+      HardwareName: 'Stove',
+      Type: 'Light/Switch',
+      Level: 20,
+      LevelNames: Buffer.from('|P1|P2|P3').toString('base64'),
+    },
+    23: { idx: '23', HardwareName: 'Stove', Type: 'Temp', Temp: 120 },
+  };
+  const toon = loadComponent('js/components/toon.js', {
+    DT_function: {
+      escapeHtml: (value) => String(value),
+      getDomoticzIdx: (idx) => String(idx),
+    },
+    Domoticz: { getAllDevices: (idx) => (idx ? devices[idx] : devices) },
+    atob: (value) => Buffer.from(value, 'base64').toString(),
+  });
+  assert.equal(toon.typeOf({}), 'toon');
+  assert.equal(toon.typeOf({ toontype: 'pellet' }), 'pellet');
+  assert.equal(toon.typeOf({ toontype: 'other' }), 'toon');
+  // Chosen devices without a type: a thermostat from before the type choice.
+  assert.equal(toon.typeOf({ toonroom: 10 }), 'thermostat');
+  // A Toon keeps finding its devices by name and ignores the chosen ones.
+  assert.equal(
+    toon.findDevices({ toontype: 'toon', toonroom: 10 }).room.idx,
+    '1'
+  );
+  // A thermostat uses the chosen devices only, nothing found by name.
+  const thermostat = toon.findDevices({
+    toontype: 'thermostat',
+    toonsetpoint: 11,
+  });
+  assert.equal(thermostat.setpoint.idx, '11');
+  assert.equal(thermostat.room, null);
+  const block = {
+    toontype: 'pellet',
+    toonroom: 10,
+    toonsetpoint: 11,
+    toonpower: 20,
+    toonstatus: 21,
+    toonlevel: 22,
+    toonexhaust: 23,
+  };
+  const pellet = toon.findDevices(block);
+  assert.equal(pellet.power.idx, '20');
+  assert.equal(pellet.level.idx, '22');
+  let html = '';
+  const state = {
+    html(value) {
+      html = value;
+      return state;
+    },
+  };
+  toon.render({ block: block, $mountPoint: { find: () => state } });
+  assert.match(html, /toon-widget toon-type-pellet/);
+  assert.match(html, /toon-temp-value">21.2/);
+  assert.match(
+    html,
+    /toon-status"><span class="toon-caption">Status<\/span><span class="toon-value">Burning/
+  );
+  assert.match(html, /toon-power active" data-act="power"/);
+  assert.match(html, /toon-scene active" data-act="level" data-level="20"/);
+  toon.render({
+    block: { toontype: 'thermostat' },
+    $mountPoint: { find: () => state },
+  });
+  assert.match(html, /Choose the devices in the widget settings/);
+});
+
 test('Mower finds its devices by name and shows only Start and Park', () => {
   const names =
     '|(select)|Start (2.0h)|Pause|ResumeSchedule|ParkUntilFurtherNotice|ParkUntilNextSchedule';
