@@ -1,6 +1,41 @@
 Release Notes
 =============
 
+v4.2111 (06-12-2026)
+----------------------
+
+* **Code**
+
+Dependencies: updated cross-spawn, terser, minimatch, hammerjs, swiper, eslint, globals, Babel and Playwright to their latest patch/minor versions.
+
+v4.2110 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Mower widget: the battery bar is now on the battery line, between the caption and the percentage.
+
+v4.2109 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Mower widget: the battery bar now sits between the state text and the location/battery lines, and the buttons are moved up a little.
+
+v4.2108 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: the setpoint and the - and + buttons are 5px smaller.
+
+v4.2107 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: the tile icon is active while the thermostat (status device) is on and dimmed when it is off.
+
 v4.2106 (06-12-2026)
 ----------------------
 

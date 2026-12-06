@@ -1,5 +1,10 @@
 {
   "changelog": {
+    "4.2111": "Dependencies: updated cross-spawn, terser, minimatch, hammerjs, swiper, eslint, globals, Babel and Playwright to their latest patch/minor versions.",
+    "4.2110": "Mower widget: the battery bar is now on the battery line, between the caption and the percentage.",
+    "4.2109": "Mower widget: the battery bar now sits between the state text and the location/battery lines, and the buttons are moved up a little.",
+    "4.2108": "Toon widget: the setpoint and the - and + buttons are 5px smaller.",
+    "4.2107": "Toon widget: the tile icon is active while the thermostat (status device) is on and dimmed when it is off.",
     "4.2106": "Toon widget: the icons in front of the info rows have the size of the text instead of the 30px of the general icon rule.",
     "4.2105": "Toon widget: a selector for the mode shows all its levels (also the off level when the switch does not hide it), and the tile image or icon can follow the status device with imageOn and imageOff (or iconOn and iconOff).",
     "4.2104": "Toon widget: a new tile gets the small blue thermostat image as its icon (like the Tablet and Temperature widgets), and the tile no longer shows a scrollbar.",

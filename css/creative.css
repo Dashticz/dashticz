@@ -9780,14 +9780,14 @@ canvas {
 .toon-sp-value {
   min-width: 3em;
   text-align: center;
-  font-size: 2.6em;
+  font-size: calc(2.6em - 5px);
   font-weight: 600;
   line-height: 1;
 }
 
 .toon-setpoint .toon-btn {
   padding: 4px 18px;
-  font-size: 1.5em;
+  font-size: calc(1.5em - 5px);
 }
 
 .toon-btn {
@@ -9907,7 +9907,7 @@ canvas {
 .mower-actions {
   display: flex;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 2px;
 }
 
 .mower-btn {
@@ -9938,6 +9938,15 @@ canvas {
   border-color: var(--border-color-active);
   color: var(--text-light);
   box-shadow: 0 0 10px 2px var(--button-active);
+}
+
+.mower-battery {
+  align-items: center;
+}
+
+.mower-battery .mower-bar {
+  flex: 1 1 auto;
+  align-self: center;
 }
 
 .mower-bar {
@@ -10947,4 +10956,13 @@ input[id$='-carstatus-fontsize'] {
   left: 0;
   bottom: 0;
   right: 0;
+}
+
+/* Toon widget: the tile icon is dimmed when the thermostat is off */
+.toon-block .col-icon.toon-icon-off .icon {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.toon-block .col-icon.toon-icon-on .icon {
+  opacity: 1;
 }
