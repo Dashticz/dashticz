@@ -536,6 +536,16 @@ test('Toon widget type: toon, thermostat or pellet stove', () => {
     toonlevel: 22,
     toonexhaust: 23,
   };
+  const heatit = toon.findDevices({
+    toontype: 'heatit',
+    toonroom: 10,
+    toonsetpoint: 11,
+    toonfloor: 23,
+    toonstate: 21,
+  });
+  assert.equal(heatit.floor.idx, '23');
+  assert.equal(heatit.state.idx, '21');
+  assert.equal(heatit.power, undefined);
   const pellet = toon.findDevices(block);
   assert.equal(pellet.power.idx, '20');
   assert.equal(pellet.level.idx, '22');
@@ -555,6 +565,19 @@ test('Toon widget type: toon, thermostat or pellet stove', () => {
   );
   assert.match(html, /toon-power active" data-act="power"/);
   assert.match(html, /toon-scene active" data-act="level" data-level="20"/);
+  toon.render({
+    block: { toontype: 'heatit', toonroom: 10, toonfloor: 23, toonstate: 21 },
+    $mountPoint: { find: () => state },
+  });
+  assert.match(html, /toon-widget toon-type-heatit/);
+  assert.match(
+    html,
+    /toon-floor"><span class="toon-caption">Floor temperature<\/span><span class="toon-value">/
+  );
+  assert.match(
+    html,
+    /toon-state"><span class="toon-caption">State<\/span><span class="toon-value">Burning/
+  );
   toon.render({
     block: { toontype: 'thermostat' },
     $mountPoint: { find: () => state },
