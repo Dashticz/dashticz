@@ -1,6 +1,34 @@
 Release Notes
 =============
 
+v4.2105 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: a selector for the mode shows all its levels (also the off level when the switch does not hide it), and the tile image or icon can follow the status device with imageOn and imageOff (or iconOn and iconOff).
+
+v4.2104 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: a new tile gets the small blue thermostat image as its icon (like the Tablet and Temperature widgets), and the tile no longer shows a scrollbar.
+
+v4.2103 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: the rows with extra information (humidity, floor temperature, status, boiler and so on) have a small blue icon in front of the caption.
+
+v4.2102 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget, type Thermostat: the setpoint can be a selector switch with temperatures as levels, and a status device and a selector switch (for example the mode) can be shown.
+
 v4.2101 (06-12-2026)
 ----------------------
 

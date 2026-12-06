@@ -9699,6 +9699,21 @@ canvas {
   z-index: 2;
 }
 
+/* No scrollbar: a tile that is too small for its rows still scrolls (touch or
+   wheel), but without a visible scrollbar. */
+.toon-block,
+.toon-block .dt_content,
+.toon-block .dt_state {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.toon-block::-webkit-scrollbar,
+.toon-block .dt_content::-webkit-scrollbar,
+.toon-block .dt_state::-webkit-scrollbar {
+  display: none;
+}
+
 .toon-widget {
   display: flex;
   flex-direction: column;
@@ -9739,6 +9754,13 @@ canvas {
   font-size: 2em;
   font-weight: 600;
   line-height: 1;
+}
+
+.toon-icon {
+  width: 1.3em;
+  margin-right: 6px;
+  color: var(--toon-icon-color, #2f8fe6);
+  text-align: center;
 }
 
 .toon-caption {

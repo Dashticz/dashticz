@@ -3379,7 +3379,10 @@ var DashticzDeviceEditor = (function () {
       '">';
     html += '<label class="form-label">' + _esc(t.icon) + '</label>';
     html += _customFieldRowHtml(
-      { field: 'icon', setting: defaults.iconValue || '' },
+      {
+        field: defaults.iconField || 'icon',
+        setting: defaults.iconValue || '',
+      },
       { hideButtons: true }
     );
     html += '</div>';
@@ -10140,8 +10143,8 @@ var DashticzDeviceEditor = (function () {
     { key: 'boiler', types: ['thermostat'] },
     { key: 'modulation', types: ['thermostat'] },
     { key: 'power', types: ['pellet'] },
-    { key: 'status', types: ['pellet'] },
-    { key: 'level', types: ['pellet'] },
+    { key: 'status', types: ['thermostat', 'pellet'] },
+    { key: 'level', types: ['thermostat', 'pellet'] },
     { key: 'exhaust', types: ['pellet'] },
     { key: 'fuel', types: ['pellet'] },
     { key: 'floor', types: ['heatit'] },
@@ -10380,7 +10383,8 @@ var DashticzDeviceEditor = (function () {
     html += _sourceFieldsHtml(TOON_SRC, 'toon', {});
     html += _quickOptionsHtml('toon', {
       icon: true,
-      iconValue: 'fas fa-temperature-half',
+      iconField: 'image',
+      iconValue: 'custom/thermostat.png',
       lastUpdate: false,
       showTitle: true,
     });

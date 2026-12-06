@@ -1,4 +1,4 @@
 {
-    "version": "4.2101",
-    "last_changes": "Toon widget: the thermostat, pellet stove and Heatit tiles use the same layout as the Toon tile (temperature next to the icon, large setpoint)."
+    "version": "4.2105",
+    "last_changes": "Toon widget: a selector for the mode shows all its levels (also the off level when the switch does not hide it), and the tile image or icon can follow the status device with imageOn and imageOff (or iconOn and iconOff)."
 }

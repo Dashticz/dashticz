@@ -725,7 +725,7 @@
       "toon_block_type_pellet": "Pellet stove",
       "toon_block_power": "Power switch device (idx)",
       "toon_block_status": "Status device (idx)",
-      "toon_block_level": "Power level device (idx)",
+      "toon_block_level": "Mode / power level device (idx)",
       "toon_block_exhaust": "Exhaust temperature device (idx)",
       "toon_block_fuel": "Pellet device (idx)",
       "toon_block_type_heatit": "Heatit Z-TRM3",

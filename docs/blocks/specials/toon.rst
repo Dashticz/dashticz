@@ -51,7 +51,10 @@ is:
 - **Toon** (default): as described above. Nothing has to be chosen.
 - **Thermostat**: any thermostat. You choose the Domoticz devices (idx) of the
   current temperature, the setpoint (shown with - and + buttons) and
-  optionally the humidity, the boiler mode and the modulation. The tile has the
+  optionally the humidity, the boiler mode, the modulation, a status (text)
+  and a selector switch (for example the mode, shown as buttons). The setpoint
+  can also be a selector switch with the temperatures as levels (for example
+  ``20.0 °C``); the - and + buttons then select the next level. The tile has the
   same layout as the Toon tile. When no humidity
   device is chosen, the humidity of a ``Temp + Humidity`` temperature device
   is shown.
@@ -68,6 +71,12 @@ is:
   ``idle``) and the power usage (watt). A part without device is not shown.
 
 A chosen idx that does not exist is not replaced by another device.
+
+For the thermostat, pellet stove and Heatit tiles the icon of the tile can
+follow the state of the status device (or else the power switch or the heating
+state): set ``imageOn`` and ``imageOff`` (a file in the img folder, for example
+``custom/stove.png``) or ``iconOn`` and ``iconOff`` (an icon class). The state
+is off when the status is ``Off``, ``idle``, ``standby`` or ``stopped``.
 
 .. code-block:: javascript
 
@@ -108,6 +117,10 @@ A chosen idx that does not exist is not replaced by another device.
     toonfuel: 436        // pellets
   };
 
+The rows with extra information (humidity, floor temperature, status and so on)
+have a small blue icon in front of the caption. You can change the color with
+the CSS variable ``--toon-icon-color``.
+
 Settings
 --------
 
@@ -120,6 +133,8 @@ Settings
     - Description
   * - toonmode
     - Always ``'info'``. This makes the block a Toon tile.
+  * - imageOn, imageOff, iconOn, iconOff
+    - Optional icon or image of the tile while the status device is on or off (thermostat, pellet and heatit).
   * - toontype
     - ``'toon'`` (default), ``'thermostat'``, ``'pellet'`` or ``'heatit'``. A block without toontype that has chosen devices is a thermostat.
   * - toonroom
@@ -135,9 +150,9 @@ Settings
   * - toonpower
     - Domoticz idx of the on/off switch of the stove (pellet).
   * - toonstatus
-    - Domoticz idx of a status (text) device (pellet).
+    - Domoticz idx of a status (text) device (thermostat and pellet).
   * - toonlevel
-    - Domoticz idx of the power level, a selector switch or a dimmer (pellet).
+    - Domoticz idx of a selector switch, for example the mode of the thermostat, or the power level of a pellet stove (selector switch or dimmer).
   * - toonexhaust
     - Optional Domoticz idx of the exhaust temperature device (pellet).
   * - toonfuel
