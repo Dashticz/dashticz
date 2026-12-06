@@ -1,4 +1,4 @@
 {
-    "version": "4.2099",
-    "last_changes": "Toon widget: choose the type with push buttons (Toon, Thermostat or Pellet stove). A thermostat uses chosen temperature, setpoint, humidity, boiler and modulation devices, with the temperature centered and larger; the new pellet stove tile has a power button, status, power level and exhaust and pellet info."
+    "version": "4.2100",
+    "last_changes": "Toon widget: the new type Heatit Z-TRM3 shows a Heatit floor thermostat with the room temperature, setpoint, floor temperature, climate mode, heating state and power usage."
 }

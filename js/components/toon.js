@@ -15,6 +15,9 @@
  *   'toon' (default): as described above, nothing to choose.
  *   'thermostat': any thermostat; the devices are chosen in the block (idx):
  *     toonroom, toonsetpoint, toonhumidity, toonboiler, toonmodulation.
+ *   'heatit': a Heatit Z-TRM3 floor thermostat; the devices are chosen in the
+ *     block (idx): toonroom, toonsetpoint, toonfloor (floor temperature),
+ *     toonclimate (mode), toonstate (heating or idle), toonusage (watt).
  *   'pellet': a pellet stove; the devices are chosen in the block (idx):
  *     toonroom, toonsetpoint, toonpower (switch), toonstatus (text),
  *     toonlevel (selector or dimmer), toonexhaust, toonfuel.
@@ -62,7 +65,7 @@ var DT_toon = (function () {
     'program',
     'summer',
   ];
-  var TYPES = ['toon', 'thermostat', 'pellet'];
+  var TYPES = ['toon', 'thermostat', 'pellet', 'heatit'];
   // type -> part -> block setting with the idx of the device of that part.
   var CHOSEN = {
     thermostat: {
@@ -80,6 +83,14 @@ var DT_toon = (function () {
       level: 'toonlevel',
       exhaust: 'toonexhaust',
       fuel: 'toonfuel',
+    },
+    heatit: {
+      room: 'toonroom',
+      setpoint: 'toonsetpoint',
+      floor: 'toonfloor',
+      climate: 'toonclimate',
+      state: 'toonstate',
+      usage: 'toonusage',
     },
   };
   var LEGACY_FIELDS = [
@@ -387,6 +398,10 @@ var DT_toon = (function () {
     var humidity = humidityOf(dev);
     if (humidity !== null)
       html += pair('humidity', 'Humidity', Math.round(humidity) + ' %');
+    if (dev.floor) html += pair('floor', 'Floor temperature', dev.floor.Data);
+    if (dev.state) html += pair('state', 'State', dev.state.Data);
+    if (dev.climate) html += pair('climate', 'Mode', dev.climate.Data);
+    if (dev.usage) html += pair('usage', 'Usage', dev.usage.Data);
     if (dev.status) html += pair('status', 'Status', dev.status.Data);
     if (dev.exhaust)
       html += pair('exhaust', 'Exhaust temperature', dev.exhaust.Data);

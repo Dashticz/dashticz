@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2100 (06-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon widget: the new type Heatit Z-TRM3 shows a Heatit floor thermostat with the room temperature, setpoint, floor temperature, climate mode, heating state and power usage.
+
 v4.2099 (06-12-2026)
 ----------------------
 

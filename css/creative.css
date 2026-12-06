@@ -9744,6 +9744,7 @@ canvas {
 /* Thermostat and pellet tiles: the temperature is centered and larger than
    the setpoint. */
 .toon-type-thermostat .toon-main,
+.toon-type-heatit .toon-main,
 .toon-type-pellet .toon-main {
   flex-direction: column;
   align-items: center;
@@ -9751,27 +9752,32 @@ canvas {
 }
 
 .toon-type-thermostat .toon-temp,
+.toon-type-heatit .toon-temp,
 .toon-type-pellet .toon-temp {
   position: static;
   align-items: center;
 }
 
 .toon-type-thermostat .toon-temp-value,
+.toon-type-heatit .toon-temp-value,
 .toon-type-pellet .toon-temp-value {
   font-size: 3.6em;
 }
 
 .toon-type-thermostat .toon-setpoint,
+.toon-type-heatit .toon-setpoint,
 .toon-type-pellet .toon-setpoint {
   align-items: center;
 }
 
 .toon-type-thermostat .toon-sp-value,
+.toon-type-heatit .toon-sp-value,
 .toon-type-pellet .toon-sp-value {
   font-size: 1.8em;
 }
 
 .toon-type-thermostat .toon-setpoint .toon-btn,
+.toon-type-heatit .toon-setpoint .toon-btn,
 .toon-type-pellet .toon-setpoint .toon-btn {
   padding: 2px 14px;
   font-size: 1.2em;

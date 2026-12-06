@@ -10132,10 +10132,10 @@ var DashticzDeviceEditor = (function () {
   // The Toon widget is a Toon, a thermostat or a pellet stove (toontype). A
   // thermostat or pellet tile uses the devices chosen here (Domoticz idx); the
   // types field tells for which type a device field is shown.
-  var TOON_TYPES = ['toon', 'thermostat', 'pellet'];
+  var TOON_TYPES = ['toon', 'thermostat', 'pellet', 'heatit'];
   var TOON_DEVICES = [
-    { key: 'room', types: ['thermostat', 'pellet'] },
-    { key: 'setpoint', types: ['thermostat', 'pellet'] },
+    { key: 'room', types: ['thermostat', 'pellet', 'heatit'] },
+    { key: 'setpoint', types: ['thermostat', 'pellet', 'heatit'] },
     { key: 'humidity', types: ['thermostat'] },
     { key: 'boiler', types: ['thermostat'] },
     { key: 'modulation', types: ['thermostat'] },
@@ -10144,6 +10144,10 @@ var DashticzDeviceEditor = (function () {
     { key: 'level', types: ['pellet'] },
     { key: 'exhaust', types: ['pellet'] },
     { key: 'fuel', types: ['pellet'] },
+    { key: 'floor', types: ['heatit'] },
+    { key: 'climate', types: ['heatit'] },
+    { key: 'state', types: ['heatit'] },
+    { key: 'usage', types: ['heatit'] },
   ].map(function (device) {
     return $.extend({ type: 'text', def: '', max: 9 }, device);
   });

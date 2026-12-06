@@ -61,6 +61,12 @@ is:
   - and +), the exhaust temperature and the amount of pellets. A part without
   device is not shown.
 
+- **Heatit Z-TRM3**: a Heatit Z-TRM3 floor thermostat (as the Z-Wave JS to MQTT
+  gateway creates its devices in Domoticz). You choose the devices (idx) of the
+  room temperature (``Ruimte temp``), the setpoint, the floor temperature
+  (``Grond Temp``), the climate mode, the heating state (``Modus``, for example
+  ``idle``) and the power usage (watt). A part without device is not shown.
+
 A chosen idx that does not exist is not replaced by another device.
 
 .. code-block:: javascript
@@ -75,6 +81,18 @@ A chosen idx that does not exist is not replaced by another device.
     toonhumidity: 422,   // optional humidity device
     toonboiler: 423,     // optional boiler mode device
     toonmodulation: 424  // optional modulation device
+  };
+
+  blocks['bathroom_floor'] = {
+    title: 'Bathroom',
+    toonmode: 'info',
+    toontype: 'heatit',
+    toonroom: 1330,      // room temperature
+    toonsetpoint: 1327,  // setpoint
+    toonfloor: 335,      // floor temperature
+    toonclimate: 1325,   // climate mode
+    toonstate: 1326,     // heating state
+    toonusage: 1332      // power usage (watt)
   };
 
   blocks['pellet_stove'] = {
@@ -103,11 +121,11 @@ Settings
   * - toonmode
     - Always ``'info'``. This makes the block a Toon tile.
   * - toontype
-    - ``'toon'`` (default), ``'thermostat'`` or ``'pellet'``. A block without toontype that has chosen devices is a thermostat.
+    - ``'toon'`` (default), ``'thermostat'``, ``'pellet'`` or ``'heatit'``. A block without toontype that has chosen devices is a thermostat.
   * - toonroom
-    - Domoticz idx of the current temperature device (thermostat and pellet).
+    - Domoticz idx of the current temperature device (thermostat, pellet and heatit).
   * - toonsetpoint
-    - Domoticz idx of the setpoint device (thermostat and pellet).
+    - Domoticz idx of the setpoint device (thermostat, pellet and heatit).
   * - toonhumidity
     - Optional Domoticz idx of a humidity device (thermostat).
   * - toonboiler
@@ -124,6 +142,14 @@ Settings
     - Optional Domoticz idx of the exhaust temperature device (pellet).
   * - toonfuel
     - Optional Domoticz idx of a pellet amount device (pellet).
+  * - toonfloor
+    - Optional Domoticz idx of the floor temperature device (heatit).
+  * - toonclimate
+    - Optional Domoticz idx of the climate mode device (heatit).
+  * - toonstate
+    - Optional Domoticz idx of the heating state device (heatit).
+  * - toonusage
+    - Optional Domoticz idx of the power usage device (heatit).
 
 Example
 -------

@@ -25,10 +25,10 @@ function dashticz_validate_source_fields($customFields, $prefix)
     }
     if ($prefix === 'toon') {
         if (isset($customFields['toontype'])
-            && !in_array($customFields['toontype'], array('toon', 'thermostat', 'pellet'), true)) {
+            && !in_array($customFields['toontype'], array('toon', 'thermostat', 'pellet', 'heatit'), true)) {
             dashticz_json_error(400, 'Choose a valid type for the Toon widget.');
         }
-        foreach (array('room', 'setpoint', 'humidity', 'boiler', 'modulation', 'power', 'status', 'level', 'exhaust', 'fuel') as $field) {
+        foreach (array('room', 'setpoint', 'humidity', 'boiler', 'modulation', 'power', 'status', 'level', 'exhaust', 'fuel', 'floor', 'climate', 'state', 'usage') as $field) {
             $key = 'toon' . $field;
             if (isset($customFields[$key])
                 && $customFields[$key] !== ''
