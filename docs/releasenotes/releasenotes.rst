@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2111 (06-12-2026)
+----------------------
+
+* **Code**
+
+Dependencies: updated cross-spawn, terser, minimatch, hammerjs, swiper, eslint, globals, Babel and Playwright to their latest patch/minor versions.
+
 v4.2110 (06-12-2026)
 ----------------------
 

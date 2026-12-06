@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2111": "Dependencies: updated cross-spawn, terser, minimatch, hammerjs, swiper, eslint, globals, Babel and Playwright to their latest patch/minor versions.",
     "4.2110": "Mower widget: the battery bar is now on the battery line, between the caption and the percentage.",
     "4.2109": "Mower widget: the battery bar now sits between the state text and the location/battery lines, and the buttons are moved up a little.",
     "4.2108": "Toon widget: the setpoint and the - and + buttons are 5px smaller.",
