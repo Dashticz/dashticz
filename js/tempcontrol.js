@@ -18,6 +18,8 @@
 
 function addThermostatFunctions(block) {
   var $el = block.$mountPoint.find('.block_' + block.key);
+  var clickTimeout;
+  var holdIdx = block.idx || (block.device && block.device.idx);
   $el.find('.btn-number').on('click', function () {
     var type = $(this).attr('data-type');
     var input = titleAndValueSwitch(block)
@@ -33,7 +35,14 @@ function addThermostatFunctions(block) {
           : currentVal + setpointStep;
       if (newValue >= block.min && newValue <= block.max) {
         input.text(number_format(newValue, 1) + block.unit).trigger('change');
-        switchThermostat(block, newValue);
+        // Send once, after the last click, and keep polls from resetting the
+        // value in the meantime (same approach as the Evohome zone).
+        clearTimeout(clickTimeout);
+        Domoticz.hold(holdIdx);
+        clickTimeout = setTimeout(function () {
+          switchThermostat(block, newValue);
+          Domoticz.release(holdIdx);
+        }, 1500);
       }
       if (newValue <= block.min) {
         $(this).attr('disabled', true);

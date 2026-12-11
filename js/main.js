@@ -1607,24 +1607,18 @@ function infoMessage(sub, msg, timeOut) {
     };
     Debug.widget(plain(sub) || 'Message', plain(msg));
   }
-  if (timeOut == 0) {
-    $('body').append(
-      '<div class="update">' +
-        sub +
-        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' +
-        msg +
-        '&nbsp;&nbsp;</div>'
-    );
-  } else {
-    $('body').append(
-      '<div class="update">' +
-        sub +
-        '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' +
-        msg +
-        '&nbsp;&nbsp;</div>'
-    );
+  var $message = $(
+    '<div class="update">' +
+      sub +
+      '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' +
+      msg +
+      '&nbsp;&nbsp;</div>'
+  ).appendTo('body');
+  if (timeOut != 0) {
     setTimeout(function () {
-      $('.update').fadeOut();
+      $message.fadeOut(function () {
+        $message.remove();
+      });
     }, timeOut);
   }
 }

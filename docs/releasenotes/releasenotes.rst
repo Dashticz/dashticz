@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2113 (11-12-2026)
+----------------------
+
+* **Fixes**
+
+Bug fixes: a failed Domoticz request no longer rejects the requests waiting behind it; Spotify no longer redirects to the login page on rate limits or network errors and handles missing playback data; calendar all-day offsets no longer shift later events; the graph widgets destroy their old Chart and handle an empty log; garbage: unknown provider and Google Calendar errors are handled and address parameters are URL-encoded; camera refresh has a minimum and pauses on hidden tabs; the log widget polls every 15 s and handles an empty log; thermostat buttons send one request after the last click; popup auto-close hides the popup properly; failed script loads can be retried; special blocks that are removed during their init no longer throw; the top bar can be shown again by tapping the top edge; device rules stop polling every 250 ms; Fully Kiosk charger switching reports errors.
+
 v4.2112 (11-12-2026)
 ----------------------
 

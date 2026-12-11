@@ -100,12 +100,12 @@ var DT_garbage = (function () {
   }
 
   function getGoogleCalendarData(me, calendarId) {
-    this.url =
+    var calendarUrl =
       'https://www.googleapis.com/calendar/v3/calendars/' +
       calendarId +
       '/events';
     return $.ajax({
-      url: this.url,
+      url: calendarUrl,
       data: {
         key: settings['google_api_key'],
         singleEvents: true,
@@ -115,7 +115,13 @@ var DT_garbage = (function () {
         maxResults: getMaxItems(me),
       },
       error: function (errorData) {
-        var msg = errorData.responseJSON.error.message;
+        // responseJSON is missing on network, CORS and timeout errors.
+        var msg =
+          (errorData.responseJSON &&
+            errorData.responseJSON.error &&
+            errorData.responseJSON.error.message) ||
+          errorData.statusText ||
+          'error';
         infoMessage(
           '<font color="red">' +
             garbageText('load_error', 'Error loading garbage data') +
@@ -126,13 +132,14 @@ var DT_garbage = (function () {
       },
       success: function (data) {
         var returnDates = data.items.map(function (element) {
+          var startDate;
           if (element.start.hasOwnProperty('date')) {
-            this.startDate = moment(element.start.date);
+            startDate = moment(element.start.date);
           } else if (element.start.hasOwnProperty('dateTime')) {
-            this.startDate = moment(element.start.dateTime);
+            startDate = moment(element.start.dateTime);
           }
           return {
-            date: this.startDate,
+            date: startDate,
             summary: element.summary,
           };
         });
@@ -261,10 +268,10 @@ var DT_garbage = (function () {
       getPrefixUrl(me) +
         baseURL +
         '/' +
-        me.block.zipcode +
+        encodeURIComponent(me.block.zipcode) +
         '/' +
-        me.block.housenumber +
-        me.block.housenumberSuffix
+        encodeURIComponent(me.block.housenumber) +
+        encodeURIComponent(me.block.housenumberSuffix || '')
     ).then(function (data) {
       data = data.items
         .filter(function (element) {
@@ -324,11 +331,11 @@ SENSOR_LOCATIONS_TO_URL = {
       getPrefixUrl(me) +
         baseURL +
         '/applicatie?ZipCode=' +
-        me.block.zipcode +
+        encodeURIComponent(me.block.zipcode) +
         '&HouseNumber=' +
-        me.block.housenumber +
+        encodeURIComponent(me.block.housenumber) +
         '&HouseNumberAddition=' +
-        me.block.housenumberSuffix
+        encodeURIComponent(me.block.housenumberSuffix || '')
     ).then(function (data) {
       var returnDates = [];
       $(data)
@@ -353,11 +360,11 @@ SENSOR_LOCATIONS_TO_URL = {
       _CORS_PATH +
       params +
       '/adressen/' +
-      me.block.zipcode +
+      encodeURIComponent(me.block.zipcode) +
       ':' +
-      me.block.housenumber +
+      encodeURIComponent(me.block.housenumber) +
       ':' +
-      me.block.housenumberSuffix;
+      encodeURIComponent(me.block.housenumberSuffix || '');
     return $.get(url).then(function (result) {
       var bagid = result[0].bagid;
       var ical = params + '/ical/' + bagid;
@@ -395,15 +402,17 @@ SENSOR_LOCATIONS_TO_URL = {
       settings['dashticz_php_path'] +
       'garbage/index.php?service=' +
       service +
-      (me.block.street ? '&street=' + me.block.street : '') +
+      (me.block.street
+        ? '&street=' + encodeURIComponent(me.block.street)
+        : '') +
       '&sub=' +
       subservice +
       '&zipcode=' +
-      me.block.zipcode +
+      encodeURIComponent(me.block.zipcode) +
       '&nr=' +
-      me.block.housenumber +
+      encodeURIComponent(me.block.housenumber) +
       '&t=' +
-      (me.block.housenumberSuffix || '') +
+      encodeURIComponent(me.block.housenumberSuffix || '') +
       (me.block.ignoressl ? '&ignoressl=true' : '');
     return $.getJSON(cURI).then(function (data) {
       data = data
@@ -1007,7 +1016,7 @@ SENSOR_LOCATIONS_TO_URL = {
         garbageText('provider_not_found', 'Garbage provider not found') + ':',
         me.block.company
       );
-      return;
+      return $.Deferred().reject().promise();
     }
     return serviceProperties[me.block.company]
       .handler(me, serviceProperties[me.block.company].param)

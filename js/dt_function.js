@@ -66,7 +66,8 @@ var DT_function = (function () {
     //Displays the frame of a block after pressing it
     var id =
       'popup_' +
-      (('' + block.key).replace(' ', '_') || getRandomInt(1, 100000));
+      (('' + block.key).replace(/[^A-Za-z0-9_-]/g, '_') ||
+        getRandomInt(1, 100000));
     $('body').append(createModalDialog('openpopup', id, block));
     $('#' + id).modal('show');
     var popupBlock = 0;
@@ -100,7 +101,9 @@ var DT_function = (function () {
     if (typeof block['auto_close'] !== 'undefined') {
       setTimeout(
         function () {
-          $('.modal.openpopup,.modal-backdrop').remove();
+          // hide() instead of remove(): hidden.bs.modal removes the block
+          // and its timers and restores the page scroll.
+          $('#' + id).modal('hide');
         },
         parseFloat(block['auto_close']) * 1000
       );
@@ -236,6 +239,9 @@ var DT_function = (function () {
         url: filename,
         dataType: 'script',
         cache: settings.cached_scripts,
+      }).fail(function () {
+        // Allow a retry after a temporary network error.
+        delete loadedResources[filename];
       });
     }
     return loadedResources[filename];
@@ -570,7 +576,7 @@ var DT_function = (function () {
 //# sourceURL=js/dt_function.js
 function capitalizeFirstLetter(string) {
   if (!string) return '';
-  if (string.length === 1) return string.toUpperCase;
+  if (string.length === 1) return string.toUpperCase();
   return string.charAt(0).toUpperCase() + string.slice(1).toLowerCase();
 }
 
