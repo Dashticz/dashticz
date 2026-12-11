@@ -5,6 +5,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 const { spawn, spawnSync } = require('node:child_process');
+const { freePort, waitForPort } = require('./helpers/ports');
 
 const root = path.resolve(__dirname, '..');
 
@@ -71,7 +72,7 @@ function lmsShutdownFatalOutput() {
    request parser and the shutdown handler's own fallback) working while
    curl stays disabled, so this only ever exercises the curl guard. */
 async function lmsRequestWithoutCurl(payload) {
-  const port = 20000 + (process.pid % 10000);
+  const port = await freePort();
   const proc = spawn(
     'php',
     [
@@ -376,7 +377,7 @@ test('dashticz_lms_connect_error_reason() narrows a curl connect failure to a fi
    actually got fetched by decoding the returned data: URI and comparing it
    byte-for-byte against the two known images, rather than just asserting
    the source contains the right branch. */
-function lmsFetchCover(payload) {
+async function lmsFetchCover(payload) {
   const mockDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dashticz-lms-mock-'));
   const redPng = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
@@ -403,8 +404,8 @@ function lmsFetchCover(payload) {
     ].join('\n')
   );
 
-  const mockPort = 21000 + (process.pid % 1000);
-  const dashticzPort = 22000 + (process.pid % 1000);
+  const mockPort = await freePort();
+  const dashticzPort = await freePort();
   const mockServer = spawn('php', [
     '-S',
     `127.0.0.1:${mockPort}`,
@@ -479,13 +480,13 @@ function lmsFetchCover(payload) {
   }
 }
 
-test('LMS cover fetch prefers artwork_url over a synthetic radio coverid', () => {
+test('LMS cover fetch prefers artwork_url over a synthetic radio coverid', async () => {
   // The exact payload shape reported live for "Radio Veronica" / "Bryan
   // Adams": a synthetic negative coverid (no real library artwork - LMS's
   // own /music/<id>/cover_*.jpg lookup just returns a generic placeholder)
   // alongside an LMS-relative artwork_url (its own image proxy/cache for
   // the actual, externally-hosted track artwork).
-  const result = lmsFetchCover({
+  const result = await lmsFetchCover({
     coverid: '-94832537157032',
     artworkUrl:
       '/imageproxy/https%3A%2F%2Flastfm.example%2Fimage.jpg/image.jpg',
@@ -1773,12 +1774,12 @@ test('dashticz_http_request stops a transfer that is larger than maxBytes', asyn
     path.join(dir, 'big.php'),
     `<?php echo str_repeat('x', 100000);\n`
   );
-  const port = 41000 + (process.pid % 9000);
+  const port = await freePort();
   const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', dir], {
     stdio: 'ignore',
   });
   try {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await waitForPort(port);
     const securityPhp = path.join(root, 'vendor/dashticz/security.php');
     const script = `require '${securityPhp}';
 $url = 'http://127.0.0.1:${port}/big.php';
@@ -2145,12 +2146,12 @@ http_response_code(isset($_GET['s']) ? (int) $_GET['s'] : 200);
 echo json_encode(array('method' => $_SERVER['REQUEST_METHOD'], 'user' => isset($_SERVER['PHP_AUTH_USER']) ? $_SERVER['PHP_AUTH_USER'] . ':' . $_SERVER['PHP_AUTH_PW'] : null, 'header' => isset($_SERVER['HTTP_X_TEST']) ? $_SERVER['HTTP_X_TEST'] : null, 'body' => file_get_contents('php://input')));
 `
   );
-  const port = 30000 + (process.pid % 10000);
+  const port = await freePort();
   const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', dir], {
     stdio: 'ignore',
   });
   try {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await waitForPort(port);
     const securityPhp = path.join(root, 'vendor/dashticz/security.php');
     const base = `http://127.0.0.1:${port}/echo.php`;
     const script = `require '${securityPhp}';
@@ -2196,12 +2197,12 @@ setcookie('CB_SESSION', 'abc');
 echo json_encode(array('method' => $_SERVER['REQUEST_METHOD'], 'body' => file_get_contents('php://input')));
 `
   );
-  const port = 40000 + (process.pid % 10000);
+  const port = await freePort();
   const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', dir], {
     stdio: 'ignore',
   });
   try {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await waitForPort(port);
     const securityPhp = path.join(root, 'vendor/dashticz/security.php');
     const script = `require '${securityPhp}';
 $messages = array(); $debug = 0; $ignoressl = true; $cookies = array();

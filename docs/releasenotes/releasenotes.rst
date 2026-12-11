@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2115 (11-12-2026)
+----------------------
+
+* **Code**
+
+Tooling: the Claude workflow only starts for the owner, members and collaborators; the CI checks dist/ for new files and has job timeouts; the session-start hook no longer writes a Co-Authored-By rule and matches AGENTS.md; update.sh and updatebeta.sh keep CONFIG.js valid when it has no trailing newline, and update.sh pulls with --ff-only; the Docker image has a health check, stops when PHP-FPM or nginx stops and builds the timezone file safely; Makefile and package.json cleanups.
+
 v4.2114 (11-12-2026)
 ----------------------
 

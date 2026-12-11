@@ -14,7 +14,7 @@ fi
 
 git -c "safe.directory=$SCRIPT_DIR" fetch origin
 git -c "safe.directory=$SCRIPT_DIR" checkout master
-git -c "safe.directory=$SCRIPT_DIR" pull origin master
+git -c "safe.directory=$SCRIPT_DIR" pull --ff-only origin master
 
 # --- Configuration check and update ---
 CONFIG_FILE="custom/CONFIG.js"
@@ -40,6 +40,12 @@ elif [ "$(tr -d '[:space:]' < "$CONFIG_FILE")" = '#EMPTY#' ]; then
 else
     CONFIG_LINE_1='config["topbar_timeout"] = 5;'
     CONFIG_LINE_2="config['hide_topbar'] = 0;"
+
+    # The file may not end with a newline: appending would then glue the new
+    # line to the last one (or into a trailing // comment).
+    if [ -n "$(tail -c1 "$CONFIG_FILE")" ]; then
+        printf '\n' >> "$CONFIG_FILE"
+    fi
 
     # Check and add topbar_timeout if missing
     if ! grep -qF 'config["topbar_timeout"]' "$CONFIG_FILE"; then

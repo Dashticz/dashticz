@@ -28,6 +28,7 @@ jobs:
   quality:
     name: Node ${{ matrix.node }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -55,11 +56,13 @@ jobs:
       - run: npm run build
       - name: dist/ is up to date
         if: matrix.node == 22
-        run: git diff --exit-code -- dist
+        # Also catches new, untracked files in dist/.
+        run: test -z "$(git status --porcelain -- dist)" || (git status --short -- dist && git diff --stat -- dist && exit 1)
 
   php:
     name: PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -89,6 +92,7 @@ jobs:
   docs:
     name: Docs
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
