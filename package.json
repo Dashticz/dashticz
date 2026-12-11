@@ -1,8 +1,8 @@
 {
   "name": "dashticz",
-  "version": "4.2115.0",
+  "version": "4.2116.0",
   "description": "Alternative dashboard for Domoticz",
-  "private": true,
+  "main": "index.js",
   "directories": {
     "doc": "docs"
   },
@@ -71,5 +71,8 @@
   "bugs": {
     "url": "https://github.com/Dashticz/dashticz/issues"
   },
-  "homepage": "https://github.com/Dashticz/dashticz#readme"
+  "homepage": "https://github.com/Dashticz/dashticz#readme",
+  "resolutions": {
+    "minimist": "^1.2.3"
+  }
 }

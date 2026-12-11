@@ -1033,7 +1033,7 @@ function onLoad() {
         if (typeof myswiper === 'undefined') return;
         var currentSlide = myswiper.activeIndex;
         var swipeTimeout = Number(
-          currentScreenSet[currentSlide].auto_slide_page ||
+          (currentScreenSet[currentSlide] || {}).auto_slide_page ||
             settings.auto_slide_pages
         );
         if (!autoSwipe) swipeTimeout += Number(settings.auto_swipe_back_after);
@@ -1406,8 +1406,8 @@ function buildScreens() {
     ) {
       currentScreenSet = [];
       for (var s in screens[t]) {
-        currentScreenSet.push(screens[t][s]);
         if (s !== 'maxwidth' && s !== 'maxheight') {
+          currentScreenSet.push(screens[t][s]);
           var screenhtml =
             '<div data-screenindex="' +
             s +

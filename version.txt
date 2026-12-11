@@ -1,4 +1,4 @@
 {
-    "version": "4.2115",
-    "last_changes": "Tooling: the Claude workflow only starts for the owner, members and collaborators; the CI checks dist/ for new files and has job timeouts; the session-start hook no longer writes a Co-Authored-By rule and matches AGENTS.md; update.sh and updatebeta.sh keep CONFIG.js valid when it has no trailing newline, and update.sh pulls with --ff-only; the Docker image has a health check, stops when PHP-FPM or nginx stops and builds the timezone file safely; Makefile and package.json cleanups."
+    "version": "4.2116",
+    "last_changes": "Small fixes: blinds update their icon, a failed switch shows the real state again, the screen list no longer contains the maxwidth/maxheight numbers, the dial touch handler is removed after the first touch, the Mower and Toon widgets stop their timer and do not pile up requests, the Map, Stream player, Frame and Weather widgets escape or encode external values, the HTML widget shows an error for a missing file, and b64_to_utf8 and speak no longer throw."
 }

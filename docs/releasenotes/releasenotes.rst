@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2116 (11-12-2026)
+----------------------
+
+* **Fixes**
+
+Small fixes: blinds update their icon, a failed switch shows the real state again, the screen list no longer contains the maxwidth/maxheight numbers, the dial touch handler is removed after the first touch, the Mower and Toon widgets stop their timer and do not pile up requests, the Map, Stream player, Frame and Weather widgets escape or encode external values, the HTML widget shows an error for a missing file, and b64_to_utf8 and speak no longer throw.
+
 v4.2115 (11-12-2026)
 ----------------------
 
