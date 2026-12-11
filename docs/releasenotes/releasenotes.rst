@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2118 (11-12-2026)
+----------------------
+
+* **Code**
+
+Tooling: nginx sends X-Content-Type-Options nosniff, the calendar bridge has its own time limit, the debug parameter of the garbage bridge works again, and CI runs PHPStan as an informational job.
+
 v4.2117 (11-12-2026)
 ----------------------
 

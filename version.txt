@@ -1,4 +1,4 @@
 {
-    "version": "4.2117",
-    "last_changes": "PHP bridges: a remote server that sends its answer very slowly can no longer hold a PHP worker for longer than 30 seconds in total."
+    "version": "4.2118",
+    "last_changes": "Tooling: nginx sends X-Content-Type-Options nosniff, the calendar bridge has its own time limit, the debug parameter of the garbage bridge works again, and CI runs PHPStan as an informational job."
 }
