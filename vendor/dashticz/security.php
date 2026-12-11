@@ -809,10 +809,26 @@ function dashticz_fetch_remote($url, $maxBytes = 5242880, $maxRedirects = 3, $al
         $headers = isset($metadata['wrapper_data']) && is_array($metadata['wrapper_data'])
             ? $metadata['wrapper_data']
             : array();
-        $body = stream_get_contents($handle, $maxBytes + 1);
+        // The stream timeout is per read: a server that sends one byte every
+        // few seconds would hold the worker for a very long time. Overall
+        // limit of 30 seconds.
+        $body = '';
+        $deadline = time() + 30;
+        $timedOut = false;
+        while (!feof($handle) && strlen($body) <= $maxBytes) {
+            $chunk = fread($handle, 8192);
+            if ($chunk === false) {
+                break;
+            }
+            $body .= $chunk;
+            if (time() > $deadline) {
+                $timedOut = true;
+                break;
+            }
+        }
         fclose($handle);
 
-        if ($body === false) {
+        if ($timedOut) {
             throw new RuntimeException('Unable to read remote response.');
         }
         if (strlen($body) > $maxBytes) {

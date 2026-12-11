@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2117 (11-12-2026)
+----------------------
+
+* **Fixes**
+
+PHP bridges: a remote server that sends its answer very slowly can no longer hold a PHP worker for longer than 30 seconds in total.
+
 v4.2116 (11-12-2026)
 ----------------------
 

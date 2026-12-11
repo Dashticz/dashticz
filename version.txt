@@ -1,4 +1,4 @@
 {
-    "version": "4.2116",
-    "last_changes": "Small fixes: blinds update their icon, a failed switch shows the real state again, the screen list no longer contains the maxwidth/maxheight numbers, the dial touch handler is removed after the first touch, the Mower and Toon widgets stop their timer and do not pile up requests, the Map, Stream player, Frame and Weather widgets escape or encode external values, the HTML widget shows an error for a missing file, and b64_to_utf8 and speak no longer throw."
+    "version": "4.2117",
+    "last_changes": "PHP bridges: a remote server that sends its answer very slowly can no longer hold a PHP worker for longer than 30 seconds in total."
 }
