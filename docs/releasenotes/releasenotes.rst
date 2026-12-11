@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2114 (11-12-2026)
+----------------------
+
+* **Fixes**
+
+PHP back end: the updater takes a lock, reads git output without deadlocks and stops after 5 minutes; the session lock is released after the CSRF check; stale cache data is only used for the same tag and, for RWS, Buienradar and others, for a limited time; cache folders are pruned; cache refreshes are serialised; XMLTV uses smaller limits and a unique temporary file; request bodies are limited to 2 MB; the Husqvarna cache key depends on the secret; non-scalar CSS values are refused.
+
 v4.2113 (11-12-2026)
 ----------------------
 

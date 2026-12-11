@@ -119,13 +119,31 @@ function dashticz_start_session()
     session_start();
 }
 
+/* The body of a POST request, at most $max bytes (413 when it is larger). */
+function dashticz_read_request_body($max = 2097152)
+{
+    $body = file_get_contents('php://input', false, null, 0, $max + 1);
+    if ($body !== false && strlen($body) > $max) {
+        dashticz_json_error(413, 'The request is too large.');
+    }
+    return $body;
+}
+
 function dashticz_csrf_token()
 {
+    static $token = null;
+    if ($token !== null) {
+        return $token;
+    }
     dashticz_start_session();
     if (empty($_SESSION['dashticz_csrf'])) {
         $_SESSION['dashticz_csrf'] = bin2hex(random_bytes(32));
     }
-    return $_SESSION['dashticz_csrf'];
+    $token = $_SESSION['dashticz_csrf'];
+    // Nothing else is stored in the session: release its lock, so a slow
+    // request (updater, big save) does not block the other requests.
+    session_write_close();
+    return $token;
 }
 
 /* Switches that the owner of the server sets, never a client:
@@ -175,6 +193,7 @@ function dashticz_require_csrf()
     $expected = isset($_SESSION['dashticz_csrf'])
         ? $_SESSION['dashticz_csrf']
         : '';
+    session_write_close();
 
     if (!$provided || !$expected || !hash_equals($expected, $provided)) {
         dashticz_json_error(403, 'Invalid CSRF token.');
@@ -483,6 +502,32 @@ function dashticz_atomic_write_file($path, $contents, $mode = 0664)
 // cache files away from browsers on Apache (docker/default.conf does the same
 // for nginx). Cache files that earlier versions wrote to the wrong place,
 // vendor/custom/cache/<name>, are removed.
+/* Cache files are named after client-supplied input (URLs, locations,
+   accounts), so the folder would grow without limit. Now and then (about 1
+   in 50 calls) files older than 30 days are removed, and when more than 300
+   files remain, the oldest ones. */
+function dashticz_prune_cache_dir($dir)
+{
+    if (mt_rand(1, 50) !== 1) {
+        return;
+    }
+    $files = array();
+    foreach ((array) @scandir($dir) as $entry) {
+        $path = $dir . '/' . $entry;
+        if ($entry === '' || $entry[0] === '.' || !is_file($path)) {
+            continue;
+        }
+        $files[$path] = (int) @filemtime($path);
+    }
+    asort($files);
+    $excess = count($files) - 300;
+    foreach ($files as $path => $mtime) {
+        if ($mtime < time() - 30 * 86400 || $excess-- > 0) {
+            @unlink($path);
+        }
+    }
+}
+
 function dashticz_cache_dir($name)
 {
     $name = preg_replace('/[^a-z0-9_-]/', '', strtolower((string) $name));
@@ -500,14 +545,23 @@ function dashticz_cache_dir($name)
     }
     if (is_dir($baseDir) && is_writable($baseDir)) {
         dashticz_protect_cache_root($root);
+        dashticz_prune_cache_dir($baseDir);
         return $baseDir;
     }
 
     $baseDir = rtrim(sys_get_temp_dir(), '/\\') . '/dashticz-' . $name . '-cache';
     if (!is_dir($baseDir)) {
-        @mkdir($baseDir, 0775, true);
+        // Only the owner: another local user must not be able to put files here.
+        @mkdir($baseDir, 0700, true);
     }
-    return is_dir($baseDir) && is_writable($baseDir) ? $baseDir : null;
+    if (is_dir($baseDir) && is_writable($baseDir)) {
+        if (function_exists('posix_geteuid') && @fileowner($baseDir) !== posix_geteuid()) {
+            return null;
+        }
+        dashticz_prune_cache_dir($baseDir);
+        return $baseDir;
+    }
+    return null;
 }
 
 /* JSON cache shared by the PHP proxies: $producer() returns the data to
@@ -522,6 +576,33 @@ function dashticz_cache_dir($name)
    $file may be null (no writable cache folder): then nothing is cached. */
 function dashticz_cached_json($file, $ttl, $producer, $tag = '', $failTtl = 0, $maxStale = 0, $mode = 0664)
 {
+    // Only one request at a time refreshes a cache file: the others wait and
+    // then find the fresh data (no stampede, and a rotating refresh token is
+    // used once).
+    $lock = null;
+    if ($file) {
+        $current = is_file($file) ? json_decode((string) @file_get_contents($file), true) : null;
+        if (is_array($current) && array_key_exists('data', $current) && isset($current['fetchedAt'])
+            && ($current['tag'] ?? '') === $tag && time() - $current['fetchedAt'] < $ttl) {
+            return $current['data'];
+        }
+        $lock = @fopen($file . '.lock', 'c');
+        if ($lock) {
+            flock($lock, LOCK_EX);
+        }
+    }
+    try {
+        return dashticz_cached_json_unlocked($file, $ttl, $producer, $tag, $failTtl, $maxStale, $mode);
+    } finally {
+        if ($lock) {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+}
+
+function dashticz_cached_json_unlocked($file, $ttl, $producer, $tag, $failTtl, $maxStale, $mode)
+{
     $cached = null;
     if ($file && is_file($file)) {
         $cached = json_decode((string) @file_get_contents($file), true);
@@ -530,7 +611,10 @@ function dashticz_cached_json($file, $ttl, $producer, $tag = '', $failTtl = 0, $
         }
     }
     $hasData = $cached !== null && array_key_exists('data', $cached) && isset($cached['fetchedAt']);
-    $stale = $hasData && ($maxStale <= 0 || time() - $cached['fetchedAt'] < $maxStale);
+    // Stale data is only a fallback for the same $tag (e.g. the same day).
+    $stale = $hasData
+        && ($cached['tag'] ?? '') === $tag
+        && ($maxStale <= 0 || time() - $cached['fetchedAt'] < $maxStale);
     if ($hasData && ($cached['tag'] ?? '') === $tag && time() - $cached['fetchedAt'] < $ttl) {
         return $cached['data'];
     }

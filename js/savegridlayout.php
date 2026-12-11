@@ -14,7 +14,7 @@ if (isset($_SERVER['CONTENT_LENGTH'])
     dashticz_json_error(413, 'Grid layout request is too large.');
 }
 
-$rawBody = file_get_contents('php://input');
+$rawBody = dashticz_read_request_body();
 if ($rawBody !== false && strlen($rawBody) > 1048576) {
     dashticz_json_error(413, 'Grid layout request is too large.');
 }

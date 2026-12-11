@@ -214,13 +214,14 @@ test('xmltv proxy validates remote URLs and keeps cache handling local', () => {
   assert.match(source, /dashticz_validate_remote_url\(\$url,\s*true\)/);
   assert.match(
     source,
-    /dashticz_fetch_remote\(\$url,\s*52428800,\s*3,\s*true\)/
+    /dashticz_fetch_remote\(\$url,\s*20971520,\s*3,\s*true\)/
   );
   assert.match(source, /sha1\(\$url\)/);
   assert.match(source, /86400/);
   assert.match(source, /gzdecode/);
   assert.match(source, /ZipArchive/);
-  assert.match(source, /file_put_contents\(\$tmpFile,\s*\$xml,\s*LOCK_EX\)/);
+  assert.match(source, /tempnam\(dirname\(\$cacheFile\)/);
+  assert.match(source, /file_put_contents\(\$tmpFile,\s*\$xml\)/);
   assert.doesNotMatch(source, /shell_exec|exec\(|passthru|system\(/);
 });
 
@@ -1803,8 +1804,8 @@ echo json_encode(array($small['failed'], strlen($small['body']), $large['failed'
 
 test('xmltv limits the unpacked size and sends the remote response headers', () => {
   const source = read('vendor/dashticz/xmltv.php');
-  assert.match(source, /gzdecode\(\$body, 104857601\)/);
-  assert.match(source, /getFromIndex\(\$candidateIndex, 104857601\)/);
+  assert.match(source, /gzdecode\(\$body, 62914561\)/);
+  assert.match(source, /getFromIndex\(\$candidateIndex, 62914561\)/);
   assert.match(source, /dashticz_remote_response_headers\(/);
   assert.doesNotMatch(source, /header\('Content-Type: application\/xml/);
   assert.match(read('vendor/dashticz/lms/index.php'), /'maxBytes' => 8388608/);
@@ -2273,6 +2274,29 @@ test('HP iLO bridge keeps within its time budget', () => {
   assert.match(hpilo, /'deadline' => microtime\(true\) \+ 50/);
   assert.match(hpilo, /dashticz_hpilo_out_of_time\(\$input\)/);
   assert.match(hpilo, /'timeout' => \(int\) min\(15, ceil\(\$remaining\)\)/);
+});
+
+test('cached JSON serialises refreshes and does not serve stale data of another tag', () => {
+  const source = read('vendor/dashticz/security.php');
+  assert.match(source, /flock\(\$lock, LOCK_EX\)/);
+  assert.match(
+    source,
+    /\(\$cached\['tag'\] \?\? ''\) === \$tag\s*&& \(\$maxStale/
+  );
+  assert.match(source, /function dashticz_prune_cache_dir/);
+  assert.match(source, /function dashticz_read_request_body/);
+});
+
+test('the updater takes a lock and reads both git pipes with a deadline', () => {
+  const source = read('js/update.php');
+  assert.match(source, /LOCK_EX \| LOCK_NB/);
+  assert.match(source, /stream_select/);
+  assert.match(source, /GIT_TERMINAL_PROMPT/);
+});
+
+test('session lock is released after the CSRF token is read', () => {
+  const source = read('vendor/dashticz/security.php');
+  assert.equal((source.match(/session_write_close\(\)/g) || []).length, 2);
 });
 
 test('settings writer rejects non-string and non-finite values', () => {

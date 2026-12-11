@@ -174,7 +174,7 @@ function dashticz_weatherinfo_rain($lat, $lon, $ttl)
     return dashticz_cached_json(dashticz_weatherinfo_cache_file('rain', $lat, $lon), $ttl, function () use ($lat, $lon) {
         $url = sprintf(DASHTICZ_WEATHERINFO_RAIN_URL, rawurlencode($lat), rawurlencode($lon));
         return dashticz_weatherinfo_parse_rain(dashticz_weatherinfo_download($url, 'the Buienradar rain forecast'));
-    });
+    }, '', 60, 1800);
 }
 
 // The parsed stations of the Buienradar feed, cached for 10 minutes.
@@ -186,7 +186,7 @@ function dashticz_weatherinfo_stations()
         return dashticz_weatherinfo_parse_stations(
             dashticz_weatherinfo_download(DASHTICZ_WEATHERINFO_FEED_URL, 'the Buienradar weather feed')
         );
-    });
+    }, '', 60, 6 * 3600);
 }
 
 function dashticz_weatherinfo_current($lat, $lon)

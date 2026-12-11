@@ -31,7 +31,7 @@ try {
             throw new RuntimeException('Unable to fetch the traffic information.');
         }
         return $data;
-    }, '', 60);
+    }, '', 60, 1800);
     echo json_encode($data);
 } catch (RuntimeException $error) {
     dashticz_json_error(502, $error->getMessage());
