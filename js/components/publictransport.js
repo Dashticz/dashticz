@@ -46,7 +46,13 @@
         .then(applyTransformer)
         .then(applyFilterer)
         .then(applyRenderer)
-        .then(updateState);
+        .then(updateState)
+        .catch(function (err) {
+          console.error('Pubtrans: refresh failed', err);
+          me.$mountPoint
+            .find('.dt_state')
+            .text(DT_function.t('error', 'Error'));
+        });
     },
   };
 
@@ -59,7 +65,7 @@
       str = '' + str;
     }
     //var lcstr = str.toLowerCase();
-    return str.indexOf(',') ? str.split(/, |,/) : [str];
+    return str.split(/\s*,\s*/);
   }
 
   function getData(me) {
@@ -264,31 +270,32 @@
     var result = {
       departures: [],
     };
-    $(data)
+    // Parse inert: $(htmlString) would execute handlers such as onerror.
+    var doc = new DOMParser().parseFromString(String(data), 'text/html');
+    $(doc)
       .find('.list-group-item')
       .each(function () {
         var $this = $(this);
-        var timeinfoStr = $this.find('.ott-departure-time').html();
-        var timeinfo = ['n.a.'];
-        if (typeof timeinfoStr === 'string') timeinfo = timeinfoStr.split(' ');
-        else return;
-        var linenumber = $this.find('.ott-linecode').html();
-        var trainplatform = $this.find('.ott-trainplatform').html();
+        var $time = $this.find('.ott-departure-time');
+        if (!$time.length) return;
+        var timeinfo = $time.text().trim().split(' ');
+        var linenumber = $this.find('.ott-linecode').text();
+        var trainplatform = $this.find('.ott-trainplatform').text();
         var res = {
           time: timeinfo[0],
           delay: timeinfo.length == 2 ? timeinfo[1] : undefined,
           line: linenumber,
           destination:
             (linenumber ? linenumber + ' ' : '') +
-            $this.find('.ott-destination').html(),
-          transportType: $this.find('.ott-productcategory').html(),
+            $this.find('.ott-destination').text(),
+          transportType: $this.find('.ott-productcategory').text(),
           platform: trainplatform
             ? 'spoor ' + trainplatform
-            : $this.find('.ott-platform').html(),
+            : $this.find('.ott-platform').text(),
           remarks: [],
         };
         $this.find('.notice').each(function () {
-          res.remarks.push($(this).html());
+          res.remarks.push($(this).text());
         });
         result.departures.push(res);
       });

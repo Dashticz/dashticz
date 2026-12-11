@@ -1,4 +1,4 @@
 {
-    "version": "4.2111",
-    "last_changes": "Dependencies: updated cross-spawn, terser, minimatch, hammerjs, swiper, eslint, globals, Babel and Playwright to their latest patch/minor versions."
+    "version": "4.2112",
+    "last_changes": "Security: URL parameters can no longer change the Domoticz address, credentials or PHP path, and the theme and background parameters are validated and escaped; Domoticz error messages escape their dynamic parts; the settings writer rejects non-finite numbers and non-string values; IPv4-mapped IPv6, NAT64 and carrier-grade NAT addresses are treated as non-public in the PHP bridges; the Public transport (drgl) and Cluster widgets no longer insert unescaped external text; the News widget no longer leaks a ticker timer on every refresh."
 }

@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2112 (11-12-2026)
+----------------------
+
+* **Fixes**
+
+Security: URL parameters can no longer change the Domoticz address, credentials or PHP path, and the theme and background parameters are validated and escaped; Domoticz error messages escape their dynamic parts; the settings writer rejects non-finite numbers and non-string values; IPv4-mapped IPv6, NAT64 and carrier-grade NAT addresses are treated as non-public in the PHP bridges; the Public transport (drgl) and Cluster widgets no longer insert unescaped external text; the News widget no longer leaks a ticker timer on every refresh.
+
 v4.2111 (06-12-2026)
 ----------------------
 

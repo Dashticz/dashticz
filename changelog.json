@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2112": "Security: URL parameters can no longer change the Domoticz address, credentials or PHP path, and the theme and background parameters are validated and escaped; Domoticz error messages escape their dynamic parts; the settings writer rejects non-finite numbers and non-string values; IPv4-mapped IPv6, NAT64 and carrier-grade NAT addresses are treated as non-public in the PHP bridges; the Public transport (drgl) and Cluster widgets no longer insert unescaped external text; the News widget no longer leaks a ticker timer on every refresh.",
     "4.2111": "Dependencies: updated cross-spawn, terser, minimatch, hammerjs, swiper, eslint, globals, Babel and Playwright to their latest patch/minor versions.",
     "4.2110": "Mower widget: the battery bar is now on the battery line, between the caption and the percentage.",
     "4.2109": "Mower widget: the battery bar now sits between the state text and the location/battery lines, and the buttons are moved up a little.",

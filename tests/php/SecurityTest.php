@@ -56,6 +56,20 @@ class SecurityTest extends TestCase
         }
     }
 
+    public function testIpIsPublicJudgesEmbeddedIpv4AndCgnat(): void
+    {
+        foreach (array('::ffff:127.0.0.1', '::ffff:10.0.0.1', '::ffff:169.254.169.254', '100.64.0.1', '100.127.255.254', '64:ff9b::a9fe:a9fe') as $ip) {
+            $this->assertFalse(dashticz_ip_is_public($ip), $ip);
+        }
+        $this->assertTrue(dashticz_ip_is_public('::ffff:8.8.8.8'));
+        $this->assertTrue(dashticz_ip_is_public('100.128.0.1'));
+    }
+
+    public function testBridgeRefusesMappedMetadataAddress(): void
+    {
+        $this->assertFalse(dashticz_bridge_ip_allowed('::ffff:169.254.169.254', true));
+    }
+
     public function testAllowedRemoteHostsComeFromEnvironment(): void
     {
         $this->assertSame(array(), dashticz_allowed_remote_hosts());

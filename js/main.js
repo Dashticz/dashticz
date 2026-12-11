@@ -630,16 +630,11 @@ function configureDashticz() {
       '" rel="stylesheet">'
   ).appendTo('head');
 
-  if (settings['theme'] !== 'default') {
-    $(
-      '<link rel="stylesheet" type="text/css" href="themes/' +
-        settings['theme'] +
-        '/' +
-        settings['theme'] +
-        '.css?v=' +
-        cache +
-        '" />'
-    ).appendTo('head');
+  var theme = String(settings['theme']);
+  if (theme !== 'default' && /^[A-Za-z0-9_-]+$/.test(theme)) {
+    $('<link rel="stylesheet" type="text/css" />')
+      .attr('href', 'themes/' + theme + '/' + theme + '.css?v=' + cache)
+      .appendTo('head');
   }
 
   loadCustomCss();
@@ -720,7 +715,7 @@ function prepareStart() {
     })
     .catch(function (err) {
       console.error(err);
-      showError(err.message);
+      showError(err.message, err.html);
     });
 
   function getSettings() {
@@ -745,9 +740,22 @@ function prepareStart() {
       });
   }
 
+  var URL_PARAM_BLOCKED_SETTINGS = [
+    'domoticz_ip',
+    'user_name',
+    'pass_word',
+    'dashticz_php_path',
+    'loginEnabled',
+  ];
+
   function checkCfgSettings() {
     Object.keys(_PARAMS).forEach(function (key) {
-      if (typeof settings[key] !== 'undefined') settings[key] = _PARAMS[key];
+      if (typeof settings[key] === 'undefined') return;
+      // Settings that decide where credentials or requests are sent can not
+      // be changed through a (shared) link.
+      if (URL_PARAM_BLOCKED_SETTINGS.indexOf(key) >= 0) return;
+      if (key === 'theme' && !/^[A-Za-z0-9_-]+$/.test(_PARAMS[key])) return;
+      settings[key] = _PARAMS[key];
     });
     if (_PARAMS.code) {
       settings.code = _PARAMS.code;
@@ -764,7 +772,9 @@ function prepareStart() {
         err +=
           '<br>Check client_id in CONFIG.js.<br>Note: OAuth2 flow only is supported for Domoticz >=2023.2<br>';
       }
-      throw new Error(err);
+      var oauthError = new Error(err);
+      oauthError.html = true;
+      throw oauthError;
     }
   }
 }
@@ -850,8 +860,38 @@ function addDebug() {
   });
 }
 
-function showError(msg) {
-  if (msg) $('#error').text(msg);
+// Builds the nodes of an error message that may contain a few tags (br, b,
+// code, a). Everything else is added as text, so no script or handler runs.
+function appendErrorHtml($target, html) {
+  var allowed = { BR: 1, B: 1, CODE: 1, A: 1 };
+  var doc = new DOMParser().parseFromString(String(html), 'text/html');
+  (function copy(from, to) {
+    Array.prototype.forEach.call(from.childNodes, function (node) {
+      if (node.nodeType === 3) {
+        to.appendChild(document.createTextNode(node.textContent));
+      } else if (node.nodeType === 1 && allowed[node.tagName]) {
+        var el = document.createElement(node.tagName);
+        if (node.tagName === 'A') {
+          var href = node.getAttribute('href') || '';
+          if (/^https?:\/\//i.test(href)) el.setAttribute('href', href);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener');
+        }
+        copy(node, el);
+        to.appendChild(el);
+      } else if (node.nodeType === 1) {
+        to.appendChild(document.createTextNode(node.textContent));
+      }
+    });
+  })(doc.body, $target[0]);
+}
+
+function showError(msg, isHtml) {
+  if (msg) {
+    var $error = $('#error').empty();
+    if (isHtml) appendErrorHtml($error, msg);
+    else $error.text(msg);
+  }
   $('#hide').show();
   $('#loaderHolder').fadeOut();
 }
@@ -1107,10 +1147,14 @@ function setClockDateWeekday() {
 function resolveBackgroundImagePath(path) {
   var value = String(path || '').trim();
   if (!value) return '';
-  if (/^(https?:)?\/\//i.test(value) || value.indexOf('/') >= 0) {
-    return value;
-  }
-  return 'img/' + value;
+  var path =
+    /^(https?:)?\/\//i.test(value) || value.indexOf('/') >= 0
+      ? value
+      : 'img/' + value;
+  // The result is placed inside url('...') in a style attribute.
+  return path.replace(/[\\'"()<>\s]/g, function (c) {
+    return '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0');
+  });
 }
 
 function isMiniclockBlock(ref) {

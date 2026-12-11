@@ -7,6 +7,15 @@
  */
 
 var Domoticz = (function () {
+  function htmlEsc(value) {
+    return DT_function.escapeHtml(value);
+  }
+  // Error whose message contains markup; dynamic parts must be escaped by the caller.
+  function htmlError(message) {
+    var e = new Error(message);
+    e.html = true;
+    return e;
+  }
   var usrinfo = '';
   var deviceObservable = new ListObservable();
   var state = {};
@@ -259,11 +268,13 @@ var Domoticz = (function () {
         if (err instanceof Error) {
           if (err.message && err.message.substring(0, 9) === 'SSL_CERT:') {
             var certUrl = err.message.substring(9);
-            var apiUrl = certUrl + 'json.htm?type=command&param=getauth&plan=0';
-            var certHost = certUrl
-              .replace(/^https?:\/\//, '')
-              .replace(/\/$/, '');
-            throw new Error(
+            var apiUrl = htmlEsc(
+              certUrl + 'json.htm?type=command&param=getauth&plan=0'
+            );
+            var certHost = htmlEsc(
+              certUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
+            );
+            throw htmlError(
               'SSL certificate error: the browser does not trust the Domoticz certificate.<br>' +
                 'Follow these steps:<br>' +
                 '1. Open <a href="' +
@@ -282,11 +293,12 @@ var Domoticz = (function () {
             err.message.substring(0, 20) === 'CORS_OR_UNREACHABLE:'
           ) {
             var unreachableUrl = err.message.substring(20);
-            var testUrl =
-              unreachableUrl + 'json.htm?type=command&param=getauth&plan=0';
-            throw new Error(
+            var testUrl = htmlEsc(
+              unreachableUrl + 'json.htm?type=command&param=getauth&plan=0'
+            );
+            throw htmlError(
               "Can't access Domoticz via " +
-                unreachableUrl +
+                htmlEsc(unreachableUrl) +
                 '<br>Check domoticz_ip in config.js, and confirm Domoticz is reachable by opening <a href="' +
                 testUrl +
                 '" target="_blank">' +
@@ -301,9 +313,9 @@ var Domoticz = (function () {
         }
         var genericErr =
           "Can't access Domoticz via " +
-          cfg.url +
+          htmlEsc(cfg.url) +
           '<br>Check domoticz_ip in config.js';
-        throw new Error(genericErr);
+        throw htmlError(genericErr);
       })
       .then(function (res) {
         console.log('authentication method: ', cfg.authenticationMethod);
@@ -356,7 +368,7 @@ var Domoticz = (function () {
                   if (ishttp)
                     err +=
                       '<br>Note: "Enable BasicAuth over plain HTTP" in Domoticz->Setup->Settings->Security';
-                  throw new Error(err);
+                  throw htmlError(err);
                 });
               }
               return domoticzAuthenticate();
@@ -411,7 +423,7 @@ var Domoticz = (function () {
     console.log('Start authentication flow');
     var currenturl = encodeURIComponent(window.location.href);
     if (window.location.href.substring(0, 5).toLowerCase() !== 'https') {
-      throw new Error(
+      throw htmlError(
         'Authentication failed.<br>OAuth only possible with Dashticz https server.<br><br>Alternatives:<br>* Provide user_name and pass_word in CONFIG.js<br>* Add IP to Trusted Networks in Domoticz security settings.'
       );
     }
@@ -431,11 +443,11 @@ var Domoticz = (function () {
             '&response_type=code&client_id=dashticz&client_secret=dashticz&state=' +
             btoa(document.location.href);
           window.location.href = url;
-        } else throw new Error(oAuthErrorStr);
+        } else throw htmlError(oAuthErrorStr);
       })
       .catch(function () {
         console.error('failed.');
-        throw new Error(oAuthErrorStr);
+        throw htmlError(oAuthErrorStr);
       });
   }
 
@@ -472,7 +484,7 @@ var Domoticz = (function () {
         })
         .catch(function () {
           console.error('Token request failed');
-          throw new Error(
+          throw htmlError(
             'Token request failed.<br>Check client_id and client_secret in CONFIG.js'
           );
         });

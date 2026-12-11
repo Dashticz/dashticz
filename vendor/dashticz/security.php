@@ -208,8 +208,29 @@ function dashticz_host_is_explicitly_allowed($host)
     return false;
 }
 
+/* IPv4-mapped (::ffff:a.b.c.d) and NAT64 (64:ff9b::a.b.c.d) addresses are
+   judged by the IPv4 address they carry. */
+function dashticz_normalize_ip($ip)
+{
+    $packed = @inet_pton((string) $ip);
+    if ($packed === false || strlen($packed) !== 16) {
+        return $ip;
+    }
+    $mapped = str_repeat("\0", 10) . "\xff\xff";
+    $nat64 = "\x00\x64\xff\x9b" . str_repeat("\0", 8);
+    $prefix = substr($packed, 0, 12);
+    if ($prefix === $mapped || $prefix === $nat64) {
+        return inet_ntop(substr($packed, 12));
+    }
+    return $ip;
+}
+
 function dashticz_ip_is_public($ip)
 {
+    $ip = dashticz_normalize_ip($ip);
+    if (preg_match('/^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\./', $ip)) {
+        return false; // carrier-grade NAT, 100.64.0.0/10
+    }
     return filter_var(
         $ip,
         FILTER_VALIDATE_IP,
@@ -235,7 +256,7 @@ function dashticz_validate_remote_url($url, $allowPrivate = false)
         throw new RuntimeException('Only public HTTP(S) URLs without credentials are allowed.');
     }
 
-    $host = strtolower(rtrim($parts['host'], '.'));
+    $host = strtolower(rtrim(trim($parts['host'], '[]'), '.'));
     if (dashticz_host_is_explicitly_allowed($host)) {
         return $url;
     }
@@ -285,6 +306,7 @@ function dashticz_bridge_ip_allowed($ip, $allowPublic)
     if (!filter_var($ip, FILTER_VALIDATE_IP)) {
         return false;
     }
+    $ip = dashticz_normalize_ip($ip);
     if (preg_match('/^(0\.|169\.254\.)/', $ip) || $ip === '::' || preg_match('/^fe[89ab][0-9a-f]:/i', $ip)) {
         return false;
     }
