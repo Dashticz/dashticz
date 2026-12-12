@@ -292,11 +292,9 @@ var DT_weather = (function () {
     }
     var url =
       'https://api.openweathermap.org/geo/1.0/direct?q=' +
-      me.block.city +
-      ', ' +
-      me.block.country +
+      encodeURIComponent(me.block.city + ', ' + me.block.country) +
       '&limit=1&appid=' +
-      me.block.apikey;
+      encodeURIComponent(me.block.apikey);
     return $.ajax(url).then(function (res) {
       if (res && res[0] && res[0].name) {
         me.lat = res[0].lat;

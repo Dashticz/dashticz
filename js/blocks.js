@@ -581,8 +581,7 @@ function getStatusBlock(block) {
     }
 
   if (!value && !title) {
-    console.log('No title and no value for block');
-    console.log(block);
+    console.log('No title and no value for block', block.key);
   }
 
   //todo: this should not be part of blocks I guess. But we've reserved unit already for the 'real' unit for some devices
@@ -1413,7 +1412,16 @@ function getDevices(override) {
 }
 
 function b64_to_utf8(str) {
-  return decodeURIComponent(escape(window.atob(str)));
+  // Not valid base64 or UTF-8: show the text as it is instead of failing.
+  try {
+    return new TextDecoder().decode(
+      Uint8Array.from(window.atob(str), function (c) {
+        return c.charCodeAt(0);
+      })
+    );
+  } catch (e) {
+    return String(str);
+  }
 }
 
 function infoDevicsSwitch(msg) {
@@ -1426,6 +1434,7 @@ function infoDevicsSwitch(msg) {
 }
 
 function speak(textToSpeak) {
+  if (!window.speechSynthesis) return;
   var newUtterance = new SpeechSynthesisUtterance();
   newUtterance.text = textToSpeak;
   newUtterance.lang = settings['speak_lang'];

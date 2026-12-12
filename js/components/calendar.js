@@ -177,13 +177,15 @@ function getCalendarData(key, calendars, isnew, ishol) {
           var ev = data[e];
           var enddate = ev.end;
 
-          cal[key].adjustTZ =
+          // A local value: writing the all-day offset back into cal[key]
+          // would also shift the events that follow.
+          var adjustTZ =
             ev.allDay === true && cal[key].adjustAllDayTZ
               ? cal[key].adjustAllDayTZ
               : cal[key].adjustTZ;
 
-          ev.start += cal[key].adjustTZ;
-          ev.end += cal[key].adjustTZ;
+          ev.start += adjustTZ;
+          ev.end += adjustTZ;
           ev.multiday = ev.end - ev.start > 86400;
           ev.name = name;
           ev.color = calendar.color;

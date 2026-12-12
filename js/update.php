@@ -16,7 +16,7 @@ if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'POST')
     dashticz_json_error(405, 'Only POST requests are allowed.');
 }
 
-$rawBody = file_get_contents('php://input');
+$rawBody = dashticz_read_request_body();
 $data = $rawBody !== false ? json_decode($rawBody, true) : null;
 if (json_last_error() !== JSON_ERROR_NONE || !is_array($data) || !isset($data['branch'])) {
     dashticz_json_error(400, 'Invalid update request.');
@@ -59,6 +59,14 @@ if ($writableCheck !== null) {
         'log' => [],
     ]);
     exit;
+}
+
+// One update at a time (double click, second tab): parallel git runs fight
+// over .git/index.lock and can leave a half finished checkout.
+$updateLockPath = rtrim(sys_get_temp_dir(), '/\\') . '/dashticz-update-' . sha1($repoRoot) . '.lock';
+$updateLock = @fopen($updateLockPath, 'c');
+if (!$updateLock || !flock($updateLock, LOCK_EX | LOCK_NB)) {
+    dashticz_json_error(409, 'An update is already running.');
 }
 
 $remote = dashticz_git_preferred_remote($git, $repoRoot);
@@ -237,7 +245,8 @@ function dashticz_run_git_command(array $command, $cwd)
         $descriptors,
         $pipes,
         $cwd === null ? null : $cwd,
-        null,
+        // Never wait for a password prompt, and give up on a stalled transfer.
+        array_merge(getenv(), ['GIT_TERMINAL_PROMPT' => '0']),
         ['bypass_shell' => true]
     );
 
@@ -250,15 +259,49 @@ function dashticz_run_git_command(array $command, $cwd)
     }
 
     fclose($pipes[0]);
-    $stdout = stream_get_contents($pipes[1]);
-    $stderr = stream_get_contents($pipes[2]);
+    stream_set_blocking($pipes[1], false);
+    stream_set_blocking($pipes[2], false);
+    $stdout = '';
+    $stderr = '';
+    $deadline = time() + 300;
+    // Read both pipes together: reading them one after the other can
+    // deadlock when stderr fills its buffer, and a stalled git needs a limit.
+    while (!feof($pipes[1]) || !feof($pipes[2])) {
+        $read = array();
+        if (!feof($pipes[1])) {
+            $read[] = $pipes[1];
+        }
+        if (!feof($pipes[2])) {
+            $read[] = $pipes[2];
+        }
+        $write = null;
+        $except = null;
+        if (@stream_select($read, $write, $except, 1) === false) {
+            break;
+        }
+        foreach ($read as $stream) {
+            $chunk = fread($stream, 8192);
+            if ($chunk !== false && $chunk !== '') {
+                if ($stream === $pipes[1]) {
+                    $stdout .= $chunk;
+                } else {
+                    $stderr .= $chunk;
+                }
+            }
+        }
+        if (time() > $deadline) {
+            proc_terminate($process);
+            $stderr .= "\nTimed out after 300 seconds.";
+            break;
+        }
+    }
     fclose($pipes[1]);
     fclose($pipes[2]);
     $exitCode = proc_close($process);
 
     return [
         'exit_code' => (int)$exitCode,
-        'stdout' => is_string($stdout) ? trim($stdout) : '',
-        'stderr' => is_string($stderr) ? trim($stderr) : '',
+        'stdout' => trim($stdout),
+        'stderr' => trim($stderr),
     ];
 }

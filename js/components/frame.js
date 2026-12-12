@@ -24,7 +24,8 @@ var DT_frame = {
         ? ' scrolling="no"'
         : '';
     var html = '';
-    var height = me.block.height ? ';height:' + me.block.height + 'px' : '';
+    var frameHeight = parseInt(me.block.height, 10);
+    var height = frameHeight > 0 ? ';height:' + frameHeight + 'px' : '';
     html +=
       '<iframe ' + scrolling + ' style="border:0px' + height + ';"></iframe>';
     //      '<iframe is="x-frame-bypass"' + scrolling + ' style="border:0px' + height + ';"></iframe>';

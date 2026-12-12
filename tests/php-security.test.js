@@ -5,6 +5,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 const { spawn, spawnSync } = require('node:child_process');
+const { freePort, waitForPort } = require('./helpers/ports');
 
 const root = path.resolve(__dirname, '..');
 
@@ -71,7 +72,7 @@ function lmsShutdownFatalOutput() {
    request parser and the shutdown handler's own fallback) working while
    curl stays disabled, so this only ever exercises the curl guard. */
 async function lmsRequestWithoutCurl(payload) {
-  const port = 20000 + (process.pid % 10000);
+  const port = await freePort();
   const proc = spawn(
     'php',
     [
@@ -214,13 +215,14 @@ test('xmltv proxy validates remote URLs and keeps cache handling local', () => {
   assert.match(source, /dashticz_validate_remote_url\(\$url,\s*true\)/);
   assert.match(
     source,
-    /dashticz_fetch_remote\(\$url,\s*52428800,\s*3,\s*true\)/
+    /dashticz_fetch_remote\(\$url,\s*20971520,\s*3,\s*true\)/
   );
   assert.match(source, /sha1\(\$url\)/);
   assert.match(source, /86400/);
   assert.match(source, /gzdecode/);
   assert.match(source, /ZipArchive/);
-  assert.match(source, /file_put_contents\(\$tmpFile,\s*\$xml,\s*LOCK_EX\)/);
+  assert.match(source, /tempnam\(dirname\(\$cacheFile\)/);
+  assert.match(source, /file_put_contents\(\$tmpFile,\s*\$xml\)/);
   assert.doesNotMatch(source, /shell_exec|exec\(|passthru|system\(/);
 });
 
@@ -375,7 +377,7 @@ test('dashticz_lms_connect_error_reason() narrows a curl connect failure to a fi
    actually got fetched by decoding the returned data: URI and comparing it
    byte-for-byte against the two known images, rather than just asserting
    the source contains the right branch. */
-function lmsFetchCover(payload) {
+async function lmsFetchCover(payload) {
   const mockDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dashticz-lms-mock-'));
   const redPng = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
@@ -402,8 +404,8 @@ function lmsFetchCover(payload) {
     ].join('\n')
   );
 
-  const mockPort = 21000 + (process.pid % 1000);
-  const dashticzPort = 22000 + (process.pid % 1000);
+  const mockPort = await freePort();
+  const dashticzPort = await freePort();
   const mockServer = spawn('php', [
     '-S',
     `127.0.0.1:${mockPort}`,
@@ -478,13 +480,13 @@ function lmsFetchCover(payload) {
   }
 }
 
-test('LMS cover fetch prefers artwork_url over a synthetic radio coverid', () => {
+test('LMS cover fetch prefers artwork_url over a synthetic radio coverid', async () => {
   // The exact payload shape reported live for "Radio Veronica" / "Bryan
   // Adams": a synthetic negative coverid (no real library artwork - LMS's
   // own /music/<id>/cover_*.jpg lookup just returns a generic placeholder)
   // alongside an LMS-relative artwork_url (its own image proxy/cache for
   // the actual, externally-hosted track artwork).
-  const result = lmsFetchCover({
+  const result = await lmsFetchCover({
     coverid: '-94832537157032',
     artworkUrl:
       '/imageproxy/https%3A%2F%2Flastfm.example%2Fimage.jpg/image.jpg',
@@ -1772,12 +1774,12 @@ test('dashticz_http_request stops a transfer that is larger than maxBytes', asyn
     path.join(dir, 'big.php'),
     `<?php echo str_repeat('x', 100000);\n`
   );
-  const port = 41000 + (process.pid % 9000);
+  const port = await freePort();
   const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', dir], {
     stdio: 'ignore',
   });
   try {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await waitForPort(port);
     const securityPhp = path.join(root, 'vendor/dashticz/security.php');
     const script = `require '${securityPhp}';
 $url = 'http://127.0.0.1:${port}/big.php';
@@ -1803,8 +1805,8 @@ echo json_encode(array($small['failed'], strlen($small['body']), $large['failed'
 
 test('xmltv limits the unpacked size and sends the remote response headers', () => {
   const source = read('vendor/dashticz/xmltv.php');
-  assert.match(source, /gzdecode\(\$body, 104857601\)/);
-  assert.match(source, /getFromIndex\(\$candidateIndex, 104857601\)/);
+  assert.match(source, /gzdecode\(\$body, 62914561\)/);
+  assert.match(source, /getFromIndex\(\$candidateIndex, 62914561\)/);
   assert.match(source, /dashticz_remote_response_headers\(/);
   assert.doesNotMatch(source, /header\('Content-Type: application\/xml/);
   assert.match(read('vendor/dashticz/lms/index.php'), /'maxBytes' => 8388608/);
@@ -2144,12 +2146,12 @@ http_response_code(isset($_GET['s']) ? (int) $_GET['s'] : 200);
 echo json_encode(array('method' => $_SERVER['REQUEST_METHOD'], 'user' => isset($_SERVER['PHP_AUTH_USER']) ? $_SERVER['PHP_AUTH_USER'] . ':' . $_SERVER['PHP_AUTH_PW'] : null, 'header' => isset($_SERVER['HTTP_X_TEST']) ? $_SERVER['HTTP_X_TEST'] : null, 'body' => file_get_contents('php://input')));
 `
   );
-  const port = 30000 + (process.pid % 10000);
+  const port = await freePort();
   const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', dir], {
     stdio: 'ignore',
   });
   try {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await waitForPort(port);
     const securityPhp = path.join(root, 'vendor/dashticz/security.php');
     const base = `http://127.0.0.1:${port}/echo.php`;
     const script = `require '${securityPhp}';
@@ -2195,12 +2197,12 @@ setcookie('CB_SESSION', 'abc');
 echo json_encode(array('method' => $_SERVER['REQUEST_METHOD'], 'body' => file_get_contents('php://input')));
 `
   );
-  const port = 40000 + (process.pid % 10000);
+  const port = await freePort();
   const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', dir], {
     stdio: 'ignore',
   });
   try {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await waitForPort(port);
     const securityPhp = path.join(root, 'vendor/dashticz/security.php');
     const script = `require '${securityPhp}';
 $messages = array(); $debug = 0; $ignoressl = true; $cookies = array();
@@ -2273,4 +2275,55 @@ test('HP iLO bridge keeps within its time budget', () => {
   assert.match(hpilo, /'deadline' => microtime\(true\) \+ 50/);
   assert.match(hpilo, /dashticz_hpilo_out_of_time\(\$input\)/);
   assert.match(hpilo, /'timeout' => \(int\) min\(15, ceil\(\$remaining\)\)/);
+});
+
+test('cached JSON serialises refreshes and does not serve stale data of another tag', () => {
+  const source = read('vendor/dashticz/security.php');
+  assert.match(source, /flock\(\$lock, LOCK_EX\)/);
+  assert.match(
+    source,
+    /\(\$cached\['tag'\] \?\? ''\) === \$tag\s*&& \(\$maxStale/
+  );
+  assert.match(source, /function dashticz_prune_cache_dir/);
+  assert.match(source, /function dashticz_read_request_body/);
+});
+
+test('the updater takes a lock and reads both git pipes with a deadline', () => {
+  const source = read('js/update.php');
+  assert.match(source, /LOCK_EX \| LOCK_NB/);
+  assert.match(source, /stream_select/);
+  assert.match(source, /GIT_TERMINAL_PROMPT/);
+});
+
+test('session lock is released after the CSRF token is read', () => {
+  const source = read('vendor/dashticz/security.php');
+  assert.equal((source.match(/session_write_close\(\)/g) || []).length, 2);
+});
+
+test('settings writer rejects non-string and non-finite values', () => {
+  const source = read('js/savesettings.php');
+  assert.match(source, /!is_string\(\$serializedValue\)/);
+  assert.match(source, /is_float\(\$value\) && !is_finite\(\$value\)/);
+  const writer = read('js/configwriter.php');
+  assert.match(writer, /\$expression === false/);
+  assert.match(writer, /\$encodedValue === false/);
+});
+
+test('URL parameters can not change credentials, host settings or theme paths', () => {
+  const main = read('js/main.js');
+  assert.match(
+    main,
+    /URL_PARAM_BLOCKED_SETTINGS = \[[\s\S]*'domoticz_ip'[\s\S]*'pass_word'[\s\S]*'dashticz_php_path'/
+  );
+  assert.match(main, /\^\[A-Za-z0-9_-\]\+\$/);
+  assert.match(
+    main,
+    /function resolveBackgroundImagePath[\s\S]*padStart\(2, '0'\)/
+  );
+});
+
+test('error messages with markup are rebuilt from an allowlist of tags', () => {
+  const main = read('js/main.js');
+  assert.match(main, /function appendErrorHtml/);
+  assert.doesNotMatch(main, /\$\('#error'\)\.html\(/);
 });

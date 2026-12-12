@@ -9,7 +9,7 @@ if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'POST')
     dashticz_json_error(405, 'Only POST requests are allowed.');
 }
 
-$rawBody = file_get_contents('php://input');
+$rawBody = dashticz_read_request_body();
 if ($rawBody === false) {
     dashticz_json_error(400, 'Unable to read request body.');
 }

@@ -1,4 +1,4 @@
 {
-    "version": "4.2111",
-    "last_changes": "Dependencies: updated cross-spawn, terser, minimatch, hammerjs, swiper, eslint, globals, Babel and Playwright to their latest patch/minor versions."
+    "version": "4.2118",
+    "last_changes": "Tooling: nginx sends X-Content-Type-Options nosniff, the calendar bridge has its own time limit, the debug parameter of the garbage bridge works again, and CI runs PHPStan as an informational job."
 }

@@ -119,13 +119,31 @@ function dashticz_start_session()
     session_start();
 }
 
+/* The body of a POST request, at most $max bytes (413 when it is larger). */
+function dashticz_read_request_body($max = 2097152)
+{
+    $body = file_get_contents('php://input', false, null, 0, $max + 1);
+    if ($body !== false && strlen($body) > $max) {
+        dashticz_json_error(413, 'The request is too large.');
+    }
+    return $body;
+}
+
 function dashticz_csrf_token()
 {
+    static $token = null;
+    if ($token !== null) {
+        return $token;
+    }
     dashticz_start_session();
     if (empty($_SESSION['dashticz_csrf'])) {
         $_SESSION['dashticz_csrf'] = bin2hex(random_bytes(32));
     }
-    return $_SESSION['dashticz_csrf'];
+    $token = $_SESSION['dashticz_csrf'];
+    // Nothing else is stored in the session: release its lock, so a slow
+    // request (updater, big save) does not block the other requests.
+    session_write_close();
+    return $token;
 }
 
 /* Switches that the owner of the server sets, never a client:
@@ -175,6 +193,7 @@ function dashticz_require_csrf()
     $expected = isset($_SESSION['dashticz_csrf'])
         ? $_SESSION['dashticz_csrf']
         : '';
+    session_write_close();
 
     if (!$provided || !$expected || !hash_equals($expected, $provided)) {
         dashticz_json_error(403, 'Invalid CSRF token.');
@@ -208,8 +227,29 @@ function dashticz_host_is_explicitly_allowed($host)
     return false;
 }
 
+/* IPv4-mapped (::ffff:a.b.c.d) and NAT64 (64:ff9b::a.b.c.d) addresses are
+   judged by the IPv4 address they carry. */
+function dashticz_normalize_ip($ip)
+{
+    $packed = @inet_pton((string) $ip);
+    if ($packed === false || strlen($packed) !== 16) {
+        return $ip;
+    }
+    $mapped = str_repeat("\0", 10) . "\xff\xff";
+    $nat64 = "\x00\x64\xff\x9b" . str_repeat("\0", 8);
+    $prefix = substr($packed, 0, 12);
+    if ($prefix === $mapped || $prefix === $nat64) {
+        return inet_ntop(substr($packed, 12));
+    }
+    return $ip;
+}
+
 function dashticz_ip_is_public($ip)
 {
+    $ip = dashticz_normalize_ip($ip);
+    if (preg_match('/^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\./', $ip)) {
+        return false; // carrier-grade NAT, 100.64.0.0/10
+    }
     return filter_var(
         $ip,
         FILTER_VALIDATE_IP,
@@ -235,7 +275,7 @@ function dashticz_validate_remote_url($url, $allowPrivate = false)
         throw new RuntimeException('Only public HTTP(S) URLs without credentials are allowed.');
     }
 
-    $host = strtolower(rtrim($parts['host'], '.'));
+    $host = strtolower(rtrim(trim($parts['host'], '[]'), '.'));
     if (dashticz_host_is_explicitly_allowed($host)) {
         return $url;
     }
@@ -285,6 +325,7 @@ function dashticz_bridge_ip_allowed($ip, $allowPublic)
     if (!filter_var($ip, FILTER_VALIDATE_IP)) {
         return false;
     }
+    $ip = dashticz_normalize_ip($ip);
     if (preg_match('/^(0\.|169\.254\.)/', $ip) || $ip === '::' || preg_match('/^fe[89ab][0-9a-f]:/i', $ip)) {
         return false;
     }
@@ -461,6 +502,32 @@ function dashticz_atomic_write_file($path, $contents, $mode = 0664)
 // cache files away from browsers on Apache (docker/default.conf does the same
 // for nginx). Cache files that earlier versions wrote to the wrong place,
 // vendor/custom/cache/<name>, are removed.
+/* Cache files are named after client-supplied input (URLs, locations,
+   accounts), so the folder would grow without limit. Now and then (about 1
+   in 50 calls) files older than 30 days are removed, and when more than 300
+   files remain, the oldest ones. */
+function dashticz_prune_cache_dir($dir)
+{
+    if (mt_rand(1, 50) !== 1) {
+        return;
+    }
+    $files = array();
+    foreach ((array) @scandir($dir) as $entry) {
+        $path = $dir . '/' . $entry;
+        if ($entry === '' || $entry[0] === '.' || !is_file($path)) {
+            continue;
+        }
+        $files[$path] = (int) @filemtime($path);
+    }
+    asort($files);
+    $excess = count($files) - 300;
+    foreach ($files as $path => $mtime) {
+        if ($mtime < time() - 30 * 86400 || $excess-- > 0) {
+            @unlink($path);
+        }
+    }
+}
+
 function dashticz_cache_dir($name)
 {
     $name = preg_replace('/[^a-z0-9_-]/', '', strtolower((string) $name));
@@ -478,14 +545,23 @@ function dashticz_cache_dir($name)
     }
     if (is_dir($baseDir) && is_writable($baseDir)) {
         dashticz_protect_cache_root($root);
+        dashticz_prune_cache_dir($baseDir);
         return $baseDir;
     }
 
     $baseDir = rtrim(sys_get_temp_dir(), '/\\') . '/dashticz-' . $name . '-cache';
     if (!is_dir($baseDir)) {
-        @mkdir($baseDir, 0775, true);
+        // Only the owner: another local user must not be able to put files here.
+        @mkdir($baseDir, 0700, true);
     }
-    return is_dir($baseDir) && is_writable($baseDir) ? $baseDir : null;
+    if (is_dir($baseDir) && is_writable($baseDir)) {
+        if (function_exists('posix_geteuid') && @fileowner($baseDir) !== posix_geteuid()) {
+            return null;
+        }
+        dashticz_prune_cache_dir($baseDir);
+        return $baseDir;
+    }
+    return null;
 }
 
 /* JSON cache shared by the PHP proxies: $producer() returns the data to
@@ -500,6 +576,33 @@ function dashticz_cache_dir($name)
    $file may be null (no writable cache folder): then nothing is cached. */
 function dashticz_cached_json($file, $ttl, $producer, $tag = '', $failTtl = 0, $maxStale = 0, $mode = 0664)
 {
+    // Only one request at a time refreshes a cache file: the others wait and
+    // then find the fresh data (no stampede, and a rotating refresh token is
+    // used once).
+    $lock = null;
+    if ($file) {
+        $current = is_file($file) ? json_decode((string) @file_get_contents($file), true) : null;
+        if (is_array($current) && array_key_exists('data', $current) && isset($current['fetchedAt'])
+            && ($current['tag'] ?? '') === $tag && time() - $current['fetchedAt'] < $ttl) {
+            return $current['data'];
+        }
+        $lock = @fopen($file . '.lock', 'c');
+        if ($lock) {
+            flock($lock, LOCK_EX);
+        }
+    }
+    try {
+        return dashticz_cached_json_unlocked($file, $ttl, $producer, $tag, $failTtl, $maxStale, $mode);
+    } finally {
+        if ($lock) {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+}
+
+function dashticz_cached_json_unlocked($file, $ttl, $producer, $tag, $failTtl, $maxStale, $mode)
+{
     $cached = null;
     if ($file && is_file($file)) {
         $cached = json_decode((string) @file_get_contents($file), true);
@@ -508,7 +611,10 @@ function dashticz_cached_json($file, $ttl, $producer, $tag = '', $failTtl = 0, $
         }
     }
     $hasData = $cached !== null && array_key_exists('data', $cached) && isset($cached['fetchedAt']);
-    $stale = $hasData && ($maxStale <= 0 || time() - $cached['fetchedAt'] < $maxStale);
+    // Stale data is only a fallback for the same $tag (e.g. the same day).
+    $stale = $hasData
+        && ($cached['tag'] ?? '') === $tag
+        && ($maxStale <= 0 || time() - $cached['fetchedAt'] < $maxStale);
     if ($hasData && ($cached['tag'] ?? '') === $tag && time() - $cached['fetchedAt'] < $ttl) {
         return $cached['data'];
     }
@@ -703,10 +809,26 @@ function dashticz_fetch_remote($url, $maxBytes = 5242880, $maxRedirects = 3, $al
         $headers = isset($metadata['wrapper_data']) && is_array($metadata['wrapper_data'])
             ? $metadata['wrapper_data']
             : array();
-        $body = stream_get_contents($handle, $maxBytes + 1);
+        // The stream timeout is per read: a server that sends one byte every
+        // few seconds would hold the worker for a very long time. Overall
+        // limit of 30 seconds.
+        $body = '';
+        $deadline = time() + 30;
+        $timedOut = false;
+        while (!feof($handle) && strlen($body) <= $maxBytes) {
+            $chunk = fread($handle, 8192);
+            if ($chunk === false) {
+                break;
+            }
+            $body .= $chunk;
+            if (time() > $deadline) {
+                $timedOut = true;
+                break;
+            }
+        }
         fclose($handle);
 
-        if ($body === false) {
+        if ($timedOut) {
             throw new RuntimeException('Unable to read remote response.');
         }
         if (strlen($body) > $maxBytes) {

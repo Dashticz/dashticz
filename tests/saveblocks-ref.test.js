@@ -20,7 +20,7 @@ function makeFixture() {
     path.join(fixture, 'js', 'saveblocks.php'),
     fs
       .readFileSync(path.join(root, 'js', 'saveblocks.php'), 'utf8')
-      .replace("file_get_contents('php://input')", "getenv('BODY')")
+      .replace('dashticz_read_request_body()', "getenv('BODY')")
   );
   // Same-origin and CSRF checks need a browser session.
   fs.writeFileSync(

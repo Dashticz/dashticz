@@ -70,6 +70,9 @@ set_error_handler(function ($errno, $errstr) {
 //Microsoft expects an useragent
 ini_set('user_agent', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:72.0) Gecko/20100101 Firefox/72.0');
 
+// A calendar with many recurring events can take a while to expand.
+@set_time_limit(60);
+
 try {
     // A calendar is very often hosted on the same LAN as Domoticz itself (a
     // NAS, a local web server, etc.) - like xmltv.php and lms/index.php, the

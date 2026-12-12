@@ -340,7 +340,9 @@ var DT_streamplayer = {
       var renderStationItem = function (t, i) {
         var logo = t.localLogo || self.resolveLogo(t.logo);
         var logoHtml = logo
-          ? '<img class="streamplayer-list-logo" src="' + logo + '" alt="">'
+          ? '<img class="streamplayer-list-logo" src="' +
+            escapeHtml(logo).replace(/"/g, '&quot;') +
+            '" alt="">'
           : '';
         return (
           '<li data-index="' +

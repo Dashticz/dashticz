@@ -157,8 +157,10 @@ var SpotifyModule = (function () {
     }
     spotifyApi.getMyDevices(function (err, data) {
       if (err) {
-        var url = _getLoginURL();
-        window.location.href = url;
+        // Only an expired/missing token needs a new login; rate limits or
+        // network errors must not send the dashboard away.
+        if (err.status == 401) window.location.href = _getLoginURL();
+        else console.error('Spotify getMyDevices error ' + err.status);
       } else {
         var devices = data.devices;
         var sel = '';
@@ -196,7 +198,7 @@ var SpotifyModule = (function () {
   function _createPlaylistsDlg(rand) {
     spotifyApi.getUserPlaylists(function (err, playlists) {
       if (err) {
-        infoMessage('Spotify getUserPlahylists error ' + err.status, 4000);
+        infoMessage('Spotify getUserPlahylists error ' + err.status, '', 4000);
         console.error('Spotify getUserPlahylists error ' + err.status);
         return;
       }
@@ -271,7 +273,12 @@ var SpotifyModule = (function () {
   function _getCurrentTrack() {
     //		spotifyApi.getMyCurrentPlayingTrack(function(err, currently) {
     spotifyApi.getMyCurrentPlaybackState(function (err, currently) {
-      if (currently.item !== null && typeof currently.item !== 'undefined') {
+      if (
+        !err &&
+        currently &&
+        currently.item !== null &&
+        typeof currently.item !== 'undefined'
+      ) {
         _getCurrentHTML(currently, 'currentlyPlaying');
       }
     });
@@ -290,11 +297,11 @@ var SpotifyModule = (function () {
     var html = '';
     if (typeof item.album !== 'undefined') {
       html += '<div class="current_image">';
-      html += '<img src="' + _esc(item.album.images[0].url) + '" />';
+      html += '<img src="' + _esc((item.album.images[0] || {}).url) + '" />';
       html += '</div>';
     } else {
       html += '<div class="current_image">';
-      html += '<img src="' + _esc(item.images[0].url) + '" />';
+      html += '<img src="' + _esc((item.images[0] || {}).url) + '" />';
       html += '</div>';
     }
 

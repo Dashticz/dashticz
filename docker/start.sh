@@ -15,5 +15,16 @@ if [ -f "$WRITE_ACCESS" ]; then
         -exec chown "$CUSTOM_OWNER" {} + || true
 fi
 
-php-fpm -D
-nginx -g "daemon off;"
+# Run both in the background and stop the container as soon as one of them
+# stops, so that "restart: unless-stopped" can bring it back (before, nginx kept
+# running and answered 502 after PHP-FPM had died).
+php-fpm -F &
+PHP_PID=$!
+nginx -g "daemon off;" &
+NGINX_PID=$!
+trap 'kill $PHP_PID $NGINX_PID 2>/dev/null; exit 0' TERM INT
+while kill -0 $PHP_PID 2>/dev/null && kill -0 $NGINX_PID 2>/dev/null; do
+    sleep 2
+done
+kill $PHP_PID $NGINX_PID 2>/dev/null
+exit 1

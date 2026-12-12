@@ -20,7 +20,7 @@ try {
     }
 
     try {
-        $response = dashticz_fetch_remote($url, 52428800, 3, true);
+        $response = dashticz_fetch_remote($url, 20971520, 3, true);
         $xml = dashticz_xmltv_normalize_response(
             $response['body'],
             $response['contentType'],
@@ -55,15 +55,13 @@ function dashticz_xmltv_send_headers()
 function dashticz_xmltv_cache_file($url)
 {
     $baseDir = dashticz_cache_dir('xmltv');
-    if ($baseDir === null) {
-        throw new RuntimeException('XMLTV cache directory is not writable.');
-    }
-    return $baseDir . '/' . sha1($url) . '.xml';
+    // No writable cache folder: the file is downloaded without caching.
+    return $baseDir === null ? null : $baseDir . '/' . sha1($url) . '.xml';
 }
 
 function dashticz_xmltv_read_cache($cacheFile, $ttl)
 {
-    if (!is_file($cacheFile)) {
+    if ($cacheFile === null || !is_file($cacheFile)) {
         return null;
     }
     if ($ttl > 0) {
@@ -78,10 +76,19 @@ function dashticz_xmltv_read_cache($cacheFile, $ttl)
 
 function dashticz_xmltv_write_cache($cacheFile, $xml)
 {
-    $tmpFile = $cacheFile . '.tmp';
-    if (@file_put_contents($tmpFile, $xml, LOCK_EX) === false) {
+    if ($cacheFile === null) {
         return;
     }
+    // A unique temporary file: parallel requests must not share one name.
+    $tmpFile = @tempnam(dirname($cacheFile), 'xmltv');
+    if ($tmpFile === false) {
+        return;
+    }
+    if (@file_put_contents($tmpFile, $xml) === false) {
+        @unlink($tmpFile);
+        return;
+    }
+    @chmod($tmpFile, 0664);
     @rename($tmpFile, $cacheFile);
 }
 
@@ -115,7 +122,7 @@ function dashticz_xmltv_normalize_response($body, $contentType, $contentEncoding
         throw new RuntimeException('Remote XMLTV response is not valid XML.');
     }
 
-    if (strlen($xml) > 104857600) {
+    if (strlen($xml) > 62914560) {
         throw new RuntimeException('Remote XMLTV response exceeds the size limit.');
     }
 
@@ -128,8 +135,8 @@ function dashticz_xmltv_decode_gzip($body)
         throw new RuntimeException('GZip-compressed XMLTV files are not supported on this PHP installation.');
     }
     // The limit applies to the unpacked data: a small file can hold gigabytes.
-    $decoded = @gzdecode($body, 104857601);
-    if (!is_string($decoded) || $decoded === '' || strlen($decoded) > 104857600) {
+    $decoded = @gzdecode($body, 62914561);
+    if (!is_string($decoded) || $decoded === '' || strlen($decoded) > 62914560) {
         throw new RuntimeException('Unable to decompress the XMLTV GZip file.');
     }
     return $decoded;
@@ -163,7 +170,7 @@ function dashticz_xmltv_extract_zip($body)
         if (!is_array($stat) || empty($stat['name']) || substr($stat['name'], -1) === '/') {
             continue;
         }
-        if (!empty($stat['size']) && (int) $stat['size'] > 104857600) {
+        if (!empty($stat['size']) && (int) $stat['size'] > 62914560) {
             continue;
         }
         if ($candidateIndex === -1) {
@@ -183,11 +190,11 @@ function dashticz_xmltv_extract_zip($body)
 
     // The size in the header of the ZIP file is not trusted: read at most one
     // byte more than the limit.
-    $xml = $zip->getFromIndex($candidateIndex, 104857601);
+    $xml = $zip->getFromIndex($candidateIndex, 62914561);
     $zip->close();
     @unlink($tmpFile);
 
-    if (!is_string($xml) || $xml === '' || strlen($xml) > 104857600) {
+    if (!is_string($xml) || $xml === '' || strlen($xml) > 62914560) {
         throw new RuntimeException('Unable to read XMLTV data from the ZIP file.');
     }
 

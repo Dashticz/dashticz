@@ -41,16 +41,26 @@ var DashticzTopbar = (function () {
 
     resetTimer();
 
-    $(document).on('mousemove.topbarAutoHide', function (event) {
-      var $bars = getBars();
-      if (!$bars.length || event.clientY >= 20) return;
+    // Mouse move, or a tap on the top edge (touch screens have no mouse move).
+    $(document).on(
+      'mousemove.topbarAutoHide touchstart.topbarAutoHide',
+      function (event) {
+        var touch =
+          event.originalEvent &&
+          event.originalEvent.touches &&
+          event.originalEvent.touches[0];
+        var clientY = touch ? touch.clientY : event.clientY;
+        if (!(clientY < 20)) return;
+        var $bars = getBars();
+        if (!$bars.length) return;
 
-      if ($bars.is(':visible')) {
-        resetTimer();
-      } else {
-        showBars();
+        if ($bars.is(':visible')) {
+          resetTimer();
+        } else {
+          showBars();
+        }
       }
-    });
+    );
   }
 
   return { init: init };

@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const test = require('node:test');
+const { freePort } = require('./helpers/ports');
 const { spawn } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
@@ -28,7 +29,7 @@ function request(port, headers) {
 }
 
 async function withPhpServer(callback) {
-  const port = 21000 + (process.pid % 10000);
+  const port = await freePort();
   const proc = spawn('php', ['-S', `127.0.0.1:${port}`], { cwd: root });
   try {
     const deadline = Date.now() + 5000;

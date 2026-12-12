@@ -568,12 +568,24 @@ var DT_fullykiosk = (function () {
         '&switchcmd=' +
         command +
         '&level=0'
-    ).then(function () {
-      var dev = device(me);
-      if (dev) dev.Status = command;
-      render(me);
-      if (typeof getDevices === 'function') getDevices(true);
-    });
+    ).then(
+      function () {
+        var dev = device(me);
+        if (dev) dev.Status = command;
+        render(me);
+        if (typeof getDevices === 'function') getDevices(true);
+      },
+      function (err) {
+        // Domoticz could not switch the charger: show it and do not retry
+        // before the next poll finds a changed state.
+        me.error = String(
+          (err && err.message) ||
+            err ||
+            DT_function.t('fullykiosk_error', 'Unable to reach the tablet.')
+        );
+        render(me);
+      }
+    );
   }
 
   function control(me) {

@@ -377,10 +377,14 @@ function getGraphData(me, selGraph) {
 function refreshGraph(me) {
   prepareGraphData(me);
   //Now we request all Graph data sequentially
-  getAllGraphData(me).then(function () {
-    formatData(me);
-    createGraph(me);
-  });
+  getAllGraphData(me)
+    .then(function () {
+      formatData(me);
+      createGraph(me);
+    })
+    .catch(function (err) {
+      console.warn('Graph: no data', err);
+    });
 }
 
 function prepareGraphData(me) {
@@ -526,8 +530,9 @@ Status: "Off"
 User: "OpenTherm"
 idx: "11209721"
 */
-    var maxDimLevel = data.result && data.result[0].MaxDimLevel;
-    var result = data.result.map(function (sample) {
+    var rows = (data && data.result) || [];
+    var maxDimLevel = rows[0] && rows[0].MaxDimLevel;
+    var result = rows.map(function (sample) {
       return {
         d: sample.Date,
         l:
@@ -1011,6 +1016,11 @@ function graphRender(graph, graphProperties) {
     mydiv.addClass(graphIdx);
     //    mydiv.addClass(graph.key); //Todo: add graph.key? Also already available via data-id
   }
+  // Free the previous chart (its listeners and registry entry) before its canvas is replaced.
+  if (graph.chart) {
+    graph.chart.destroy();
+    graph.chart = null;
+  }
   mydiv.html(html);
   createButtons(graph, ranges, graph.customRange);
   updateHeaderValues(graph, true);
@@ -1033,7 +1043,7 @@ function graphRender(graph, graphProperties) {
 */
 
   Chart.defaults.color = graph.block.fontColor;
-  new Chart(graph.chartctx, graphProperties);
+  graph.chart = new Chart(graph.chartctx, graphProperties);
 }
 
 /* Compiles a formula from the graph config (the custom data of a graph or a
@@ -2065,6 +2075,8 @@ function groupByDevice(me) {
 
   var mountPoint = $(graph.mountPoint + ' > div');
 
+  var previousChart = mountPoint.data('dtChart');
+  if (previousChart) previousChart.destroy();
   mountPoint.html(html);
   createButtons(graph);
   //updateHeaderValues(graph, false); //For groupByDevices graph no header values
@@ -2130,7 +2142,7 @@ function groupByDevice(me) {
   graphProperties.options.legend = false;
 
   var chartctx = mountPoint.find('canvas')[0].getContext('2d');
-  new Chart(chartctx, graphProperties);
+  mountPoint.data('dtChart', new Chart(chartctx, graphProperties));
 }
 //# sourceURL=js/components/graph.js
 

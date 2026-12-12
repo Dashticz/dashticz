@@ -28,6 +28,7 @@ jobs:
   quality:
     name: Node ${{ matrix.node }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -55,11 +56,13 @@ jobs:
       - run: npm run build
       - name: dist/ is up to date
         if: matrix.node == 22
-        run: git diff --exit-code -- dist
+        # Also catches new, untracked files in dist/.
+        run: test -z "$(git status --porcelain -- dist)" || (git status --short -- dist && git diff --stat -- dist && exit 1)
 
   php:
     name: PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -86,9 +89,25 @@ jobs:
         run: phpunit
       - run: node --test tests/php-security.test.js
 
+  phpstan:
+    name: PHP static analysis (informational)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Reports problems in the PHP code; the job itself always passes.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: phpstan
+      - run: phpstan analyse --level=0 --no-progress js vendor/dashticz --exclude-path=vendor/dashticz/ical/vendor
+        continue-on-error: true
+
   docs:
     name: Docs
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

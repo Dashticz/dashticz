@@ -40,7 +40,7 @@ endif
 testgit:
 ifeq (, $(shell which git))
 	@echo "Installing git ..."
-	sudo apt-get install git
+	sudo apt-get install -y git
 endif
 
 # Port check removed - Docker will handle port conflicts and provide clear error messages
@@ -160,7 +160,7 @@ fullclean: aptclean dockerprune
 dockerprune:
 	@sudo docker image prune -af
 
-.PHONE: aptclean
+.PHONY: aptclean
 aptclean:
 	@sudo apt-get clean
 	@sudo apt-get autoclean

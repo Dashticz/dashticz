@@ -6,7 +6,7 @@ var DT_log = {
   defaultCfg: {
     icon: 'fas fa-microchip',
     title: 'Domoticz log',
-    refresh: 5,
+    refresh: 15,
     containerClass: 'containslog',
     level: 268435455,
     ascending: true,
@@ -20,7 +20,7 @@ var DT_log = {
       var $items = $(me.mountPoint + ' .items');
       if (me.popup) $(me.mountPoint + ' .log').addClass('popup'); //temporary. Move to generic handler
       var ascending = me.block.ascending !== false;
-      var sorted = logdata.result.sort(function (a, b) {
+      var sorted = (logdata.result || []).slice().sort(function (a, b) {
         if (a.message < b.message) return ascending ? -1 : 1;
         if (a.message > b.message) return ascending ? 1 : -1;
         return 0;
