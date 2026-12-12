@@ -207,30 +207,38 @@ var Dashticz = (function () {
       special.initPromise = special.init
         ? $.when(special.init(blockdef))
         : $.when();
-    special.initPromise.done(function () {
-      var me = createBlock(mountPoint, blockdef, special, key);
-      me.$mountPoint = $(mountPoint);
-      me.$mountPoint.html(getContainer(me));
-      renderBlock(me);
-      mountedBlocks[me.mountPoint].me = me;
-      if (special.run) special.run(me);
+    special.initPromise
+      .fail(function (err) {
+        // Do not keep a failed init cached: the next block of this type retries.
+        special.initPromise = null;
+        Debug.log(Debug.ERROR, 'Init of block type failed: ' + (err || ''));
+      })
+      .done(function () {
+        // The mount point may have been removed while the init was running.
+        if (!mountedBlocks[mountPoint] || !$(mountPoint).length) return;
+        var me = createBlock(mountPoint, blockdef, special, key);
+        me.$mountPoint = $(mountPoint);
+        me.$mountPoint.html(getContainer(me));
+        renderBlock(me);
+        mountedBlocks[me.mountPoint].me = me;
+        if (special.run) special.run(me);
 
-      addClickHandler(me);
+        addClickHandler(me);
 
-      if (me.block.refresh && special.refresh) {
-        //install refresh handler
-        _setInterval(me, special.refresh, me.block.refresh * 1000);
-        special.refresh(me);
-      }
-      if (special.refresh) {
-        blocks[me.key] = blockdef;
-        Dashticz.subscribeBlock(me, function (block) {
-          me.block = getBlockConfig(block, components[me.name], me.key);
-          renderBlock(me);
+        if (me.block.refresh && special.refresh) {
+          //install refresh handler
+          _setInterval(me, special.refresh, me.block.refresh * 1000);
           special.refresh(me);
-        });
-      }
-    });
+        }
+        if (special.refresh) {
+          blocks[me.key] = blockdef;
+          Dashticz.subscribeBlock(me, function (block) {
+            me.block = getBlockConfig(block, components[me.name], me.key);
+            renderBlock(me);
+            special.refresh(me);
+          });
+        }
+      });
   }
 
   function _mountDefaultBlock(mountPoint, blockdef, key) {

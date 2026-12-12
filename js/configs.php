@@ -71,7 +71,7 @@ if ($method !== 'POST') {
 
 dashticz_require_csrf();
 
-$data = json_decode((string) file_get_contents('php://input'), true);
+$data = json_decode((string) dashticz_read_request_body(), true);
 if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
     dashticz_json_error(400, 'Invalid JSON body.');
 }

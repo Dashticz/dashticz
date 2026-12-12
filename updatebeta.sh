@@ -54,6 +54,12 @@ else
     CONFIG_LINE_1='config["topbar_timeout"] = 5;'
     CONFIG_LINE_2="config['hide_topbar'] = 0;"
 
+    # The file may not end with a newline: appending would then glue the new
+    # line to the last one (or into a trailing // comment).
+    if [ -n "$(tail -c1 "$CONFIG_FILE")" ]; then
+        printf '\n' >> "$CONFIG_FILE"
+    fi
+
     # Check and add topbar_timeout if missing
     if ! grep -qF 'config["topbar_timeout"]' "$CONFIG_FILE"; then
         echo "Adding topbar_timeout to $CONFIG_FILE..."

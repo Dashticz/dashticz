@@ -3142,15 +3142,19 @@
   function init() {
     document.addEventListener('click', captureConfigButtonSource, true);
     installPopupObserver();
-    if (!tryWrapGetCustomFunction()) {
-      wrapTimer = window.setInterval(tryWrapGetCustomFunction, WRAP_RETRY_MS);
-    }
-    if (!tryWrapDeviceEditorApi()) {
-      editorApiTimer = window.setInterval(
-        tryWrapDeviceEditorApi,
-        WRAP_RETRY_MS
+    // The editor is loaded on demand, so retry quickly at first and slowly
+    // afterwards instead of polling 4 times a second for as long as the
+    // dashboard runs.
+    function retryWrap(tryFn, attempt) {
+      window.setTimeout(
+        function () {
+          if (!tryFn()) retryWrap(tryFn, attempt + 1);
+        },
+        attempt < 20 ? WRAP_RETRY_MS : 5000
       );
     }
+    if (!tryWrapGetCustomFunction()) retryWrap(tryWrapGetCustomFunction, 0);
+    if (!tryWrapDeviceEditorApi()) retryWrap(tryWrapDeviceEditorApi, 0);
   }
 
   window.DashticzDeviceRules = {

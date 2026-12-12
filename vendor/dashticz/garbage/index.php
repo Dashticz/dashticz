@@ -134,7 +134,7 @@ function dz_param($name) {
 }
 
 function getCalendar() {
-	global $cookies;
+	global $cookies, $debug;
 
 	$allDates=array();
 	$zipCode = dz_param('zipcode');

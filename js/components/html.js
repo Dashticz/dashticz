@@ -9,9 +9,16 @@ var DT_html = {
     if (!me.block.border) me.$mountPoint.addClass('no-margin');
     return $.get({
       url: 'custom/' + me.block.htmlfile,
-    }).then(function (res) {
-      $(me.mountPoint + ' .dt_state').html(res);
-    });
+    }).then(
+      function (res) {
+        $(me.mountPoint + ' .dt_state').html(res);
+      },
+      function () {
+        $(me.mountPoint + ' .dt_state').text(
+          'Cannot load custom/' + me.block.htmlfile
+        );
+      }
+    );
   },
 
   defaultCfg: {

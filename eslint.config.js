@@ -41,7 +41,12 @@ module.exports = [
   },
   {
     // Node: build scripts, config and node:test tests.
-    files: ['build/**/*.js', 'tests/**/*.test.js', '*.js'],
+    files: [
+      'build/**/*.js',
+      'tests/**/*.test.js',
+      'tests/helpers/*.js',
+      '*.js',
+    ],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'commonjs',

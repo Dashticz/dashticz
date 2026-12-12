@@ -80,7 +80,8 @@ var DT_camera = {
         cam.key = me.key.slice(0, -1) + i;
         cam.mjpeg = isDefined(cam.videoUrl);
         cam.videoUrl = cam.mjpeg ? cam.videoUrl : cam.imageUrl;
-        cam.refresh = me.block.refresh * 1000;
+        // An invalid or zero refresh would hammer the camera: minimum 0.5 s.
+        cam.refresh = Math.max(Number(me.block.refresh) || 1, 0.5) * 1000;
         cam.mountpoint = mountpoint;
         cam.block = me.block;
         cam.multi = true;
@@ -175,7 +176,7 @@ var DT_camera = {
   reloadThumb: function (me) {
     clearInterval(me.thumbtimer);
     me.thumbtimer = setInterval(function () {
-      if (!DT_camera.carousel) {
+      if (!DT_camera.carousel && !document.hidden) {
         $('.' + me.mountpoint.slice(1) + '_camImage').attr(
           'src',
           DT_function.checkForceRefresh(me.imageUrl, me.block.forcerefresh)
@@ -296,7 +297,7 @@ var DT_camera = {
       return Math.min(current, camera.refresh);
     }, 60000);
     DT_camera.trayimgtimer = setInterval(function () {
-      if ($('.cam-tray').hasClass('open')) {
+      if ($('.cam-tray').hasClass('open') && !document.hidden) {
         $('.cam-tray-item .cam-tray-img').each(function (index) {
           if (isDefined(DT_camera.devices[index])) {
             var refreshUrl = DT_function.checkForceRefresh(

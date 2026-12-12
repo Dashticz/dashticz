@@ -17,8 +17,8 @@ mkdir -p "$HOME/.claude"
 cat > "$CLAUDE_MD" << 'EOF'
 # Git conventions (all repos)
 
-- Commit messages: include `Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>`, but never include a `Claude-Session:` line or any other Claude session/link reference.
-- Pull request descriptions: end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)` only — never include a session link.
-- Branch names: when creating a new branch for work, prefix it with `fixes/` (e.g. `fixes/short-description`) instead of `claude/...`.
-- Direct pushes to remote branches are pre-approved; no need to ask for confirmation before pushing.
+- Commit messages and pull request descriptions: never add `Co-Authored-By`, `Claude-Session:`, "Generated with Claude Code" or any other Claude attribution or session link (see AGENTS.md).
+- Commit author: `git config user.name MadPatrick` and `git config user.email 81873830+MadPatrick@users.noreply.github.com` before the first commit (an author named Claude makes GitHub add a co-author line to squash merges).
+- Branch names: prefix new branches with `fixes/` (e.g. `fixes/short-description`).
+- Never commit or push directly to `master` or `beta`; always use a branch and a pull request.
 EOF

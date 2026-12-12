@@ -177,10 +177,16 @@ function switchDevice(block, pMode, pAskConfirm) {
       '&switchcmd=' +
       doStatus +
       '&level=0'
-  ).then(function () {
-    block.device.Status = doStatus;
-    dial ? DT_dial.make(block) : getDevices(true);
-  });
+  ).then(
+    function () {
+      block.device.Status = doStatus;
+      dial ? DT_dial.make(block) : getDevices(true);
+    },
+    function () {
+      // The switch failed: show the real state again instead of the guess.
+      getDevices(true);
+    }
+  );
 }
 
 function toggleItem(block, currentState) {
@@ -218,11 +224,11 @@ function switchBlinds(block, action) {
   switch (action.toLowerCase()) {
     case 'off':
       $icondiv.removeClass('on').addClass('off');
-      if (src) src.replace('open', 'closed');
+      if (src) $icondiv.attr('src', src.replace('open', 'closed'));
       break;
     case 'on':
       $icondiv.removeClass('off').addClass('on');
-      if (src) src.replace('closed', 'open');
+      if (src) $icondiv.attr('src', src.replace('closed', 'open'));
       break;
   }
 
@@ -268,9 +274,14 @@ function slideDevice(block, status) {
   }
   $div.find('.state').html(language.switches.state_on);
 
-  reqSlideDevice(block.idx, status).then(function () {
-    getDevices(true);
-  });
+  reqSlideDevice(block.idx, status).then(
+    function () {
+      getDevices(true);
+    },
+    function () {
+      getDevices(true);
+    }
+  );
 }
 
 // eslint-disable-next-line no-unused-vars

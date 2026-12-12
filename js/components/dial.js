@@ -33,11 +33,12 @@ var DT_dial = (function () {
       this.settings = false;
       this.evHandler = function () {
         DT_dial.isTouch = true;
-        document.removeEventListener('touchstart', this.evHandler);
       };
 
+      // Only the first touch matters.
       document.addEventListener('touchstart', this.evHandler, {
         passive: false,
+        once: true,
       });
 
       DT_dial.settings = Domoticz.getAllDevices('_settings');

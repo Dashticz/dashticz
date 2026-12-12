@@ -166,6 +166,10 @@ var DT_cluster = (function () {
     return '#ee6a4a';
   }
 
+  function esc(value) {
+    return DT_function.escapeHtml(value);
+  }
+
   function temperatureRowHtml(idx, device, title, icon) {
     var hasTemp = typeof device.Temp === 'number';
     var reading = hasTemp ? device.Temp.toFixed(1) + _TEMP_SYMBOL : '';
@@ -177,7 +181,7 @@ var DT_cluster = (function () {
       '">' +
       icon +
       '<span class="cluster-row-title">' +
-      title +
+      esc(title) +
       '</span>' +
       '<span class="cluster-temp-bar">' +
       (hasTemp
@@ -191,7 +195,7 @@ var DT_cluster = (function () {
       '<span class="cluster-row-temp" style="color:' +
       tempColor(celsius) +
       '">' +
-      reading +
+      esc(reading) +
       '</span>' +
       '</div>'
     );
@@ -209,9 +213,11 @@ var DT_cluster = (function () {
       '">' +
       icon +
       '<span class="cluster-row-title">' +
-      title +
+      esc(title) +
       '</span>' +
-      (reading ? '<span class="cluster-row-temp">' + reading + '</span>' : '') +
+      (reading
+        ? '<span class="cluster-row-temp">' + esc(reading) + '</span>'
+        : '') +
       '</div>'
     );
   }
@@ -226,9 +232,11 @@ var DT_cluster = (function () {
       '">' +
       icon +
       '<span class="cluster-row-title">' +
-      title +
+      esc(title) +
       '</span>' +
-      (usage ? '<span class="cluster-row-usage">' + usage + '</span>' : '') +
+      (usage
+        ? '<span class="cluster-row-usage">' + esc(usage) + '</span>'
+        : '') +
       '<label class="cluster-row-switch">' +
       '<input type="checkbox" class="cluster-row-checkbox" name="cluster-row-state"' +
       (status === 'on' ? ' checked' : '') +

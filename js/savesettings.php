@@ -17,8 +17,17 @@ foreach ($_POST as $name => $serializedValue) {
         dashticz_json_error(400, 'Invalid setting name.');
     }
 
+    if (!is_string($serializedValue)) {
+        dashticz_json_error(400, 'Invalid value for setting ' . $name . '.');
+    }
+
     $value = json_decode($serializedValue, true);
-    if (json_last_error() !== JSON_ERROR_NONE || is_array($value) || is_object($value)) {
+    if (
+        json_last_error() !== JSON_ERROR_NONE
+        || is_array($value)
+        || is_object($value)
+        || (is_float($value) && !is_finite($value))
+    ) {
         dashticz_json_error(400, 'Invalid value for setting ' . $name . '.');
     }
 

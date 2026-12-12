@@ -48,7 +48,7 @@ try {
     $pollMinutes = max(1, min(60, $pollMinutes));
 
     $cacheDir = dashticz_cache_dir('husqvarna');
-    $key = sha1($clientId . "\n" . $name);
+    $key = hash_hmac('sha256', $clientId . "\n" . $name, $clientSecret);
     $statusFile = $cacheDir === null ? null : $cacheDir . '/status-' . $key . '.json';
     $action = isset($input['action']) ? (string) $input['action'] : 'status';
 

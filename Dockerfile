@@ -10,7 +10,7 @@ RUN apk add --no-cache nginx tzdata
 ARG tz="Europe/Amsterdam"
 
 # Configure PHP timezone and use production settings
-RUN printf "[PHP]\ndate.timezone = $tz\n" > /usr/local/etc/php/conf.d/tzone.ini && \
+RUN printf '[PHP]\ndate.timezone = %s\n' "$tz" > /usr/local/etc/php/conf.d/tzone.ini && \
     mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
 # Copy Nginx configuration files
@@ -26,5 +26,9 @@ WORKDIR /var/www/html
 
 # Expose port 80
 EXPOSE 80
+
+# The container is unhealthy when nginx or PHP-FPM stops answering.
+HEALTHCHECK --interval=60s --timeout=5s --start-period=20s --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
 
 CMD ["/start.sh"]

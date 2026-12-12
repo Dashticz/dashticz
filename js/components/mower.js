@@ -66,6 +66,7 @@ var DT_mower = (function () {
         // second request then.
         if (me.block.refresh) return;
         fetchStatus(me);
+        clearInterval(me.timer);
         me.timer = setInterval(
           function () {
             if (!me.$mountPoint.closest('body').length) clearInterval(me.timer);
@@ -84,6 +85,9 @@ var DT_mower = (function () {
       });
       bind(me);
       render(me);
+    },
+    destroy: function (me) {
+      clearInterval(me.timer);
     },
     refresh: function (me) {
       if (usesBridge(me.block)) fetchStatus(me);
@@ -172,16 +176,21 @@ var DT_mower = (function () {
   }
 
   function fetchStatus(me) {
+    // A slow bridge must not pile up requests.
+    if (me.fetching) return;
+    me.fetching = true;
     DT_function.bridge(
       'husqvarna/index.php',
       $.extend({ action: 'status' }, connection(me.block))
     ).then(
       function (data) {
+        me.fetching = false;
         me.data = data || null;
         me.error = '';
         render(me);
       },
       function (jqXHR) {
+        me.fetching = false;
         me.error = DT_function.bridgeError(
           jqXHR,
           label('error', 'Unable to reach Husqvarna.')

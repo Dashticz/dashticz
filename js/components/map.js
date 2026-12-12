@@ -262,11 +262,13 @@ function gm_authFailure() {
               me.$mountPoint
                 .find('.state_route')
                 .html(
-                  routeInfo.distance.text +
+                  DT_function.escapeHtml(routeInfo.distance.text) +
                     ', ' +
-                    ((routeInfo.duration_in_traffic &&
-                      routeInfo.duration_in_traffic.text) ||
-                      routeInfo.duration.text)
+                    DT_function.escapeHtml(
+                      (routeInfo.duration_in_traffic &&
+                        routeInfo.duration_in_traffic.text) ||
+                        routeInfo.duration.text
+                    )
                 );
               if (me.block.instructions) {
                 var items = $('<table class="items"></div>');
@@ -280,7 +282,8 @@ function gm_authFailure() {
                       currentDate = step.transit.departure_time.value;
                       endDate = step.transit.arrival_time.value;
                       instruction +=
-                        '<br>Exit: ' + step.transit.arrival_stop.name;
+                        '<br>Exit: ' +
+                        DT_function.escapeHtml(step.transit.arrival_stop.name);
                     } else {
                       endDate = new Date(
                         currentDate.getTime() + step.duration.value * 1000
@@ -307,7 +310,7 @@ function gm_authFailure() {
             }
           } else {
             var msg = 'Directions request failed due to ' + status;
-            me.$mountPoint.find('.state_route').html(msg);
+            me.$mountPoint.find('.state_route').text(msg);
             console.log(msg);
           }
         }

@@ -476,6 +476,9 @@ function configwriter_upsert_root_config_settings($config, $settings, $raw = fal
                 $value,
                 JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
             );
+        if ($expression === false) {
+            dashticz_json_error(400, 'Invalid value for setting ' . $key . '.');
+        }
         $newLine = 'config[' . json_encode((string)$key) . '] = '
             . $expression . ';';
 
@@ -596,8 +599,11 @@ function configwriter_emit_config_settings($settings, $raw = false)
             $out .= 'config[' . json_encode((string)$key) . '] = ' . $value . ";\n";
             continue;
         }
-        $out .= 'config[' . json_encode((string)$key) . '] = '
-            . json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ";\n";
+        $encodedValue = json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if ($encodedValue === false) {
+            dashticz_json_error(400, 'Invalid value for setting ' . $key . '.');
+        }
+        $out .= 'config[' . json_encode((string)$key) . '] = ' . $encodedValue . ";\n";
     }
 
     return $out;

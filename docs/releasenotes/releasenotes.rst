@@ -1,6 +1,55 @@
 Release Notes
 =============
 
+v4.2118 (11-12-2026)
+----------------------
+
+* **Code**
+
+Tooling: nginx sends X-Content-Type-Options nosniff, the calendar bridge has its own time limit, the debug parameter of the garbage bridge works again, and CI runs PHPStan as an informational job.
+
+v4.2117 (11-12-2026)
+----------------------
+
+* **Fixes**
+
+PHP bridges: a remote server that sends its answer very slowly can no longer hold a PHP worker for longer than 30 seconds in total.
+
+v4.2116 (11-12-2026)
+----------------------
+
+* **Fixes**
+
+Small fixes: blinds update their icon, a failed switch shows the real state again, the screen list no longer contains the maxwidth/maxheight numbers, the dial touch handler is removed after the first touch, the Mower and Toon widgets stop their timer and do not pile up requests, the Map, Stream player, Frame and Weather widgets escape or encode external values, the HTML widget shows an error for a missing file, and b64_to_utf8 and speak no longer throw.
+
+v4.2115 (11-12-2026)
+----------------------
+
+* **Code**
+
+Tooling: the Claude workflow only starts for the owner, members and collaborators; the CI checks dist/ for new files and has job timeouts; the session-start hook no longer writes a Co-Authored-By rule and matches AGENTS.md; update.sh and updatebeta.sh keep CONFIG.js valid when it has no trailing newline, and update.sh pulls with --ff-only; the Docker image has a health check, stops when PHP-FPM or nginx stops and builds the timezone file safely; Makefile and package.json cleanups.
+
+v4.2114 (11-12-2026)
+----------------------
+
+* **Fixes**
+
+PHP back end: the updater takes a lock, reads git output without deadlocks and stops after 5 minutes; the session lock is released after the CSRF check; stale cache data is only used for the same tag and, for RWS, Buienradar and others, for a limited time; cache folders are pruned; cache refreshes are serialised; XMLTV uses smaller limits and a unique temporary file; request bodies are limited to 2 MB; the Husqvarna cache key depends on the secret; non-scalar CSS values are refused.
+
+v4.2113 (11-12-2026)
+----------------------
+
+* **Fixes**
+
+Bug fixes: a failed Domoticz request no longer rejects the requests waiting behind it; Spotify no longer redirects to the login page on rate limits or network errors and handles missing playback data; calendar all-day offsets no longer shift later events; the graph widgets destroy their old Chart and handle an empty log; garbage: unknown provider and Google Calendar errors are handled and address parameters are URL-encoded; camera refresh has a minimum and pauses on hidden tabs; the log widget polls every 15 s and handles an empty log; thermostat buttons send one request after the last click; popup auto-close hides the popup properly; failed script loads can be retried; special blocks that are removed during their init no longer throw; the top bar can be shown again by tapping the top edge; device rules stop polling every 250 ms; Fully Kiosk charger switching reports errors.
+
+v4.2112 (11-12-2026)
+----------------------
+
+* **Fixes**
+
+Security: URL parameters can no longer change the Domoticz address, credentials or PHP path, and the theme and background parameters are validated and escaped; Domoticz error messages escape their dynamic parts; the settings writer rejects non-finite numbers and non-string values; IPv4-mapped IPv6, NAT64 and carrier-grade NAT addresses are treated as non-public in the PHP bridges; the Public transport (drgl) and Cluster widgets no longer insert unescaped external text; the News widget no longer leaks a ticker timer on every refresh.
+
 v4.2111 (06-12-2026)
 ----------------------
 

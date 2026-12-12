@@ -38,6 +38,10 @@ var DT_news = {
         : 0;
     me.interval = parseFloat(settings['news_scroll_after'] * 1000);
   },
+  destroy: function (me) {
+    if (me.ticker) me.ticker.destroy();
+    me.ticker = null;
+  },
   refresh: function (me) {
     function safeExternalUrl(value) {
       try {
@@ -130,6 +134,8 @@ var DT_news = {
         });
 
         templateEngine.load('news_row').then(function (template) {
+          // Stop the previous ticker (its timers and click handler) first.
+          if (me.ticker) me.ticker.destroy();
           $(me.mountPoint + ' .dt_state').html(template({ news: items }));
           $(me.mountPoint + ' .col-icon').addClass('next');
           $(me.mountPoint + ' #container').easyTicker({
@@ -141,6 +147,7 @@ var DT_news = {
             mousePause: true,
             controls: { up: '.next' },
           });
+          me.ticker = $(me.mountPoint + ' #container').data('easyTicker');
 
           if ($('#rssweb').length === 0) {
             templateEngine.load('news_modal').then(function (template) {

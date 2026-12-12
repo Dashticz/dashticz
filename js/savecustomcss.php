@@ -11,7 +11,7 @@ if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'POST')
     dashticz_json_error(405, 'Only POST requests are allowed.');
 }
 
-$input = file_get_contents('php://input');
+$input = dashticz_read_request_body();
 $data = json_decode($input, true);
 if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
     dashticz_json_error(400, 'Invalid JSON body.');
@@ -37,6 +37,9 @@ $sanitized = [];
 foreach ($vars as $name => $value) {
     if (!in_array($name, $allowed, true)) {
         dashticz_json_error(400, 'Unknown CSS variable: ' . $name);
+    }
+    if (!is_string($value) && !is_int($value) && !is_float($value)) {
+        dashticz_json_error(400, 'Invalid CSS value for ' . $name);
     }
     $value = trim((string)$value);
     if ($value !== '' && (!preg_match('/^[a-zA-Z0-9#(). ,%\/_\-]+$/', $value) || preg_match('/url\s*\(/i', $value))) {
