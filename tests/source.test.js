@@ -9063,7 +9063,12 @@ test('Weather Info block renders its rows and the optional rainfall row', () => 
   };
   const wi = loadWeatherinfoModule();
   const me = {
-    block: { wimode: 'forecast', wilanguage: 'en', wishowrainfall: true },
+    block: {
+      wimode: 'forecast',
+      wilanguage: 'en',
+      wilayout: 'classic',
+      wishowrainfall: true,
+    },
     $mountPoint: chain,
   };
   wi.render(me, {
@@ -9082,6 +9087,54 @@ test('Weather Info block renders its rows and the optional rainfall row', () => 
   assert.doesNotMatch(html, /weatherinfo-rainfall/);
   assert.match(html, /Dry for now/);
   assert.match(html, /weatherinfo-error[^>]*>Oops/);
+});
+
+test('Weather Info card layout shows rain bars, or the droplet when dry', () => {
+  const wi = loadWeatherinfoModule();
+  const block = { wimode: 'forecast', wilanguage: 'en' };
+  const weather = {
+    temperature: 8.4,
+    icon: 'b',
+    description: 'Half bewolkt',
+    windBft: 3,
+    windDirection: 225,
+    isDay: true,
+  };
+  const wet = wi.cardHtml(
+    {
+      weather,
+      rain: [
+        [0, '15:00'],
+        [0, '15:05'],
+        [0, '15:10'],
+        [0, '15:15'],
+        [120, '15:20'],
+      ],
+    },
+    block
+  );
+  assert.match(wet, /weatherinfo-temp">8\.4°/);
+  assert.match(
+    wet,
+    /weatherinfo-sub"><div>Partly cloudy<\/div><div>SW3<\/div>/
+  );
+  assert.equal((wet.match(/<i class="weatherinfo-bar/g) || []).length, 5);
+  assert.match(wet, /weatherinfo-bar-wet/);
+  assert.match(
+    wet,
+    /weatherinfo-timeline"><span>now<\/span><div class="weatherinfo-bars">.*<\/span><\/div><\/div>/
+  );
+  assert.match(wet, /<span>15:20<\/span>/);
+  const dry = wi.cardHtml({ weather, rain: [[0, '15:00']] }, block);
+  assert.match(dry, /weatherinfo-dry/);
+  assert.match(dry, /weatherinfo-drop/);
+  assert.match(dry, /Dry for now/);
+  assert.doesNotMatch(dry, /weatherinfo-bar-wet/);
+  assert.match(dry, /weatherinfo-rain-dry/);
+  assert.match(dry, /weatherinfo-timeline/);
+  assert.equal(wi.cardHtml({}, block), '');
+  assert.equal(wi.barHeight(0), 5);
+  assert.equal(wi.barHeight(255), 100);
 });
 
 test('Weather Info is a repeatable Widgets card with its own settings table', () => {

@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2120 (13-12-2026)
+----------------------
+
+* **Enhancements**
+
+Weather Info: new default card layout with the temperature and icon on the left and the rain forecast of the next two hours as small bars on the right, or a droplet and the status text when it stays dry. The previous one-row text is kept as layout Classic (setting Layout, wilayout).
+
 v4.2119 (13-12-2026)
 ----------------------
 

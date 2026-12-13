@@ -19,6 +19,10 @@
  *                  parts: status (the rain status), temp, desc, wind and logo
  *                  (the weather icon), shown after each other on one row. Default 'status,temp,desc,wind,logo' (the
  *                  plugin's Text device); a part that is left out is hidden
+ *   wilayout       'card' (default): the temperature and icon on the left, the
+ *                  rain forecast of the next two hours as small bars on the
+ *                  right (a droplet and the status text when it stays dry);
+ *                  'classic': the text row of wiparts
  *   wiicons        'animated' (default): animated SVG weather icons; 'emoji':
  *                  the emoji of the plugin
  *   wishowrainfall an extra row with the current rain intensity in mm/h, the
@@ -26,6 +30,9 @@
  *   wifontsize     optional font size in px (8-60); empty = the theme's
  */
 var DT_weatherinfo = (function () {
+  var BAR_COUNT_MAX = 24;
+  var DROPLET =
+    '<svg class="weatherinfo-drop" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5c-3.3 4.4-6 7.6-6 11a6 6 0 0 0 12 0c0-3.4-2.7-6.6-6-11z"/></svg>';
   var PARTS = ['status', 'temp', 'desc', 'wind', 'logo'];
   var DEFAULT_PARTS = PARTS.join(',');
 
@@ -194,6 +201,8 @@ var DT_weatherinfo = (function () {
     weatherIcon: weatherIcon,
     partsList: partsList,
     partsHtml: partsHtml,
+    cardHtml: cardHtml,
+    barHeight: barHeight,
     render: render,
     parseCoordinate: parseCoordinate,
   };
@@ -440,10 +449,94 @@ var DT_weatherinfo = (function () {
       : '';
   }
 
+  // Height of a bar in percent of the bars area, from the raw Buienradar
+  // value (0-255, a logarithmic scale; 109 is 1 mm/h). Dry stays a thin line.
+  function barHeight(raw) {
+    return raw > 0 ? Math.max(14, Math.min(100, Math.round(raw / 1.8))) : 5;
+  }
+
+  // The rain part of the card: bars while rain is in the forecast, else the
+  // droplet and the status text.
+  function rainCardHtml(res, block) {
+    if (!res.rain || !res.rain.length) return '';
+    var language = lang(block);
+    var parsed = parseRain(res.rain);
+    var status =
+      '<div class="weatherinfo-status">' +
+      rainStatus(parsed, language) +
+      '</div>';
+    if (!parsed.maxRaw) {
+      status = '<div class="weatherinfo-dry">' + DROPLET + status + '</div>';
+    }
+    var rows = res.rain.slice(0, BAR_COUNT_MAX);
+    var bars = rows
+      .map(function (row) {
+        var raw = parseInt(row[0], 10) || 0;
+        return (
+          '<i class="weatherinfo-bar' +
+          (raw > 0 ? ' weatherinfo-bar-wet' : '') +
+          '" style="height:' +
+          barHeight(raw) +
+          '%"></i>'
+        );
+      })
+      .join('');
+    var last = rows[rows.length - 1][1] || '';
+    return (
+      '<div class="weatherinfo-rain' +
+      (parsed.maxRaw ? '' : ' weatherinfo-rain-dry') +
+      '">' +
+      status +
+      '<div class="weatherinfo-timeline"><span>' +
+      esc(DT_function.t('weatherinfo_now', language === 'en' ? 'now' : 'nu')) +
+      '</span><div class="weatherinfo-bars">' +
+      bars +
+      '</div><span>' +
+      esc(last) +
+      '</span></div></div>'
+    );
+  }
+
+  // The card layout: icon, temperature and description on the left, the rain
+  // forecast on the right.
+  function cardHtml(res, block) {
+    var language = lang(block);
+    var weather = res.weather;
+    var main = '';
+    if (weather) {
+      var rain = res.rain ? parseRain(res.rain) : null;
+      var rainMm = rain ? rain.mmNow : 0;
+      main =
+        '<div class="weatherinfo-main">' +
+        partHtml('logo', res, block) +
+        '<div class="weatherinfo-now">' +
+        (typeof weather.temperature === 'number'
+          ? '<div class="weatherinfo-temp">' +
+            esc(fmt(weather.temperature, language) + '°') +
+            '</div>'
+          : '') +
+        '<div class="weatherinfo-sub"><div>' +
+        esc(description(weather, language, rainMm)) +
+        '</div><div>' +
+        esc(windText(weather, language)) +
+        '</div></div></div></div>';
+    }
+    var rainHtml = rainCardHtml(res, block);
+    return main || rainHtml
+      ? '<div class="weatherinfo-row weatherinfo-card">' +
+          main +
+          rainHtml +
+          '</div>'
+      : '';
+  }
+
   function render(me, res) {
     var block = me.block;
     var language = lang(block);
-    var html = partsHtml(res, block);
+    var html =
+      block.wilayout === 'classic'
+        ? partsHtml(res, block)
+        : cardHtml(res, block);
     if (res.rain && showRainfall(block)) {
       var texts = TEXTS[language];
       html +=

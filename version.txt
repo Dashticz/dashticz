@@ -1,4 +1,4 @@
 {
-    "version": "4.2119",
-    "last_changes": "Dependencies: updated chart.js to 4.6.3, sass to 1.109.0, webpack-cli to 7.3.3 and prettier to 3.10.2."
+    "version": "4.2120",
+    "last_changes": "Weather Info: new default card layout with the temperature and icon on the left and the rain forecast of the next two hours as small bars on the right, or a droplet and the status text when it stays dry. The previous one-row text is kept as layout Classic (setting Layout, wilayout)."
 }
