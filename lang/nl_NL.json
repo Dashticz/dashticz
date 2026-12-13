@@ -1191,6 +1191,8 @@
       "postnl_date_color": "Kleur datum",
       "postnl_time_color": "Kleur tijd",
       "postnl_text_color": "Kleur tekst",
+      "postnl_carrier_color": "Kleur vervoerder",
+      "postnl_status_color": "Kleur status",
       "postnl_iconstyle": "Icoonstijl",
       "postnl_iconstyle_fa": "Font Awesome",
       "postnl_iconstyle_emoji": "Emoji (kleurrijk)",

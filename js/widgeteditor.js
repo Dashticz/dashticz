@@ -1129,6 +1129,8 @@ var DashticzWidgetEditor = (function () {
         postnl_date_color: _s('postnl_date_color'),
         postnl_time_color: _s('postnl_time_color'),
         postnl_text_color: _s('postnl_text_color'),
+        postnl_carrier_color: _s('postnl_carrier_color'),
+        postnl_status_color: _s('postnl_status_color'),
       },
       hpilo: {
         hpilo_host: _s('hpilo_host'),
@@ -4359,6 +4361,20 @@ var DashticzWidgetEditor = (function () {
         pncfg.postnl_text_color,
         { default: '#2e9e5b' }
       );
+      fields += _cfgField(
+        'postnl_carrier_color',
+        lp.postnl_carrier_color || 'Carrier color',
+        'color',
+        pncfg.postnl_carrier_color,
+        { default: '#2e9e5b' }
+      );
+      fields += _cfgField(
+        'postnl_status_color',
+        lp.postnl_status_color || 'Status color',
+        'color',
+        pncfg.postnl_status_color,
+        { default: '#2e9e5b' }
+      );
       fields += '</div>';
       fields =
         fields.slice(0, pnStart) +
@@ -6270,6 +6286,8 @@ var DashticzWidgetEditor = (function () {
         'postnl_date_color',
         'postnl_time_color',
         'postnl_text_color',
+        'postnl_carrier_color',
+        'postnl_status_color',
       ],
       hpilo: [
         'hpilo_host',

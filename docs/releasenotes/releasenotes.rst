@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2121 (13-12-2026)
+----------------------
+
+* **Enhancements**
+
+Parcel Tracker: new column layout, one line per parcel with the icon, sender, carrier, status, time and date each in its own column, so any number of parcels stays in line and compact. The carrier and the status have their own color settings. On a narrow tile the status column is left out.
+
 v4.2120 (13-12-2026)
 ----------------------
 

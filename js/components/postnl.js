@@ -50,6 +50,8 @@ var DT_postnl = (function () {
       if (!me.block.refresh) refresh(me);
     },
     refresh: refresh,
+    // Exposed for the tests.
+    listHtml: listHtml,
   };
 
   function fontSize() {
@@ -62,8 +64,13 @@ var DT_postnl = (function () {
   }
 
   // Optional per-part colors (Settings -> Widgets -> PostNL); empty = theme default.
+  // The carrier and the status fall back to the text color.
   function colorStyle(key) {
-    var c = settings['postnl_' + key + '_color'];
+    var c =
+      settings['postnl_' + key + '_color'] ||
+      (key === 'carrier' || key === 'status'
+        ? settings['postnl_text_color']
+        : '');
     return c && /^#[0-9a-f]{3,8}$/i.test(String(c))
       ? ' style="color:' + c + ' !important"'
       : '';
@@ -86,13 +93,18 @@ var DT_postnl = (function () {
     return misc['postnl_status_' + String(status).toLowerCase()] || status;
   }
 
-  function formatLine(entry, showCarrier) {
+  // The cells of one line: sender, carrier, status and the date with the time.
+  // The list is a grid, so each kind of cell stands in its own column.
+  function lineCells(entry, showCarrier) {
     var misc = (typeof language !== 'undefined' && language.misc) || {};
     var who = DT_function.escapeHtml(
       entry.who || misc.postnl_unknown_sender || 'Unknown'
     );
-    if (showCarrier && entry.carrier) who += ' (' + entry.carrier + ')';
-    var label = statusLabel(entry.status);
+    var carrier =
+      showCarrier && entry.carrier
+        ? part('carrier', DT_function.escapeHtml(entry.carrier))
+        : '';
+    var label = DT_function.escapeHtml(statusLabel(entry.status));
     var date = '';
     var time = '';
     if (entry.status === 'Delivered' && entry.deliveryDate) {
@@ -104,9 +116,26 @@ var DT_postnl = (function () {
       var timeTo = entry.to ? moment(entry.to).format('HH:mm') : '';
       time = timeFrom && timeTo ? timeFrom + '-' + timeTo : timeFrom || timeTo;
     }
-    var prefix = date ? part('date', '[' + date + ']') + ' ' : '';
-    var suffix = time ? ' ' + part('time', time) : '';
-    return prefix + part('text', who + ': ' + label) + suffix;
+    return (
+      '<span class="postnl-row-text">' +
+      part('text', who) +
+      '</span>' +
+      '<span class="postnl-carrier-cell">' +
+      carrier +
+      '</span>' +
+      '<span class="postnl-status-cell">' +
+      part('status', label) +
+      '</span>' +
+      '<span class="postnl-when-cell">' +
+      (date || time
+        ? '<span class="postnl-when">' +
+          (date ? part('date', date) : '') +
+          (date && time ? ' ' : '') +
+          (time ? part('time', time) : '') +
+          '</span>'
+        : '') +
+      '</span>'
+    );
   }
 
   function useEmoji() {
@@ -170,7 +199,8 @@ var DT_postnl = (function () {
     return entries
       .map(function (item) {
         return (
-          '<div class="postnl-row' +
+          '<div class="postnl-row postnl-row-' +
+          item.role +
           (item.entry.status === 'Delivered' ? ' postnl-row-delivered' : '') +
           '">' +
           '<span class="postnl-icon postnl-icon-' +
@@ -179,9 +209,7 @@ var DT_postnl = (function () {
           '" aria-hidden="true">' +
           icon(item) +
           '</span>' +
-          '<span class="postnl-row-text">' +
-          formatLine(item.entry, showCarrier) +
-          '</span>' +
+          lineCells(item.entry, showCarrier) +
           '</div>'
         );
       })
