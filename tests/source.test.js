@@ -9204,7 +9204,7 @@ test('Weather Info card layout shows rain bars, or the droplet when dry', () => 
   assert.match(dry, /Dry for now/);
   assert.doesNotMatch(dry, /weatherinfo-bar-wet/);
   assert.match(dry, /weatherinfo-rain-dry/);
-  assert.match(dry, /weatherinfo-timeline/);
+  assert.doesNotMatch(dry, /weatherinfo-timeline|weatherinfo-bars/);
   assert.equal(wi.cardHtml({}, block), '');
   assert.equal(wi.barHeight(0), 5);
   assert.equal(wi.barHeight(255), 100);

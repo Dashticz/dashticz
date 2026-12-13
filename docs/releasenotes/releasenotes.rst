@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2122 (13-12-2026)
+----------------------
+
+* **Enhancements**
+
+Weather Info: when no rain is expected the card shows only the droplet and the status text, without the timeline.
+
 v4.2121 (13-12-2026)
 ----------------------
 

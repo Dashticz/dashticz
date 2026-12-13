@@ -10389,6 +10389,12 @@ canvas {
   height: 1.1em;
 }
 
+.weatherinfo-rain-dry {
+  /* Keeps the height of two lines, so the status stays level with the
+     description. */
+  padding-bottom: 1.3em;
+}
+
 .weatherinfo-dry {
   display: flex;
   align-items: center;

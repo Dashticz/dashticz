@@ -466,7 +466,13 @@ var DT_weatherinfo = (function () {
       rainStatus(parsed, language) +
       '</div>';
     if (!parsed.maxRaw) {
-      status = '<div class="weatherinfo-dry">' + DROPLET + status + '</div>';
+      // Dry: only the droplet and the status, without a timeline.
+      return (
+        '<div class="weatherinfo-rain weatherinfo-rain-dry"><div class="weatherinfo-dry">' +
+        DROPLET +
+        status +
+        '</div></div>'
+      );
     }
     var rows = res.rain.slice(0, BAR_COUNT_MAX);
     var bars = rows
@@ -483,9 +489,7 @@ var DT_weatherinfo = (function () {
       .join('');
     var last = rows[rows.length - 1][1] || '';
     return (
-      '<div class="weatherinfo-rain' +
-      (parsed.maxRaw ? '' : ' weatherinfo-rain-dry') +
-      '">' +
+      '<div class="weatherinfo-rain">' +
       status +
       '<div class="weatherinfo-timeline"><span>' +
       esc(DT_function.t('weatherinfo_now', language === 'en' ? 'now' : 'nu')) +
