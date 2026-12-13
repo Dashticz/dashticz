@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2119 (13-12-2026)
+----------------------
+
+* **Code**
+
+Dependencies: updated chart.js to 4.6.3, sass to 1.109.0, webpack-cli to 7.3.3 and prettier to 3.10.2.
+
 v4.2118 (11-12-2026)
 ----------------------
 
