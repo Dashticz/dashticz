@@ -1,4 +1,4 @@
 {
-    "version": "4.2124",
-    "last_changes": "Weather Info card: the whole content of the tile is now centered horizontally."
+    "version": "4.2125",
+    "last_changes": "Weather Info card: the content stays on one row and shrinks with the width of the tile, so everything stays visible."
 }

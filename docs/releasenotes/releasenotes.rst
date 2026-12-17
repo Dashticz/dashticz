@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2125 (17-12-2026)
+----------------------
+
+* **Enhancements**
+
+Weather Info card: the content stays on one row and shrinks with the width of the tile, so everything stays visible.
+
 v4.2124 (17-12-2026)
 ----------------------
 
