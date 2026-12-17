@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2124 (17-12-2026)
+----------------------
+
+* **Enhancements**
+
+Weather Info card: the whole content of the tile is now centered horizontally.
+
 v4.2123 (17-12-2026)
 ----------------------
 

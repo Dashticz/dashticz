@@ -10300,7 +10300,7 @@ canvas {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 0.4em 1.6em;
   padding: 4px 12px;
   text-align: left;
