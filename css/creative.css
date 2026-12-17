@@ -10303,15 +10303,17 @@ canvas {
   align-items: center;
   justify-content: center;
   gap: 0.4em 1.2em;
-  /* Everything stays on one row and shrinks with the width of the tile
-     (the .dt_state is the size container) instead of being clipped. */
-  font-size: min(1em, 2.2cqw);
+  /* Everything stays on one row at the normal text size; texts that are too
+     long for the tile are cut off with an ellipsis. */
+  min-width: 0;
+  max-width: 100%;
   padding: 4px 12px;
   text-align: left;
 }
 
 .weatherinfo-main {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.5em;
@@ -10330,22 +10332,30 @@ canvas {
 }
 
 .weatherinfo-now {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.6em;
 }
 
 .weatherinfo-sub {
+  min-width: 0;
   font-size: 0.85em;
   line-height: 1.3;
   opacity: 0.7;
 }
 
 .weatherinfo-rain {
-  flex: none;
-  width: 17em;
+  flex: 0 1 17em;
+  min-width: 0;
   font-size: 0.85em;
   line-height: 1.3;
+}
+
+.weatherinfo-sub > div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .weatherinfo-status {

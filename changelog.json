@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2126": "Weather Info card: the text keeps its normal size on one row; texts that are too long for the tile are cut off with an ellipsis.",
     "4.2125": "Weather Info card: the content stays on one row and shrinks with the width of the tile, so everything stays visible.",
     "4.2124": "Weather Info card: the whole content of the tile is now centered horizontally.",
     "4.2123": "Weather Info card: the rain forecast sits right next to the description and the wind, with the bars on the first line and the status text on the second line, level with the wind; when it stays dry only the droplet and the status text are shown there.",

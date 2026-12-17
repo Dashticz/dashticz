@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2126 (17-12-2026)
+----------------------
+
+* **Enhancements**
+
+Weather Info card: the text keeps its normal size on one row; texts that are too long for the tile are cut off with an ellipsis.
+
 v4.2125 (17-12-2026)
 ----------------------
 
