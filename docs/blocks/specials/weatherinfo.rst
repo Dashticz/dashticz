@@ -69,9 +69,9 @@ from the default. The first column shows the matching option of the plugin.
       the status text, the weather description and the wind direction
       (``NO``/``ZW`` or ``NE``/``SW``)
   * - wilayout
-    - ``'card'`` (default): the icon, temperature and description on the left and
-      the rain forecast of the next two hours as small bars on the right (only a droplet and the
-      status text, without bars, when it stays dry); ``wiparts`` is not used. ``'classic'``: the
+    - ``'card'`` (default): the icon, temperature, description and wind on the left and, right next to them, the rain
+      forecast of the next two hours as small bars with the status text underneath (only a
+      droplet and the status text, without bars, when it stays dry); ``wiparts`` is not used. ``'classic'``: the
       single row of text of ``wiparts``
   * - wiparts
     - Plugin option *Text device*, with a free choice: the parts of the text

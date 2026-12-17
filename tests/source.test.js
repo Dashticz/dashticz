@@ -9193,6 +9193,10 @@ test('Weather Info card layout shows rain bars, or the droplet when dry', () => 
   );
   assert.equal((wet.match(/<i class="weatherinfo-bar/g) || []).length, 5);
   assert.match(wet, /weatherinfo-bar-wet/);
+  // The bars stand above the status text.
+  assert.ok(
+    wet.indexOf('weatherinfo-timeline') < wet.indexOf('weatherinfo-status')
+  );
   assert.match(
     wet,
     /weatherinfo-timeline"><span>now<\/span><div class="weatherinfo-bars">.*<\/span><\/div><\/div>/

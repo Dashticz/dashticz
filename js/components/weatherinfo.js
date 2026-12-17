@@ -490,14 +490,15 @@ var DT_weatherinfo = (function () {
     var last = rows[rows.length - 1][1] || '';
     return (
       '<div class="weatherinfo-rain">' +
-      status +
       '<div class="weatherinfo-timeline"><span>' +
       esc(DT_function.t('weatherinfo_now', language === 'en' ? 'now' : 'nu')) +
       '</span><div class="weatherinfo-bars">' +
       bars +
       '</div><span>' +
       esc(last) +
-      '</span></div></div>'
+      '</span></div>' +
+      status +
+      '</div>'
     );
   }
 

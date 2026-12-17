@@ -10294,10 +10294,14 @@ canvas {
    icon, temperature and description on the left, the rain forecast of the
    next two hours as bars on the right; a droplet and the status when dry. */
 .weatherinfo-card {
+  /* The weather on the left; right next to the description and the wind the
+     rain forecast: the bars (when rain is expected) on the first line, the
+     status text on the second line, level with the wind. */
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.6em 1.2em;
+  justify-content: flex-start;
+  gap: 0.4em 1.6em;
   padding: 4px 12px;
   text-align: left;
 }
@@ -10333,12 +10337,9 @@ canvas {
 }
 
 .weatherinfo-rain {
-  /* Two lines like the description and the wind in the weather part: the
-     status level with the description, the timeline level with the wind.
-     The same width with and without rain, aligned to the right of the tile. */
-  flex: 0 0 auto;
-  width: 17em;
-  margin-left: auto;
+  flex: 0 1 auto;
+  width: 15em;
+  max-width: 100%;
   font-size: 0.85em;
   line-height: 1.3;
 }
@@ -10346,7 +10347,7 @@ canvas {
 .weatherinfo-status {
   /* Always one line. */
   white-space: nowrap;
-  text-align: right;
+  text-align: left;
   opacity: 0.85;
 }
 
@@ -10390,15 +10391,15 @@ canvas {
 }
 
 .weatherinfo-rain-dry {
-  /* Keeps the height of two lines, so the status stays level with the
-     description. */
-  padding-bottom: 1.3em;
+  /* No bars: an empty first line, so the status stays on the second line,
+     level with the wind. */
+  padding-top: 1.3em;
 }
 
 .weatherinfo-dry {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 0.5em;
 }
 
