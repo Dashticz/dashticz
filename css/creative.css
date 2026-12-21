@@ -4424,6 +4424,13 @@ Only add this hover on NON touch devices
   margin-right: 7px;
 }
 
+/* The state of a switch as framed text (.state-pill) is a theme option (see
+   themes/modern-dark); other themes keep the plain state text and the level
+   in the title of a dimmer. */
+.transbg .col-data .dimmer-state {
+  display: none;
+}
+
 .rgbcontainer {
   display: flex;
 }

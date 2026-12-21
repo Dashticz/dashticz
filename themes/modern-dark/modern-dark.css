@@ -402,6 +402,81 @@
   color: var(--text-status) !important;
 }
 
+/* The state of a switch or dimmer as framed text: a green frame and text when
+   on, grey when off. A dimmer shows its level in the frame (so not behind its
+   name) and has its slider at the bottom of the block, under the state. */
+.transbg .col-data .state-pill {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 1px 12px;
+  border: 1px solid currentColor;
+  border-radius: 14px;
+  font-size: calc(var(--font-small, 18px) * 0.8) !important;
+  line-height: 1.3;
+}
+
+.transbg .col-data .state-pill.on {
+  color: #2ecc71 !important;
+}
+
+.transbg .col-data .state-pill.off {
+  color: rgb(143, 160, 189) !important;
+}
+
+.transbg .col-data .state-pill.mixed {
+  color: #f0b840 !important;
+}
+
+.transbg .col-data .dimmer-level {
+  display: none;
+}
+
+.transbg .col-data .dimmer-state {
+  display: inline-block;
+}
+
+.transbg.mh:has(.dimmer-state) {
+  display: grid;
+  grid-template-columns: var(--icon-column-width, 45px) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: 8px;
+}
+
+.transbg.mh:has(.dimmer-state) > .col-icon {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: auto !important;
+}
+
+/* The name and the state stand right of the icon; the slider gets the full
+   width of the block at the bottom. */
+.transbg.mh:has(.dimmer-state) > .col-data {
+  display: contents;
+}
+
+.transbg.mh:has(.dimmer-state) .col-data > br {
+  display: none;
+}
+
+.transbg.mh:has(.dimmer-state) .col-data > .title {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+}
+
+.transbg.mh:has(.dimmer-state) .col-data > .dimmer-state {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+}
+
+.transbg.mh:has(.dimmer-state) .col-data > .rgbcontainer {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  align-self: end;
+  width: 100%;
+}
+
 .col-icon .icon {
   font-size: var(--icon-font-size, 40px) !important;
 }

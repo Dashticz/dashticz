@@ -882,7 +882,12 @@ function getBlockData(block, textOn, textOff) {
       value = getBlockTitle(block);
     }
 
-    data = '<br /><span class="state">' + value + '</span>';
+    data =
+      '<br /><span class="state state-pill ' +
+      getIconStatusClass(block.device.Status) +
+      '">' +
+      value +
+      '</span>';
   }
   data = '<strong class="title">' + title + '</strong>' + data; //Attach data part behind title
 

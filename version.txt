@@ -1,4 +1,4 @@
 {
-    "version": "4.2145",
-    "last_changes": "Husqvarna widget: the buttons stand at the bottom of the tile and the spare height is shared around the information row, so there is no empty space below the buttons."
+    "version": "4.2146",
+    "last_changes": "Modern Dark theme: the state of a switch or dimmer is shown as framed text (Aan green, Uit grey). A dimmer shows its level in the frame and has its slider at the bottom of the block, under the state."
 }

@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2146 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Modern Dark theme: the state of a switch or dimmer is shown as framed text (Aan green, Uit grey). A dimmer shows its level in the frame and has its slider at the bottom of the block, under the state.
+
 v4.2145 (21-12-2026)
 ----------------------
 
