@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2144 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Parcel Tracker widget: the carrier and the status are shown in a rounded frame, like the date, with the carrier frame in a muted colour and the status frame in the colour of the status.
+
 v4.2143 (21-12-2026)
 ----------------------
 
