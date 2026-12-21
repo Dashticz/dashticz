@@ -1,4 +1,4 @@
 {
-    "version": "4.2133",
-    "last_changes": "Fully Kiosk (Tablet) widget: the next switch percentage now stands on one line right next to the charger state, and the battery ring is a bit smaller so the tile gets lower."
+    "version": "4.2134",
+    "last_changes": "Fully Kiosk (Tablet) widget: the next switch text is shortened to from xx % and until xx % (vanaf / tot in Dutch). The Battery caption is removed so the rest of the tile moves up."
 }
