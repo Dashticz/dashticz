@@ -9869,10 +9869,20 @@ canvas {
   padding-left: 0;
 }
 
-/* The floor temperature: the icon on the left, the text and the value aligned
-   to the right edge of the cell. */
+/* The floor temperature: the icon aligned to the right edge of the cell, the
+   value and the caption to the left of it, right aligned. */
 .toon-info .toon-pair.toon-floor {
+  grid-template-columns: minmax(0, 1fr) auto;
   text-align: right;
+}
+
+.toon-info .toon-pair.toon-floor .toon-icon {
+  grid-column: 2;
+}
+
+.toon-info .toon-pair.toon-floor .toon-value,
+.toon-info .toon-pair.toon-floor .toon-caption {
+  grid-column: 1;
 }
 
 .toon-info .toon-pair .toon-icon {

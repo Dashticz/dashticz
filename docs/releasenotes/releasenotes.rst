@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2129 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon/Thermostat widget: the floor temperature icon is aligned to the right edge of its cell, with the value and the text to the left of it.
+
 v4.2128 (21-12-2026)
 ----------------------
 

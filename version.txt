@@ -1,4 +1,4 @@
 {
-    "version": "4.2128",
-    "last_changes": "Toon/Thermostat widget: the information values (floor temperature, status, ...) now sit next to each other as blocks with a large value and the caption below it, and the setpoint row has large rounded - and + buttons around the setpoint."
+    "version": "4.2129",
+    "last_changes": "Toon/Thermostat widget: the floor temperature icon is aligned to the right edge of its cell, with the value and the text to the left of it."
 }
