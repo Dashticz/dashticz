@@ -356,6 +356,43 @@ var DT_fullykiosk = (function () {
     );
   }
 
+  // The battery as a ring (layout 'ring'): the arc is green up to the battery
+  // level, the percentage stands in the middle and a tick marks the
+  // percentage at which the charger is switched next.
+  function ringHtml(level, mark, markLabel) {
+    var r = 34;
+    var circumference = 2 * Math.PI * r;
+    var pct =
+      level === null ? 0 : Math.max(0, Math.min(100, Math.round(level)));
+    var tick = '';
+    if (mark !== null) {
+      var at = Math.max(0, Math.min(100, Math.round(mark)));
+      tick =
+        '<line class="fullykiosk-ring-tick" x1="42" y1="2" x2="42" y2="14" transform="rotate(' +
+        at * 3.6 +
+        ' 42 42)"><title>' +
+        markLabel +
+        '</title></line>';
+    }
+    return (
+      '<svg class="fullykiosk-ring" viewBox="0 0 84 84" aria-hidden="true">' +
+      '<circle class="fullykiosk-ring-track" cx="42" cy="42" r="' +
+      r +
+      '"></circle>' +
+      '<circle class="fullykiosk-ring-fill" cx="42" cy="42" r="' +
+      r +
+      '" stroke-dasharray="' +
+      ((circumference * pct) / 100).toFixed(1) +
+      ' ' +
+      circumference.toFixed(1) +
+      '" transform="rotate(-90 42 42)"></circle>' +
+      tick +
+      '<text class="fullykiosk-ring-text" x="42" y="48" text-anchor="middle">' +
+      (level === null ? '-' : pct + '%') +
+      '</text></svg>'
+    );
+  }
+
   function render(me) {
     var block = me.block;
     var fontSize = parseInt(block.fullyfontsize, 10);
@@ -375,10 +412,9 @@ var DT_fullykiosk = (function () {
     var html = '<div class="fullykiosk-rows">';
     var showBattery = isOn(block.fullyshowbattery, true);
     if (showBattery || switchIdx(block)) {
-      // The battery level with the bar between the text and the percentage,
-      // then the percentage at which the charger is switched next. The
-      // charger itself is switched by clicking the tile.
-      var nextHtml = '';
+      // The battery as a ring on the left; beside it the caption, the
+      // percentage at which the charger is switched next and the state of
+      // the charger. The charger itself is switched by clicking the tile.
       var mark = null;
       var markLabel = '';
       if (switchIdx(block) && auto && charger) {
@@ -388,27 +424,51 @@ var DT_fullykiosk = (function () {
             ? DT_function.t('fullykiosk_next_stop', 'Charge until')
             : DT_function.t('fullykiosk_next_start', 'Charge from')
         );
-        nextHtml = dataHtml('fa-arrows-up-down', markLabel, esc(mark + ' %'));
       }
-      var batteryHtml = showBattery
-        ? dataHtml(
-            batteryIcon(level),
-            esc(DT_function.t('fullykiosk_battery', 'Battery')),
-            level === null ? '-' : esc(level + ' %'),
-            'fullykiosk-battery',
-            barHtml(level, mark, markLabel)
-          )
-        : '';
+      var ringInfo = '';
+      if (showBattery)
+        ringInfo +=
+          '<span class="fullykiosk-ring-title fullykiosk-battery">' +
+          esc(DT_function.t('fullykiosk_battery', 'Battery')) +
+          '</span>';
+      if (mark !== null)
+        ringInfo +=
+          '<span class="fullykiosk-ring-next">' +
+          markLabel +
+          ' ' +
+          esc(mark + ' %') +
+          '</span>';
+      if (switchIdx(block) && charger)
+        ringInfo +=
+          '<span class="fullykiosk-ring-charger' +
+          (charger === 'On' ? ' on' : '') +
+          '">' +
+          esc(DT_function.t('fullykiosk_charging', 'Charging')) +
+          ': ' +
+          esc(
+            charger === 'On'
+              ? DT_function.t('fullykiosk_on', 'On')
+              : DT_function.t('fullykiosk_off', 'Off')
+          ) +
+          '</span>';
       html +=
-        '<div class="fullykiosk-row fullykiosk-group">' +
-        batteryHtml +
-        nextHtml +
-        '</div>';
+        '<div class="fullykiosk-row fullykiosk-group fullykiosk-ring-group">' +
+        (showBattery ? ringHtml(level, mark, markLabel) : '') +
+        '<div class="fullykiosk-ring-info">' +
+        ringInfo +
+        '</div></div>';
     }
+    var chips = '';
+    var slider = '';
     EXTRA_ROWS.forEach(function (row) {
       if (!isOn(block['fullyshow' + row.key], false)) return;
-      html += extraRowHtml(row, info);
+      if (row.key === 'brightness') slider = brightnessHtml(row, info);
+      else chips += chipHtml(row, info);
     });
+    if (chips)
+      html +=
+        '<div class="fullykiosk-row fullykiosk-chips">' + chips + '</div>';
+    html += slider;
     if (me.error) {
       DT_function.widgetLog('Fully Kiosk', me.error, 'error');
       html += '<div class="fullykiosk-error">' + esc(me.error) + '</div>';
@@ -422,7 +482,8 @@ var DT_fullykiosk = (function () {
       })
       .on('input', function () {
         $(this)
-          .next('.fullykiosk-brightness-value')
+          .css('--fully-level', $(this).val() + '%')
+          .prev('.fullykiosk-brightness-value')
           .text($(this).val() + ' %');
       })
       .on('change', function () {
@@ -454,7 +515,10 @@ var DT_fullykiosk = (function () {
     });
   }
 
-  function extraRowHtml(row, info) {
+  // The extra rows as compact rounded buttons next to each other (like the
+  // buttons of the Toon tile): a toggle shows its state (filled when on), the
+  // plugged in state cannot be clicked. The brightness is a slim slider row.
+  function chipHtml(row, info) {
     var label = esc(
       DT_function.t(
         'fullykiosk_' + (row.key === 'charging' ? 'charging_row' : row.key),
@@ -462,65 +526,51 @@ var DT_fullykiosk = (function () {
       )
     );
     var offline = !info;
-    if (row.key === 'brightness') {
-      // A dimmer slider (0-100) in the data column, sent when released.
-      var level = info ? info.brightness : 0;
-      return rowHtml(
-        'fullykiosk-extra fullykiosk-brightness-row',
-        '',
-        row.icon,
-        label,
-        '<input type="range" class="fullykiosk-brightness-input" name="fullykiosk-brightness" min="0" max="100" step="1" value="' +
-          level +
-          '"' +
-          (info ? '' : ' disabled') +
-          ' aria-label="' +
-          label +
-          '"><span class="fullykiosk-brightness-value">' +
-          esc(level + ' %') +
-          '</span>'
-      );
-    }
+    var action = 'toggle';
+    var on;
+    var extra = ' data-command="' + row.key + '"';
     if (row.key === 'loadurl') {
-      return rowHtml(
-        'fullykiosk-extra',
-        buttonHtml('loadurl', row.icon, label, undefined, offline),
-        '',
-        label,
-        ''
-      );
+      action = 'loadurl';
+      extra = '';
+    } else if (row.readonly) {
+      action = 'readonly';
+      on = !!(info && info.plugged);
+      extra = ' tabindex="-1" aria-disabled="true"';
+    } else {
+      on = !!(info && info[row.field]);
     }
-    if (row.readonly) {
-      // Shows the state like the other power buttons, but cannot be clicked.
-      var plugged = !!(info && info.plugged);
-      return rowHtml(
-        'fullykiosk-extra fullykiosk-plugged',
-        buttonHtml(
-          'readonly',
-          'fa-power-off',
-          label,
-          plugged,
-          false,
-          ' tabindex="-1" aria-disabled="true"'
-        ),
-        row.icon,
-        label,
-        ''
-      );
-    }
-    return rowHtml(
-      'fullykiosk-extra',
-      buttonHtml(
-        'toggle',
-        'fa-power-off',
-        label,
-        !!(info && info[row.field]),
-        offline,
-        ' data-command="' + row.key + '"'
-      ),
-      row.icon,
-      label,
-      ''
+    return (
+      '<button type="button" class="fullykiosk-btn fullykiosk-chip' +
+      (on === true ? ' on' : '') +
+      '" data-action="' +
+      action +
+      '"' +
+      extra +
+      (on === undefined ? '' : ' role="switch" aria-checked="' + on + '"') +
+      (offline && action !== 'readonly' ? ' disabled' : '') +
+      '>' +
+      label +
+      '</button>'
+    );
+  }
+
+  function brightnessHtml(row, info) {
+    var label = esc(DT_function.t('fullykiosk_brightness', row.label));
+    var level = info ? info.brightness : 0;
+    return (
+      '<div class="fullykiosk-row fullykiosk-brightness-row" title="' +
+      label +
+      '"><span class="fullykiosk-brightness-value">' +
+      esc(level + ' %') +
+      '</span><input type="range" class="fullykiosk-brightness-input" name="fullykiosk-brightness" min="0" max="100" step="1" value="' +
+      level +
+      '" style="--fully-level:' +
+      level +
+      '%"' +
+      (info ? '' : ' disabled') +
+      ' aria-label="' +
+      label +
+      '"></div>'
     );
   }
 

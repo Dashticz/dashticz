@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2132 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Fully Kiosk (Tablet) widget: the battery is shown as a ring with the caption, the percentage at which the charger is switched next and the charger state beside it; the extra options you switch on are framed texts in an even grid below it, and the brightness is a green bar like the battery bar; they make the tile grow.
+
 v4.2131 (21-12-2026)
 ----------------------
 

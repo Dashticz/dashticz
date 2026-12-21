@@ -9342,6 +9342,7 @@ canvas {
 
 .fullykiosk-group,
 .fullykiosk-row.fullykiosk-battery,
+.fullykiosk-chips,
 .fullykiosk-brightness-row,
 .fullykiosk-error {
   grid-column: 1 / -1;
@@ -9419,6 +9420,77 @@ canvas {
   height: 3.4em;
 }
 
+/* The charger group: a battery ring on the left, the values beside it. */
+.fullykiosk-ring-group {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+
+.fullykiosk-ring {
+  flex: none;
+  width: 5.6em;
+  height: 5.6em;
+}
+
+.fullykiosk-ring-track,
+.fullykiosk-ring-fill {
+  fill: none;
+  stroke-width: 9;
+}
+
+.fullykiosk-ring-track {
+  stroke: var(--main-bg-dark, rgba(255, 255, 255, 0.2));
+}
+
+.fullykiosk-ring-fill {
+  stroke: #2ecc71;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.6s ease;
+}
+
+.fullykiosk-ring-tick {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.fullykiosk-ring-text {
+  fill: currentColor;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.fullykiosk-ring-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.fullykiosk-ring-title {
+  font-size: 1.2em;
+}
+
+.fullykiosk-ring-next {
+  opacity: 0.7;
+}
+
+.fullykiosk-ring-charger {
+  align-self: flex-start;
+  padding: 1px 10px;
+  border: 1px solid var(--main-border, #5b6678);
+  border-radius: 12px;
+  font-size: 0.9em;
+}
+
+.fullykiosk-ring-charger.on {
+  border-color: #2ecc71;
+  color: #2ecc71;
+}
+
 /* The battery bar (as .mower-bar): 100% wide, green up to the battery level
    and grey from there to 100%. The dot marks the percentage at which the
    charger is switched next. */
@@ -9446,6 +9518,99 @@ canvas {
   bottom: -4px;
   width: 3px;
   margin-left: -1.5px;
+  border-radius: 1px;
+  background: #fff;
+}
+
+/* The extra options: framed text like the charger state beside the ring, a
+   green frame and text when on. */
+.fullykiosk-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr));
+  gap: 6px;
+}
+
+.fullykiosk-block .fullykiosk-chip {
+  width: auto;
+  height: auto;
+  padding: 1px 10px;
+  overflow: hidden;
+  border: 1px solid var(--main-border, #5b6678);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.9em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fullykiosk-block .fullykiosk-chip.on {
+  border-color: #2ecc71;
+  color: #2ecc71;
+}
+
+.fullykiosk-block .fullykiosk-chip[data-action='readonly'] {
+  cursor: default;
+}
+
+.fullykiosk-block .fullykiosk-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The brightness: the value and a bar like the battery bar, green up to the
+   level; the thumb is a thin white line. */
+.fullykiosk-brightness-row {
+  gap: 8px;
+}
+
+.fullykiosk-brightness-value {
+  flex: none;
+  min-width: 3em;
+  font-weight: bold;
+}
+
+.fullykiosk-brightness-input {
+  flex: 1 1 auto;
+  min-width: 4em;
+  height: 6px;
+  margin: 0;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, #c0fce1 0%, #7fdcb0 55%, #059956 100%) 0 0 /
+      var(--fully-level, 0%) 100% no-repeat,
+    var(--main-bg-dark, rgba(255, 255, 255, 0.2));
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.fullykiosk-brightness-input::-webkit-slider-runnable-track {
+  height: 6px;
+  background: transparent;
+}
+
+.fullykiosk-brightness-input::-moz-range-track {
+  height: 6px;
+  background: transparent;
+}
+
+.fullykiosk-brightness-input::-webkit-slider-thumb {
+  width: 3px;
+  height: 14px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 1px;
+  background: #fff;
+  -webkit-appearance: none;
+}
+
+.fullykiosk-brightness-input::-moz-range-thumb {
+  width: 3px;
+  height: 14px;
+  border: 0;
   border-radius: 1px;
   background: #fff;
 }
@@ -10305,21 +10470,6 @@ canvas {
 /* The icon of the charger button is 2px bigger than the other buttons'. */
 .fullykiosk-block .fullykiosk-group .fullykiosk-btn .fas {
   font-size: calc(var(--font-small) + 6px) !important;
-}
-
-/* Fully Kiosk widget: the brightness dimmer slider and its value. */
-.fullykiosk-brightness-input {
-  width: 8em;
-  max-width: 60%;
-  margin-right: 8px;
-  vertical-align: middle;
-  accent-color: var(--button-active);
-}
-
-.fullykiosk-brightness-value {
-  display: inline-block;
-  min-width: 3em;
-  text-align: right;
 }
 
 /* Device Config / quick-add -> Weather Info section

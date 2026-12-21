@@ -1,4 +1,4 @@
 {
-    "version": "4.2131",
-    "last_changes": "Toon/Thermostat widget: the tile icon is shown active by default and is no longer dimmed when the thermostat is idle (setting toondim: true brings the dimming back)."
+    "version": "4.2132",
+    "last_changes": "Fully Kiosk (Tablet) widget: the battery is shown as a ring with the caption, the percentage at which the charger is switched next and the charger state beside it; the extra options you switch on are framed texts in an even grid below it, and the brightness is a green bar like the battery bar; they make the tile grow."
 }
