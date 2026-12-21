@@ -1,4 +1,4 @@
 {
-    "version": "4.2130",
-    "last_changes": "Toon/Thermostat widget: the program text (for example No program scheduled) is shown in a rounded frame like the buttons."
+    "version": "4.2131",
+    "last_changes": "Toon/Thermostat widget: the tile icon is shown active by default and is no longer dimmed when the thermostat is idle (setting toondim: true brings the dimming back)."
 }

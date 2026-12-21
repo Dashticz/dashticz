@@ -522,13 +522,15 @@ var DT_toon = (function () {
     var device = dev.status || dev.power || dev.state || null;
     if (!device || !me.$mountPoint || !me.$mountPoint.find) return;
     var on = isOn(device);
-    // Active icon when the thermostat is on, dimmed when it is off.
+    // The icon is active by default; it is only dimmed when the thermostat is
+    // off and the block setting toondim is on.
+    var dim = !!block.toondim;
     var $tile = me.$mountPoint.find('.col-icon');
     if ($tile.length && $tile.first)
       $tile
         .first()
-        .toggleClass('toon-icon-on', on)
-        .toggleClass('toon-icon-off', !on);
+        .toggleClass('toon-icon-on', !dim || on)
+        .toggleClass('toon-icon-off', dim && !on);
     if (!block.imageOn && !block.imageOff && !block.iconOn && !block.iconOff)
       return;
     var image = on ? block.imageOn : block.imageOff;

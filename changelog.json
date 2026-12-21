@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2131": "Toon/Thermostat widget: the tile icon is shown active by default and is no longer dimmed when the thermostat is idle (setting toondim: true brings the dimming back).",
     "4.2130": "Toon/Thermostat widget: the program text (for example No program scheduled) is shown in a rounded frame like the buttons.",
     "4.2129": "Toon/Thermostat widget: the floor temperature icon is aligned to the right edge of its cell, with the value and the text to the left of it.",
     "4.2128": "Toon/Thermostat widget: the information values (floor temperature, status, ...) now sit next to each other as blocks with a large value and the caption below it, and the setpoint row has large rounded - and + buttons around the setpoint.",
