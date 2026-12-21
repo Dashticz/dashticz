@@ -638,6 +638,7 @@
 .transbg.mh.dt-selector-compact .selector-buttons {
   flex: 0 1 auto;
   flex-wrap: nowrap;
+  align-self: stretch;
   max-width: 100%;
   gap: var(--sc-gap);
   justify-content: flex-end;
@@ -664,13 +665,25 @@
   line-height: 1;
 }
 
+/* The buttons share the width of the block equally, so they are big enough to
+   tap, whatever the width of the block. */
 .transbg.mh.dt-selector-compact .selector-buttons .btn.dt-sc-icon {
-  flex: 0 1 var(--sc-btn-w);
-  width: var(--sc-btn-w);
+  flex: 1 1 0;
+  width: auto;
   min-width: 18px;
   padding: 0 !important;
   font-size: 0 !important;
   line-height: 0;
+}
+
+/* A block that is wide enough also shows the name of the level next to its
+   icon (Open / Half / Dicht); in a narrow block only the icons remain. */
+@container (min-width: 230px) {
+  .transbg.mh.dt-selector-compact .selector-buttons .btn.dt-sc-icon {
+    gap: 6px;
+    font-size: var(--sc-text-size) !important;
+    line-height: 1;
+  }
 }
 
 .transbg.mh.dt-selector-compact .selector-buttons .btn > i {

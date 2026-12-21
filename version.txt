@@ -1,4 +1,4 @@
 {
-    "version": "4.2139",
-    "last_changes": "Cluster widget (temperature mode): the temperature is shown in a coloured frame next to the name, without the bar, with a thin line between the rows."
+    "version": "4.2142",
+    "last_changes": "Selector Switch (Compact option, Modern Dark theme): the level buttons share the full width of the block and show the name of the level next to the icon when the block is wide enough."
 }

@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2142 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Selector Switch (Compact option, Modern Dark theme): the level buttons share the full width of the block and show the name of the level next to the icon when the block is wide enough.
+
 v4.2139 (21-12-2026)
 ----------------------
 
