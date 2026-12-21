@@ -6427,7 +6427,7 @@ test('Cluster switch can be resized via a switchScale field next to the Row type
   // the same way so a bigger switch doesn't crowd its neighbour.
   assert.match(
     css,
-    /font-size: calc\(0\.9em \* var\(--cluster-switch-scale, 1\)\);/
+    /font-size: calc\(1em \* var\(--cluster-switch-scale, 1\)\);/
   );
   assert.match(css, /gap: calc\(8px \* var\(--cluster-switch-scale, 1\)\);/);
 

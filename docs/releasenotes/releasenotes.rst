@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2137 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Cluster widget: the On/Off buttons are wider and taller.
+
 v4.2136 (21-12-2026)
 ----------------------
 

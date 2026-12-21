@@ -5159,13 +5159,13 @@ img.icon {
    fallback) scales the text, so the setting keeps its effect. */
 .cluster-row-switch {
   flex: 0 0 auto;
-  min-width: 3.6em;
-  padding: 1px 12px;
+  min-width: 5em;
+  padding: 6px 18px;
   border: 1px solid var(--main-border, #5b6678);
-  border-radius: 12px;
+  border-radius: 16px;
   background: transparent;
   color: var(--text-muted);
-  font-size: calc(0.9em * var(--cluster-switch-scale, 1));
+  font-size: calc(1em * var(--cluster-switch-scale, 1));
   line-height: 1.3;
   text-align: center;
   cursor: pointer;
