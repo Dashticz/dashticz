@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2128 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon/Thermostat widget: the information values (floor temperature, status, ...) now sit next to each other as blocks with a large value and the caption below it, and the setpoint row has large rounded - and + buttons around the setpoint.
+
 v4.2127 (21-12-2026)
 ----------------------
 

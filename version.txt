@@ -1,4 +1,4 @@
 {
-    "version": "4.2127",
-    "last_changes": "Mower widget: new layout with the state on top, an information row with location and battery (battery icon with percentage) and larger rounded buttons with an icon; the state shows a colored dot."
+    "version": "4.2128",
+    "last_changes": "Toon/Thermostat widget: the information values (floor temperature, status, ...) now sit next to each other as blocks with a large value and the caption below it, and the setpoint row has large rounded - and + buttons around the setpoint."
 }
