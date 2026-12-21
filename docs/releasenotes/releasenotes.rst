@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2149 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Cluster widget: the On/Off text in the row buttons is shown in capitals.
+
 v4.2148 (21-12-2026)
 ----------------------
 

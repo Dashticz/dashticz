@@ -1,4 +1,4 @@
 {
-    "version": "4.2148",
-    "last_changes": "Modern Dark theme: fix the dimmer slider that was not visible (it was positioned against the text column instead of the block) and show the state frame below the name, right aligned."
+    "version": "4.2149",
+    "last_changes": "Cluster widget: the On/Off text in the row buttons is shown in capitals."
 }

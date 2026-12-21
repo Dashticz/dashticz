@@ -5156,6 +5156,7 @@ img.icon {
   font-size: calc(1em * var(--cluster-switch-scale, 1));
   line-height: 1.3;
   text-align: center;
+  text-transform: uppercase;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }

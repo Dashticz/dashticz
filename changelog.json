@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2149": "Cluster widget: the On/Off text in the row buttons is shown in capitals.",
     "4.2148": "Modern Dark theme: fix the dimmer slider that was not visible (it was positioned against the text column instead of the block) and show the state frame below the name, right aligned.",
     "4.2147": "Modern Dark theme: the slider of a dimmer is fixed to the bottom of the block over the full width, with a smaller handle, so it stays visible in a low block.",
     "4.2146": "Modern Dark theme: the state of a switch or dimmer is shown as framed text (Aan green, Uit grey). A dimmer shows its level in the frame and has its slider at the bottom of the block, under the state.",
