@@ -143,6 +143,8 @@
     "fullykiosk_charging_row": "Angeschlossen",
     "fullykiosk_on": "An",
     "fullykiosk_off": "Aus",
+    "cluster_on": "Ein",
+    "cluster_off": "Aus",
     "fullykiosk_screen": "Bildschirm",
     "fullykiosk_screensaver": "Bildschirmschoner",
     "fullykiosk_motion": "Bewegungssensor",

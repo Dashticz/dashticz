@@ -180,6 +180,8 @@
     "fullykiosk_charging_row": "Aangesloten",
     "fullykiosk_on": "Aan",
     "fullykiosk_off": "Uit",
+    "cluster_on": "Aan",
+    "cluster_off": "Uit",
     "fullykiosk_screen": "Scherm",
     "fullykiosk_screensaver": "Screensaver",
     "fullykiosk_motion": "Bewegingssensor",

@@ -184,6 +184,8 @@
     "fullykiosk_charging_row": "Branché",
     "fullykiosk_on": "Marche",
     "fullykiosk_off": "Arrêt",
+    "cluster_on": "Marche",
+    "cluster_off": "Arrêt",
     "fullykiosk_screen": "Écran",
     "fullykiosk_screensaver": "Économiseur d'écran",
     "fullykiosk_motion": "Détecteur de mouvement",

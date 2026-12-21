@@ -184,6 +184,8 @@
     "fullykiosk_charging_row": "Plugged in",
     "fullykiosk_on": "On",
     "fullykiosk_off": "Off",
+    "cluster_on": "On",
+    "cluster_off": "Off",
     "fullykiosk_screen": "Screen",
     "fullykiosk_screensaver": "Screensaver",
     "fullykiosk_motion": "Motion sensor",

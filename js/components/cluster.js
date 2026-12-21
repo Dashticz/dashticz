@@ -237,14 +237,15 @@ var DT_cluster = (function () {
       (usage
         ? '<span class="cluster-row-usage">' + esc(usage) + '</span>'
         : '') +
-      '<label class="cluster-row-switch">' +
-      '<input type="checkbox" class="cluster-row-checkbox" name="cluster-row-state"' +
-      (status === 'on' ? ' checked' : '') +
-      '>' +
-      '<span class="cluster-row-track">' +
-      '<span class="cluster-row-thumb"></span>' +
-      '</span>' +
-      '</label>' +
+      '<button type="button" class="cluster-row-switch" aria-pressed="' +
+      (status === 'on') +
+      '">' +
+      esc(
+        status === 'on'
+          ? DT_function.t('cluster_on', 'On')
+          : DT_function.t('cluster_off', 'Off')
+      ) +
+      '</button>' +
       '</div>'
     );
   }
