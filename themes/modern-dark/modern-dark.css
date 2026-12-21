@@ -436,45 +436,38 @@
 }
 
 .transbg.mh:has(.dimmer-state) {
-  display: grid;
-  grid-template-columns: var(--icon-column-width, 45px) minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr;
-  column-gap: 8px;
+  position: relative;
 }
 
-.transbg.mh:has(.dimmer-state) > .col-icon {
-  grid-column: 1;
-  grid-row: 1 / 3;
-  width: auto !important;
-}
-
-/* The name and the state stand right of the icon; the slider gets the full
-   width of the block at the bottom. */
-.transbg.mh:has(.dimmer-state) > .col-data {
-  display: contents;
-}
-
+/* The slider is fixed to the bottom edge and has the full width of the block
+   (under the icon too), so it stays visible whatever the height of the block;
+   the handle is smaller than the theme's, so it fits in the block. */
 .transbg.mh:has(.dimmer-state) .col-data > br {
   display: none;
 }
 
-.transbg.mh:has(.dimmer-state) .col-data > .title {
-  grid-column: 2;
-  grid-row: 1;
-  text-align: right;
-}
-
-.transbg.mh:has(.dimmer-state) .col-data > .dimmer-state {
-  grid-column: 2;
-  grid-row: 2;
-  justify-self: end;
-}
-
 .transbg.mh:has(.dimmer-state) .col-data > .rgbcontainer {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  align-self: end;
-  width: 100%;
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  width: auto;
+}
+
+.transbg.mh:has(.dimmer-state) .col-data > .rgbcontainer .slider {
+  margin-top: 0 !important;
+}
+
+.transbg.mh:has(.dimmer-state) .rgbcontainer .ui-slider-handle {
+  width: 16px !important;
+  height: 24px !important;
+  margin-top: -12px !important;
+}
+
+.transbg.mh:has(.dimmer-state) .col-data > .title,
+.transbg.mh:has(.dimmer-state) .col-data > .dimmer-state {
+  position: relative;
+  z-index: 1;
 }
 
 .col-icon .icon {

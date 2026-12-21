@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2147 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Modern Dark theme: the slider of a dimmer is fixed to the bottom of the block over the full width, with a smaller handle, so it stays visible in a low block.
+
 v4.2146 (21-12-2026)
 ----------------------
 

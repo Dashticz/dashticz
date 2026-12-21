@@ -1,4 +1,4 @@
 {
-    "version": "4.2146",
-    "last_changes": "Modern Dark theme: the state of a switch or dimmer is shown as framed text (Aan green, Uit grey). A dimmer shows its level in the frame and has its slider at the bottom of the block, under the state."
+    "version": "4.2147",
+    "last_changes": "Modern Dark theme: the slider of a dimmer is fixed to the bottom of the block over the full width, with a smaller handle, so it stays visible in a low block."
 }
