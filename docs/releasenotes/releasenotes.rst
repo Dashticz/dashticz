@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2139 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Cluster widget (temperature mode): the temperature is shown in a coloured frame next to the name, without the bar, with a thin line between the rows.
+
 v4.2138 (21-12-2026)
 ----------------------
 

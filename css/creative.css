@@ -5105,54 +5105,33 @@ img.icon {
   color: var(--text-muted);
 }
 
-/* Temperature and Other mode's own row value (js/components/cluster.js) - unlike
-   the usage span, this is the row's primary value (there is no toggle
-   next to it), so it keeps its own status color instead of the muted one
-   .cluster-row-usage uses for its secondary annotation. */
+/* Temperature and Other mode's own row value (js/components/cluster.js): the
+   row's primary value, shown in a framed pill. The colour is set per row for
+   temperatures (inline style), the frame follows it through currentColor. */
 .cluster-row-temp {
   flex: 0 0 auto;
+  min-width: 4.2em;
+  padding: 2px 12px;
+  border: 1px solid currentColor;
+  border-radius: 14px;
   white-space: nowrap;
+  text-align: center;
   font-size: var(--font-device-title);
   font-weight: 600;
   color: var(--text-status);
 }
 
-/* Temperature mode: name, a thin meter and the value on one line. The
-   fill is a blue-green-orange gradient stretched over the full track
-   (background-size is set per row), so a colour always means the same
-   temperature. */
-.cluster-row .cluster-row-title:has(+ .cluster-temp-bar) {
-  flex: 0 0 34%;
+.cluster-row-temp:empty {
+  display: none;
 }
 
-.cluster-temp-bar {
-  position: relative;
-  flex: 1 1 auto;
-  min-width: 30px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
+/* Rows with a value pill: a little more room and a thin line between rows. */
+.cluster-row:has(.cluster-row-temp) {
+  padding: 3px 0;
 }
 
-.cluster-temp-fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: 3px;
-  background-image: linear-gradient(
-    90deg,
-    #3a86d8 0%,
-    #4cc38a 40%,
-    #f0b840 70%,
-    #ee6a4a 100%
-  );
-}
-
-.cluster-temp-bar + .cluster-row-temp {
-  flex: 0 0 4.2em;
-  text-align: right;
+.cluster-row:has(.cluster-row-temp) + .cluster-row:has(.cluster-row-temp) {
+  border-top: 1px solid var(--main-border, rgba(128, 128, 128, 0.25));
 }
 
 /* The state of a row as framed text, like the charger state of the Fully

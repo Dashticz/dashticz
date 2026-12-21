@@ -1,4 +1,4 @@
 {
-    "version": "4.2138",
-    "last_changes": "Cluster widget: the On/Off buttons keep their larger size, but there is less space between the rows, so the rows fit in the tile without a scrollbar."
+    "version": "4.2139",
+    "last_changes": "Cluster widget (temperature mode): the temperature is shown in a coloured frame next to the name, without the bar, with a thin line between the rows."
 }
