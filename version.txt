@@ -1,4 +1,4 @@
 {
-    "version": "4.2137",
-    "last_changes": "Cluster widget: the On/Off buttons are wider and taller."
+    "version": "4.2138",
+    "last_changes": "Cluster widget: the On/Off buttons keep their larger size, but there is less space between the rows, so the rows fit in the tile without a scrollbar."
 }

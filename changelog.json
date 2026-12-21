@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2138": "Cluster widget: the On/Off buttons keep their larger size, but there is less space between the rows, so the rows fit in the tile without a scrollbar.",
     "4.2137": "Cluster widget: the On/Off buttons are wider and taller.",
     "4.2136": "Cluster widget: the switch of each row is shown as framed text (On/Off, green when on) like the Toon and Tablet tiles, with a little more room between the rows.",
     "4.2134": "Fully Kiosk (Tablet) widget: the next switch text is shortened to from xx % and until xx % (vanaf / tot in Dutch). The Battery caption is removed so the rest of the tile moves up.",

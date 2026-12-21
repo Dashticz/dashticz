@@ -2277,7 +2277,7 @@ h6.de-section-title .fas {
 .de-device-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0;
   max-height: 288px;
   overflow-y: auto;
   padding-right: 4px;
@@ -5043,7 +5043,7 @@ img.icon {
 .cluster-rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   padding: 4px 0;
 }
 
@@ -5058,11 +5058,13 @@ img.icon {
 
 /* Switch rows: a little more room and a thin line between the rows. */
 .cluster-row:has(.cluster-row-switch) {
-  padding: 4px 0;
+  padding: 3px 0;
 }
 
 .cluster-row:has(.cluster-row-switch) + .cluster-row:has(.cluster-row-switch) {
   border-top: 1px solid var(--main-border, rgba(128, 128, 128, 0.25));
+  /* The line takes 1px: keep the space above and below the button equal. */
+  padding-top: 2px;
 }
 
 .cluster-row-title {
