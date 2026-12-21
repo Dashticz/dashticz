@@ -46,6 +46,13 @@ var DT_mower = (function () {
   // widget object (a refresh, or a Domoticz update), which would lose it.
   var pressedTiles = {};
 
+  var ICON_LOCATION =
+    '<svg class="mower-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>';
+  var ICON_START =
+    '<svg class="mower-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
+  var ICON_PARK =
+    '<svg class="mower-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>';
+
   return {
     name: 'mower',
     canHandle: function (block) {
@@ -328,25 +335,45 @@ var DT_mower = (function () {
     var start = find(/^start/i);
     var park = find(/^parkuntilnextschedule$/i) || find(/^park/i);
     return [
-      start && { level: start[0], label: label('start', 'Start') },
-      park && { level: park[0], label: label('park', 'Park') },
+      start && {
+        level: start[0],
+        label: label('start', 'Start'),
+        kind: 'start',
+      },
+      park && { level: park[0], label: label('park', 'Park'), kind: 'park' },
     ].filter(Boolean);
   }
 
-  function pair(key, fallback, lines) {
+  // An information block: icon, the value and the caption below it.
+  function infoBlock(key, fallback, icon, lines) {
     return (
       '<div class="mower-pair mower-' +
       key +
-      '"><span class="mower-caption">' +
-      esc(label(key, fallback)) +
-      '</span><span class="mower-value">' +
+      '">' +
+      icon +
+      '<div class="mower-text"><span class="mower-value">' +
       lines
         .map(function (line) {
           return esc(line);
         })
         .join('<br>') +
-      '</span></div>'
+      '</span><span class="mower-caption">' +
+      esc(label(key, fallback)) +
+      '</span></div></div>'
     );
+  }
+
+  // The colour of the dot before the state text.
+  function stateClass(text) {
+    if (
+      /error|fatal|stuck|trapped|upside|lift|alarm|outside|off.?limits/i.test(
+        text
+      )
+    )
+      return ' mower-state-bad';
+    if (/mowing|cutting|leaving|returning|going/i.test(text))
+      return ' mower-state-active';
+    return '';
   }
 
   function render(me) {
@@ -357,25 +384,37 @@ var DT_mower = (function () {
     var $state = me.$mountPoint.find('.dt_state');
     var html = '';
     var buttons = '';
-    if (dev.state)
+    if (dev.state) {
+      var stateText = cleanText(dev.state.Data).join(' ') || '-';
       html +=
-        '<div class="mower-state">' +
-        esc(cleanText(dev.state.Data).join(' ') || '-') +
+        '<div class="mower-state' +
+        stateClass(stateText) +
+        '"><span class="mower-dot"></span>' +
+        esc(stateText) +
         '</div>';
-    // The battery line: caption, the bar, and the percentage.
+    }
+    // The information row: location and battery, each with an icon, the
+    // value and a caption.
+    var info = '';
     if (dev.location)
-      html += pair('location', 'Location', cleanText(dev.location.Data));
+      info += infoBlock(
+        'location',
+        'Location',
+        ICON_LOCATION,
+        cleanText(dev.location.Data)
+      );
     if (dev.battery) {
       var level = parseInt(dev.battery.BatteryLevel, 10);
-      html +=
-        '<div class="mower-pair mower-battery"><span class="mower-caption">' +
+      info +=
+        '<div class="mower-pair mower-battery"><div class="mower-bar"><span class="mower-bar-fill" style="width:' +
+        level +
+        '%"></span></div><div class="mower-text"><span class="mower-value">' +
+        level +
+        ' %</span><span class="mower-caption">' +
         esc(label('battery', 'Battery')) +
-        '</span><div class="mower-bar"><span class="mower-bar-fill" style="width:' +
-        level +
-        '%"></span></div><span class="mower-value">' +
-        level +
-        ' %</span></div>';
+        '</span></div></div>';
     }
+    if (info) html += '<div class="mower-info">' + info + '</div>';
     if (dev.run) {
       var on = /^on$/i.test(dev.run.Status || dev.run.Data);
       buttons +=
@@ -399,6 +438,7 @@ var DT_mower = (function () {
             '" data-act="action" data-level="' +
             item.level +
             '">' +
+            (item.kind === 'start' ? ICON_START : ICON_PARK) +
             esc(item.label) +
             '</button>'
           );

@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2127 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Mower widget: new layout with the state on top, an information row with location and battery (battery icon with percentage) and larger rounded buttons with an icon; the state shows a colored dot.
+
 v4.2126 (17-12-2026)
 ----------------------
 

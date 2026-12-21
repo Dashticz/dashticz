@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2127": "Mower widget: new layout with the state on top, an information row with location and battery (battery icon with percentage) and larger rounded buttons with an icon; the state shows a colored dot.",
     "4.2126": "Weather Info card: the text keeps its normal size on one row; texts that are too long for the tile are cut off with an ellipsis.",
     "4.2125": "Weather Info card: the content stays on one row and shrinks with the width of the tile, so everything stays visible.",
     "4.2124": "Weather Info card: the whole content of the tile is now centered horizontally.",

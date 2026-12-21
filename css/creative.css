@@ -9853,8 +9853,8 @@ canvas {
   opacity: 0.7;
 }
 
-/* Mower widget (js/components/mower.js): the state on top, then location,
-   next schedule, the mowing switch and the Start and Park buttons. */
+/* Mower widget (js/components/mower.js): the state on top, an information
+   row (location, battery) and the buttons. */
 .mower-block .dt_state {
   position: absolute;
   inset: 0;
@@ -9871,37 +9871,87 @@ canvas {
 .mower-widget {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .mower-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   font-size: calc(1.4em - 2pt);
-  text-align: center;
   font-weight: 600;
   line-height: 1.2;
 }
 
-.mower-pair {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 1em;
-  line-height: 1.2;
+.mower-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #8a93a6;
 }
 
-.mower-location {
-  margin-bottom: -4pt;
+.mower-state-active .mower-dot {
+  background: #3be08f;
+  box-shadow: 0 0 7px #3be08f;
+}
+
+.mower-state-bad .mower-dot {
+  background: #ff6b6b;
+  box-shadow: 0 0 7px #ff6b6b;
+}
+
+/* Two information blocks next to each other, separated by a line. */
+.mower-info {
+  display: flex;
+  align-items: center;
+  margin: 2px 0;
+}
+
+.mower-pair {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.15;
+}
+
+.mower-pair + .mower-pair {
+  border-left: 1px solid var(--main-border, #2f384d);
+  padding-left: 14px;
+}
+
+.mower-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #3a8dff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mower-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mower-value {
+  font-size: 1.15em;
+  font-weight: 700;
+  line-height: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mower-caption {
   opacity: 0.7;
-  font-size: 0.85em;
-}
-
-.mower-value {
-  text-align: right;
-  font-size: 1em;
-  line-height: inherit;
+  font-size: 0.75em;
 }
 
 .mower-actions {
@@ -9912,12 +9962,27 @@ canvas {
 
 .mower-btn {
   flex: 1 1 0;
-  padding: 5px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
   border: 1px solid var(--main-border, #5b6678);
-  border-radius: 8px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.08);
   color: inherit;
+  font-weight: 700;
   cursor: pointer;
+}
+
+.mower-btn-icon {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 .mower-btn.active {
@@ -9940,26 +10005,37 @@ canvas {
   box-shadow: 0 0 10px 2px var(--button-active);
 }
 
-.mower-battery {
-  align-items: center;
-}
-
-.mower-battery .mower-bar {
-  flex: 1 1 auto;
-  align-self: center;
-}
-
+/* The battery icon: the fill follows the battery level. */
 .mower-bar {
-  height: 6px;
+  flex: none;
+  position: relative;
+  width: 24px;
+  height: 12px;
+  padding: 1px;
+  box-sizing: border-box;
+  border: 2px solid #3be08f;
   border-radius: 3px;
-  background: var(--main-bg-dark, rgba(255, 255, 255, 0.2));
-  overflow: hidden;
+}
+
+.mower-bar::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 2px;
+  width: 2px;
+  height: 4px;
+  background: #3be08f;
 }
 
 .mower-bar-fill {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #c0fce1 0%, #059956 100%);
+  border-radius: 1px;
+  background: #3be08f;
+}
+
+.mower-battery .mower-value {
+  color: #3be08f;
 }
 
 .mower-empty {

@@ -751,7 +751,7 @@ test('Mower finds its devices by name and shows only Start and Park', () => {
   assert.equal(direct.run.Status, 'Off');
   assert.equal(
     JSON.stringify(mower.actionButtons(direct.actions)),
-    '[{"level":20,"label":"Start"},{"level":60,"label":"Park"}]'
+    '[{"level":20,"label":"Start","kind":"start"},{"level":60,"label":"Park","kind":"park"}]'
   );
   assert.match(direct.state.Data, /^Parked until .*11:00$/);
   assert.equal(
@@ -768,7 +768,7 @@ test('Mower finds its devices by name and shows only Start and Park', () => {
   );
   assert.equal(
     JSON.stringify(mower.actionButtons(found.actions)),
-    '[{"level":20,"label":"Start"},{"level":60,"label":"Park"}]'
+    '[{"level":20,"label":"Start","kind":"start"},{"level":60,"label":"Park","kind":"park"}]'
   );
   let html = '';
   const state = {
@@ -778,11 +778,14 @@ test('Mower finds its devices by name and shows only Start and Park', () => {
     },
   };
   mower.render({ $mountPoint: { find: () => state } });
-  assert.match(html, /mower-state">Parked until Tomorrow 11:00/);
+  assert.match(
+    html,
+    /mower-state"><span class="mower-dot"><\/span>Parked until Tomorrow 11:00/
+  );
   assert.match(html, /mower-value">80 %/);
   assert.match(html, /mower-bar-fill" style="width:80%/);
-  assert.match(html, /data-level="20">Start/);
-  assert.match(html, /data-level="60">Park/);
+  assert.match(html, /data-level="20"><svg.*<\/svg>Start/);
+  assert.match(html, /data-level="60"><svg.*<\/svg>Park/);
   assert.doesNotMatch(html, /Pause|Resume/);
   // A pressed button stays lit for 10 seconds, also when the tile is drawn
   // again with a new widget object.
