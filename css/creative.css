@@ -10057,9 +10057,11 @@ canvas {
 .mower-block .dt_state {
   position: absolute;
   inset: 0;
-  padding: 40px 10px 6px;
+  padding: 40px 10px 10px;
   overflow: hidden;
   font-size: calc(1em + 3pt);
+  display: flex;
+  flex-direction: column;
 }
 
 .mower-block .dt_content {
@@ -10069,8 +10071,10 @@ canvas {
 
 .mower-widget {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 6px;
+  min-height: 0;
 }
 
 .mower-state {
@@ -10105,7 +10109,10 @@ canvas {
 .mower-info {
   display: flex;
   align-items: center;
-  margin: 2px 0;
+  /* Auto margins: any spare height of the tile is shared above and below the
+     information, so the buttons stand at the bottom of the tile. */
+  margin: auto 0;
+  padding: 2px 0;
 }
 
 .mower-pair {
@@ -10156,7 +10163,7 @@ canvas {
 .mower-actions {
   display: flex;
   gap: 8px;
-  margin-top: 2px;
+  padding-top: 2px;
 }
 
 .mower-btn {
