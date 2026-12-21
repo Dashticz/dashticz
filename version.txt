@@ -1,4 +1,4 @@
 {
-    "version": "4.2142",
-    "last_changes": "Selector Switch (Compact option, Modern Dark theme): the level buttons share the full width of the block and show the name of the level next to the icon when the block is wide enough."
+    "version": "4.2143",
+    "last_changes": "Fully Kiosk (Tablet) widget: the extra options now stand directly under the charger state, beside the battery ring, in the order of the options that are switched on, and wrap when the line is full."
 }

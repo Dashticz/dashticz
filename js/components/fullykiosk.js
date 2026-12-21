@@ -409,9 +409,17 @@ var DT_fullykiosk = (function () {
       .find('.col-icon .icon')
       .toggleClass('on', charger === 'On')
       .toggleClass('off', charger === 'Off');
+    var chips = '';
+    var slider = '';
+    EXTRA_ROWS.forEach(function (row) {
+      if (!isOn(block['fullyshow' + row.key], false)) return;
+      if (row.key === 'brightness') slider = brightnessHtml(row, info);
+      else chips += chipHtml(row, info);
+    });
     var html = '<div class="fullykiosk-rows">';
     var showBattery = isOn(block.fullyshowbattery, true);
-    if (showBattery || switchIdx(block)) {
+    var grouped = showBattery || !!switchIdx(block);
+    if (grouped) {
       // The battery as a ring on the left; beside it the caption, the
       // percentage at which the charger is switched next and the state of
       // the charger. The charger itself is switched by clicking the tile.
@@ -455,16 +463,16 @@ var DT_fullykiosk = (function () {
         (showBattery ? ringHtml(level, mark, markLabel) : '') +
         '<div class="fullykiosk-ring-info">' +
         ringInfo +
+        (chips
+          ? '<div class="fullykiosk-chips fullykiosk-chips-beside">' +
+            chips +
+            '</div>'
+          : '') +
         '</div></div>';
     }
-    var chips = '';
-    var slider = '';
-    EXTRA_ROWS.forEach(function (row) {
-      if (!isOn(block['fullyshow' + row.key], false)) return;
-      if (row.key === 'brightness') slider = brightnessHtml(row, info);
-      else chips += chipHtml(row, info);
-    });
-    if (chips)
+    // A group with the ring has the chips beside the ring, right under the
+    // charger state; without the ring they come in a row of their own.
+    if (chips && !grouped)
       html +=
         '<div class="fullykiosk-row fullykiosk-chips">' + chips + '</div>';
     html += slider;

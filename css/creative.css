@@ -9445,9 +9445,15 @@ canvas {
 /* The extra options: framed text like the charger state beside the ring, a
    green frame and text when on. */
 .fullykiosk-chips {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+}
+
+/* Beside the ring the chips follow the charger state directly, in the order
+   of the options that are switched on; they wrap when the line is full. */
+.fullykiosk-chips-beside {
+  align-items: center;
 }
 
 .fullykiosk-block .fullykiosk-chip {

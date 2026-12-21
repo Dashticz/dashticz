@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2143 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Fully Kiosk (Tablet) widget: the extra options now stand directly under the charger state, beside the battery ring, in the order of the options that are switched on, and wrap when the line is full.
+
 v4.2142 (21-12-2026)
 ----------------------
 
