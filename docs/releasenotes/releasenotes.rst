@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2148 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Modern Dark theme: fix the dimmer slider that was not visible (it was positioned against the text column instead of the block) and show the state frame below the name, right aligned.
+
 v4.2147 (21-12-2026)
 ----------------------
 

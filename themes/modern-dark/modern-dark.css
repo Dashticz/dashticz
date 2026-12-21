@@ -432,7 +432,9 @@
 }
 
 .transbg .col-data .dimmer-state {
-  display: inline-block;
+  display: block;
+  width: fit-content;
+  margin-left: auto;
 }
 
 .transbg.mh:has(.dimmer-state) {
@@ -442,6 +444,10 @@
 /* The slider is fixed to the bottom edge and has the full width of the block
    (under the icon too), so it stays visible whatever the height of the block;
    the handle is smaller than the theme's, so it fits in the block. */
+.transbg.mh:has(.dimmer-state) .col-data {
+  position: static;
+}
+
 .transbg.mh:has(.dimmer-state) .col-data > br {
   display: none;
 }
