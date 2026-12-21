@@ -9952,6 +9952,15 @@ canvas {
   opacity: 0.7;
 }
 
+/* The program text ("No program scheduled") in a rounded frame like the
+   buttons. */
+.toon-program {
+  display: inline-block;
+  padding: 2px 12px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+}
+
 /* Mower widget (js/components/mower.js): the state on top, an information
    row (location, battery) and the buttons. */
 .mower-block .dt_state {

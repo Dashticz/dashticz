@@ -1,4 +1,4 @@
 {
-    "version": "4.2129",
-    "last_changes": "Toon/Thermostat widget: the floor temperature icon is aligned to the right edge of its cell, with the value and the text to the left of it."
+    "version": "4.2130",
+    "last_changes": "Toon/Thermostat widget: the program text (for example No program scheduled) is shown in a rounded frame like the buttons."
 }
