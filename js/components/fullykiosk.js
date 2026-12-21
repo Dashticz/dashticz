@@ -431,15 +431,10 @@ var DT_fullykiosk = (function () {
           '<span class="fullykiosk-ring-title fullykiosk-battery">' +
           esc(DT_function.t('fullykiosk_battery', 'Battery')) +
           '</span>';
-      if (mark !== null)
-        ringInfo +=
-          '<span class="fullykiosk-ring-next">' +
-          markLabel +
-          ' ' +
-          esc(mark + ' %') +
-          '</span>';
+      // The charger state and the next switch percentage on one line.
+      var line = '';
       if (switchIdx(block) && charger)
-        ringInfo +=
+        line +=
           '<span class="fullykiosk-ring-charger' +
           (charger === 'On' ? ' on' : '') +
           '">' +
@@ -451,6 +446,15 @@ var DT_fullykiosk = (function () {
               : DT_function.t('fullykiosk_off', 'Off')
           ) +
           '</span>';
+      if (mark !== null)
+        line +=
+          '<span class="fullykiosk-ring-next">' +
+          markLabel +
+          ' ' +
+          esc(mark + ' %') +
+          '</span>';
+      if (line)
+        ringInfo += '<div class="fullykiosk-ring-line">' + line + '</div>';
       html +=
         '<div class="fullykiosk-row fullykiosk-group fullykiosk-ring-group">' +
         (showBattery ? ringHtml(level, mark, markLabel) : '') +

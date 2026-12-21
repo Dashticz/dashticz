@@ -9429,8 +9429,8 @@ canvas {
 
 .fullykiosk-ring {
   flex: none;
-  width: 5.6em;
-  height: 5.6em;
+  width: 4.6em;
+  height: 4.6em;
 }
 
 .fullykiosk-ring-track,
@@ -9474,12 +9474,19 @@ canvas {
   font-size: 1.2em;
 }
 
+.fullykiosk-ring-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
 .fullykiosk-ring-next {
+  white-space: nowrap;
   opacity: 0.7;
 }
 
 .fullykiosk-ring-charger {
-  align-self: flex-start;
   padding: 1px 10px;
   border: 1px solid var(--main-border, #5b6678);
   border-radius: 12px;

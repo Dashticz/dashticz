@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2133 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Fully Kiosk (Tablet) widget: the next switch percentage now stands on one line right next to the charger state, and the battery ring is a bit smaller so the tile gets lower.
+
 v4.2132 (21-12-2026)
 ----------------------
 

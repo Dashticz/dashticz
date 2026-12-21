@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2133": "Fully Kiosk (Tablet) widget: the next switch percentage now stands on one line right next to the charger state, and the battery ring is a bit smaller so the tile gets lower.",
     "4.2132": "Fully Kiosk (Tablet) widget: the battery is shown as a ring with the caption, the percentage at which the charger is switched next and the charger state beside it; the extra options you switch on are framed texts in an even grid below it, and the brightness is a green bar like the battery bar; they make the tile grow.",
     "4.2131": "Toon/Thermostat widget: the tile icon is shown active by default and is no longer dimmed when the thermostat is idle (setting toondim: true brings the dimming back).",
     "4.2130": "Toon/Thermostat widget: the program text (for example No program scheduled) is shown in a rounded frame like the buttons.",

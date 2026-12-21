@@ -1,4 +1,4 @@
 {
-    "version": "4.2132",
-    "last_changes": "Fully Kiosk (Tablet) widget: the battery is shown as a ring with the caption, the percentage at which the charger is switched next and the charger state beside it; the extra options you switch on are framed texts in an even grid below it, and the brightness is a green bar like the battery bar; they make the tile grow."
+    "version": "4.2133",
+    "last_changes": "Fully Kiosk (Tablet) widget: the next switch percentage now stands on one line right next to the charger state, and the battery ring is a bit smaller so the tile gets lower."
 }
