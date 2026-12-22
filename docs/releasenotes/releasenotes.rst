@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2150 (22-12-2026)
+----------------------
+
+* **Code**
+
+Dependencies: update @babel/core, @playwright/test, @types/node, eslint and prettier (dev dependencies, minor and patch updates).
+
 v4.2149 (21-12-2026)
 ----------------------
 

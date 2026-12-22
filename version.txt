@@ -1,4 +1,4 @@
 {
-    "version": "4.2149",
-    "last_changes": "Cluster widget: the On/Off text in the row buttons is shown in capitals."
+    "version": "4.2150",
+    "last_changes": "Dependencies: update @babel/core, @playwright/test, @types/node, eslint and prettier (dev dependencies, minor and patch updates)."
 }
