@@ -9786,7 +9786,8 @@ var DashticzDeviceEditor = (function () {
     idPart: 'weatherinfo',
     labelPrefix: 'weatherinfo_block_',
     fieldClass: 'de-weatherinfo-field',
-    saveOrder: 'lat lon pollminutes language icons parts showrainfall fontsize',
+    saveOrder:
+      'lat lon pollminutes language layout icons parts showrainfall fontsize',
     settings: [
       { key: 'lat', type: 'text', def: '', max: 12 },
       { key: 'lon', type: 'text', def: '', max: 12 },
@@ -9799,6 +9800,17 @@ var DashticzDeviceEditor = (function () {
           return [
             ['nl', 'Nederlands'],
             ['en', 'English'],
+          ];
+        },
+      },
+      {
+        key: 'layout',
+        type: 'select',
+        def: 'card',
+        options: function (t) {
+          return [
+            ['card', t.weatherinfo_block_layout_card],
+            ['classic', t.weatherinfo_block_layout_classic],
           ];
         },
       },

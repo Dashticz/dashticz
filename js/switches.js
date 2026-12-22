@@ -208,7 +208,11 @@ function toggleItem(block, currentState) {
 
   $div.find('.icon').removeClass(currentState);
   $div.find('.icon').addClass(newState);
-  $div.find('.state').html(language.switches['state_' + newState]);
+  $div
+    .find('.state')
+    .removeClass(currentState)
+    .addClass(newState)
+    .html(language.switches['state_' + newState]);
 
   return newState.charAt(0).toUpperCase() + newState.slice(1);
 }
@@ -272,7 +276,11 @@ function slideDevice(block, status) {
       .addClass('fa-toggle-on')
       .removeClass('fa-toggle-off');
   }
-  $div.find('.state').html(language.switches.state_on);
+  $div
+    .find('.state')
+    .removeClass('off')
+    .addClass('on')
+    .html(language.switches.state_on);
 
   reqSlideDevice(block.idx, status).then(
     function () {
@@ -383,11 +391,29 @@ function getDimmerBlock(block, buttonimg) {
       'data-light="' + device['idx'] + '" '
     );
   html += '<div class="col-xs-10 swiper-no-swiping col-data">';
+  var showData =
+    typeof block['hide_data'] == 'undefined' || block['hide_data'] == false;
   html += '<strong class="title">' + title;
-  if (typeof block['hide_data'] == 'undefined' || block['hide_data'] == false) {
-    html += ' ' + device['Level'] + '%';
+  // The level stays in the title; a theme that shows the state as a framed
+  // text (.state-pill) hides this .dimmer-level and shows the level there.
+  if (showData) {
+    html += '<span class="dimmer-level"> ' + device['Level'] + '%</span>';
   }
   html += '</strong>';
+  if (showData) {
+    var dimmerOn = getIconStatusClass(device['Status']) === 'on';
+    html +=
+      '<span class="state state-pill dimmer-state ' +
+      (dimmerOn ? 'on' : 'off') +
+      '">' +
+      (dimmerOn
+        ? choose(block.textOn, language.switches.state_on)
+        : choose(block.textOff, language.switches.state_off)) +
+      (dimmerOn
+        ? '<span class="state-level"> \u00b7 ' + device['Level'] + '%</span>'
+        : '') +
+      '</span>';
+  }
   if (showUpdateInformation(block)) {
     html +=
       ' &nbsp; <span class="lastupdate">' +

@@ -1,29 +1,126 @@
-/* PostNL widget (js/components/postnl.js): own layout fixes on top of the
-   theme's .postnl-* rules in css/creative.css. The list is one centered
-   column that is as wide as its widest line, so the icons stand in one
-   vertical line instead of moving with the length of each text. */
-.postnl-block .postnl-rows {
-  align-self: center;
-  max-width: 100%;
-  /* 3px less than the theme's 10px between the lines */
-  gap: 7px;
+/* PostNL widget (js/components/postnl.js): own layout on top of the theme's
+   .postnl-* rules in css/creative.css. The list is a grid with one line per
+   parcel and a column per kind of cell (icon, sender, status, time, date),
+   so everything stands in line whatever the length of the texts. The rows
+   have no fixed height: any number of parcels fits, the tile scrolls. */
+.postnl-block .postnl-rows:not(.postnl-error) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: stretch;
+  align-self: stretch;
+  column-gap: 0;
+  row-gap: 0;
+  padding: 2px 8px;
 }
 
 .postnl-block .postnl-row {
-  justify-content: flex-start;
+  display: contents;
+}
+
+.postnl-block .postnl-row > * {
+  display: flex;
+  align-items: center;
+  padding: 6px 0 6px 12px;
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
+  white-space: nowrap;
 }
 
 .postnl-block .postnl-icon {
-  display: flex;
-  align-items: center;
   justify-content: center;
-  align-self: center;
+  padding-left: 0;
+}
+
+.postnl-block .postnl-row:first-child > * {
+  border-top: 0;
 }
 
 .postnl-block .postnl-row-text {
-  text-align: left;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.postnl-block .postnl-row-text > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.postnl-block .postnl-carrier-cell:empty {
+  padding-left: 0;
+}
+
+/* Carrier, status and date each in a rounded frame, like the other tiles.
+   The frame follows the text colour, so a colour set in the settings
+   colours the frame as well. */
+.postnl-block .postnl-carrier,
+.postnl-block .postnl-status,
+.postnl-block .postnl-when {
+  padding: 2px 12px;
+  border: 1px solid currentColor;
+  border-radius: 14px;
+  font-size: 0.9em;
+  line-height: 1.3;
+}
+
+.postnl-block .postnl-carrier:not([style]) {
+  color: var(--text-muted, #8a8a8a);
+  border-color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.postnl-block .postnl-status:not([style]) {
+  color: var(--postnl-tone);
+}
+
+.postnl-block .postnl-row {
+  --postnl-tone: #ffb300;
+}
+
+.postnl-block .postnl-row-out {
+  --postnl-tone: #6ea8ff;
+}
+
+.postnl-block .postnl-row-delivered {
+  --postnl-tone: #3ddc97;
+}
+
+.postnl-block .postnl-when-cell {
+  justify-content: flex-end;
+}
+
+/* Date and time in one frame, in the tone of the status: amber on its way,
+   green delivered, blue sent. */
+.postnl-block .postnl-when {
+  border-color: color-mix(in srgb, var(--postnl-tone) 70%, transparent);
+  background: color-mix(in srgb, var(--postnl-tone) 16%, transparent);
+  color: var(--postnl-tone);
+  font-weight: 600;
 }
 
 .postnl-block .postnl-error {
   text-align: center;
+}
+
+/* A narrow tile drops the status column, a very narrow one the carrier too,
+   so the sender keeps its room. */
+.postnl-block .dt_state {
+  container-type: inline-size;
+}
+
+@container (max-width: 420px) {
+  .postnl-block .postnl-rows:not(.postnl-error) {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .postnl-block .postnl-status-cell {
+    display: none;
+  }
+}
+
+@container (max-width: 360px) {
+  .postnl-block .postnl-rows:not(.postnl-error) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .postnl-block .postnl-carrier-cell {
+    display: none;
+  }
 }

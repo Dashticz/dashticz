@@ -150,10 +150,8 @@ var DT_cluster = (function () {
     );
   }
 
-  // Temperature rows show name, a thin meter and the value on one line. The
-  // meter fills from the left up to the current reading on a fixed
-  // blue-green-orange scale of 0-30 degrees Celsius (32-86 for Fahrenheit);
-  // colours step with the temperature in Celsius.
+  // Temperature rows show the name and the value in a framed pill, coloured
+  // by the temperature (in Celsius).
   function tempCelsius(value) {
     return _TEMP_SYMBOL === '\u00b0F' ? ((value - 32) * 5) / 9 : value;
   }
@@ -174,7 +172,6 @@ var DT_cluster = (function () {
     var hasTemp = typeof device.Temp === 'number';
     var reading = hasTemp ? device.Temp.toFixed(1) + _TEMP_SYMBOL : '';
     var celsius = hasTemp ? tempCelsius(device.Temp) : 0;
-    var pct = Math.max(0, Math.min(1, celsius / 30)) * 100;
     return (
       '<div class="cluster-row" data-idx="' +
       idx +
@@ -182,15 +179,6 @@ var DT_cluster = (function () {
       icon +
       '<span class="cluster-row-title">' +
       esc(title) +
-      '</span>' +
-      '<span class="cluster-temp-bar">' +
-      (hasTemp
-        ? '<span class="cluster-temp-fill" style="width:' +
-          pct.toFixed(1) +
-          '%;background-size:' +
-          (pct > 0 ? (10000 / pct).toFixed(1) : 100) +
-          '% 100%"></span>'
-        : '') +
       '</span>' +
       '<span class="cluster-row-temp" style="color:' +
       tempColor(celsius) +
@@ -237,14 +225,15 @@ var DT_cluster = (function () {
       (usage
         ? '<span class="cluster-row-usage">' + esc(usage) + '</span>'
         : '') +
-      '<label class="cluster-row-switch">' +
-      '<input type="checkbox" class="cluster-row-checkbox" name="cluster-row-state"' +
-      (status === 'on' ? ' checked' : '') +
-      '>' +
-      '<span class="cluster-row-track">' +
-      '<span class="cluster-row-thumb"></span>' +
-      '</span>' +
-      '</label>' +
+      '<button type="button" class="cluster-row-switch" aria-pressed="' +
+      (status === 'on') +
+      '">' +
+      esc(
+        status === 'on'
+          ? DT_function.t('cluster_on', 'On')
+          : DT_function.t('cluster_off', 'Off')
+      ) +
+      '</button>' +
       '</div>'
     );
   }
