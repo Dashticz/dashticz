@@ -1,6 +1,256 @@
 Release Notes
 =============
 
+v4.2155 (24-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Weather: blocks work again after the shared request change in 4.2154.
+
+v4.2154 (24-12-2026)
+----------------------
+
+* **Fixes**
+
+  * A second block for the same device now also triggers its on/off actions (sound, message, popup, slide).
+  * Switch commands are no longer refused while the websocket reconnects.
+  * A failed OAuth token refresh is retried after a minute.
+  * FlipClock: the timer is stopped when the block is removed.
+  * Fullscreen icon: one click handler, however often the icon is built.
+
+* **Code**
+
+  * Device Rules: the editor wrapper no longer retries every 5 seconds forever.
+  * Weather: blocks with the same location and provider share one request.
+  * Fewer DOM queries per device update.
+
+v4.2153 (24-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Graph: ``gradients`` works again with Chart.js 4, and the ``interval`` option is applied.
+  * Dial: ``DT_dial.make`` is available again, so an on/off dial or an Evohome dial redraws directly after a command.
+  * Sonarr: the list keeps refreshing, also after a failed request.
+  * Garbage and XMLTV TV guide: a failed refresh keeps the old data on screen instead of showing Loading.
+  * iCal bridge: a calendar that is not valid UTF-8 no longer gives an empty reply.
+  * Battery level icon, Evohome hot water hold and the public transport destination filter.
+
+* **Code**
+
+  * LMS and Garbage config helpers watch the DOM instead of polling every 500 ms.
+
+v4.2152 (24-12-2026)
+----------------------
+
+* **Code**
+
+Dependencies: update postcss-selector-parser to 7.2.1 (dev dependency, lock file only).
+
+v4.2151 (24-12-2026)
+----------------------
+
+* **Fixes**
+
+Review fixes for the restyle: the Toon/Thermostat setting Dim the icon (toondim) can now be set in the device editor, the dimmer state frame is hidden in all themes except those that style it, the Tablet battery ring and the Cluster button are better announced by screen readers, the status colours are CSS variables (--status-on and others) and the ring animation respects reduced motion.
+
+v4.2150 (22-12-2026)
+----------------------
+
+* **Code**
+
+Dependencies: update @babel/core, @playwright/test, @types/node, eslint and prettier (dev dependencies, minor and patch updates).
+
+v4.2149 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Cluster widget: the On/Off text in the row buttons is shown in capitals.
+
+v4.2148 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Modern Dark theme: fix the dimmer slider that was not visible (it was positioned against the text column instead of the block) and show the state frame below the name, right aligned.
+
+v4.2147 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Modern Dark theme: the slider of a dimmer is fixed to the bottom of the block over the full width, with a smaller handle, so it stays visible in a low block.
+
+v4.2146 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Modern Dark theme: the state of a switch or dimmer is shown as framed text (Aan green, Uit grey). A dimmer shows its level in the frame and has its slider at the bottom of the block, under the state.
+
+v4.2145 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Husqvarna widget: the buttons stand at the bottom of the tile and the spare height is shared around the information row, so there is no empty space below the buttons.
+
+v4.2144 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Parcel Tracker widget: the carrier and the status are shown in a rounded frame, like the date, with the carrier frame in a muted colour and the status frame in the colour of the status.
+
+v4.2143 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Fully Kiosk (Tablet) widget: the extra options now stand directly under the charger state, beside the battery ring, in the order of the options that are switched on, and wrap when the line is full.
+
+v4.2142 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Selector Switch (Compact option, Modern Dark theme): the level buttons share the full width of the block and show the name of the level next to the icon when the block is wide enough.
+
+v4.2139 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Cluster widget (temperature mode): the temperature is shown in a coloured frame next to the name, without the bar, with a thin line between the rows.
+
+v4.2138 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Cluster widget: the On/Off buttons keep their larger size, but there is less space between the rows, so the rows fit in the tile without a scrollbar.
+
+v4.2137 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Cluster widget: the On/Off buttons are wider and taller.
+
+v4.2136 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Cluster widget: the switch of each row is shown as framed text (On/Off, green when on) like the Toon and Tablet tiles, with a little more room between the rows.
+
+v4.2134 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Fully Kiosk (Tablet) widget: the next switch text is shortened to from xx % and until xx % (vanaf / tot in Dutch). The Battery caption is removed so the rest of the tile moves up.
+
+v4.2133 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Fully Kiosk (Tablet) widget: the next switch percentage now stands on one line right next to the charger state, and the battery ring is a bit smaller so the tile gets lower.
+
+v4.2132 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Fully Kiosk (Tablet) widget: the battery is shown as a ring with the caption, the percentage at which the charger is switched next and the charger state beside it; the extra options you switch on are framed texts in an even grid below it, and the brightness is a green bar like the battery bar; they make the tile grow.
+
+v4.2131 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon/Thermostat widget: the tile icon is shown active by default and is no longer dimmed when the thermostat is idle (setting toondim: true brings the dimming back).
+
+v4.2130 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon/Thermostat widget: the program text (for example No program scheduled) is shown in a rounded frame like the buttons.
+
+v4.2129 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon/Thermostat widget: the floor temperature icon is aligned to the right edge of its cell, with the value and the text to the left of it.
+
+v4.2128 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Toon/Thermostat widget: the information values (floor temperature, status, ...) now sit next to each other as blocks with a large value and the caption below it, and the setpoint row has large rounded - and + buttons around the setpoint.
+
+v4.2127 (21-12-2026)
+----------------------
+
+* **Enhancements**
+
+Mower widget: new layout with the state on top, an information row with location and battery (battery icon with percentage) and larger rounded buttons with an icon; the state shows a colored dot.
+
+v4.2126 (17-12-2026)
+----------------------
+
+* **Enhancements**
+
+Weather Info card: the text keeps its normal size on one row; texts that are too long for the tile are cut off with an ellipsis.
+
+v4.2125 (17-12-2026)
+----------------------
+
+* **Enhancements**
+
+Weather Info card: the content stays on one row and shrinks with the width of the tile, so everything stays visible.
+
+v4.2124 (17-12-2026)
+----------------------
+
+* **Enhancements**
+
+Weather Info card: the whole content of the tile is now centered horizontally.
+
+v4.2123 (17-12-2026)
+----------------------
+
+* **Enhancements**
+
+Weather Info card: the rain forecast sits right next to the description and the wind, with the bars on the first line and the status text on the second line, level with the wind; when it stays dry only the droplet and the status text are shown there.
+
+v4.2122 (13-12-2026)
+----------------------
+
+* **Enhancements**
+
+Weather Info: when no rain is expected the card shows only the droplet and the status text, without the timeline.
+
+v4.2121 (13-12-2026)
+----------------------
+
+* **Enhancements**
+
+Parcel Tracker: new column layout, one line per parcel with the icon, sender, carrier, status, time and date each in its own column, so any number of parcels stays in line and compact. The carrier and the status have their own color settings. On a narrow tile the status column is left out.
+
+v4.2120 (13-12-2026)
+----------------------
+
+* **Enhancements**
+
+Weather Info: new default card layout with the temperature and icon on the left and the rain forecast of the next two hours as small bars on the right, or a droplet and the status text when it stays dry. The previous one-row text is kept as layout Classic (setting Layout, wilayout).
+
 v4.2119 (13-12-2026)
 ----------------------
 

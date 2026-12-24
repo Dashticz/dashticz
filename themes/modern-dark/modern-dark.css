@@ -402,6 +402,80 @@
   color: var(--text-status) !important;
 }
 
+/* The state of a switch or dimmer as framed text: a green frame and text when
+   on, grey when off. A dimmer shows its level in the frame (so not behind its
+   name) and has its slider at the bottom of the block, under the state. */
+.transbg .col-data .state-pill {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 1px 12px;
+  border: 1px solid currentColor;
+  border-radius: 14px;
+  font-size: calc(var(--font-small, 18px) * 0.8) !important;
+  line-height: 1.3;
+}
+
+.transbg .col-data .state-pill.on {
+  color: var(--status-on, #2ecc71) !important;
+}
+
+.transbg .col-data .state-pill.off {
+  color: var(--status-off, rgb(143, 160, 189)) !important;
+}
+
+.transbg .col-data .state-pill.mixed {
+  color: var(--status-mixed, #f0b840) !important;
+}
+
+.transbg .col-data .dimmer-level {
+  display: none;
+}
+
+.transbg .col-data .dimmer-state {
+  display: block;
+  width: fit-content;
+  margin-left: auto;
+}
+
+.transbg.mh:has(.dimmer-state) {
+  position: relative;
+}
+
+/* The slider is fixed to the bottom edge and has the full width of the block
+   (under the icon too), so it stays visible whatever the height of the block;
+   the handle is smaller than the theme's, so it fits in the block. */
+.transbg.mh:has(.dimmer-state) .col-data {
+  position: static;
+}
+
+.transbg.mh:has(.dimmer-state) .col-data > br {
+  display: none;
+}
+
+.transbg.mh:has(.dimmer-state) .col-data > .rgbcontainer {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  width: auto;
+}
+
+.transbg.mh:has(.dimmer-state) .col-data > .rgbcontainer .slider {
+  margin-top: 0 !important;
+}
+
+.transbg.mh:has(.dimmer-state) .rgbcontainer .ui-slider-handle {
+  width: 16px !important;
+  height: 24px !important;
+  margin-top: -12px !important;
+}
+
+.transbg.mh:has(.dimmer-state) .col-data > .title,
+.transbg.mh:has(.dimmer-state) .col-data > .dimmer-state {
+  position: relative;
+  z-index: 1;
+}
+
 .col-icon .icon {
   font-size: var(--icon-font-size, 40px) !important;
 }
@@ -638,6 +712,7 @@
 .transbg.mh.dt-selector-compact .selector-buttons {
   flex: 0 1 auto;
   flex-wrap: nowrap;
+  align-self: stretch;
   max-width: 100%;
   gap: var(--sc-gap);
   justify-content: flex-end;
@@ -664,13 +739,25 @@
   line-height: 1;
 }
 
+/* The buttons share the width of the block equally, so they are big enough to
+   tap, whatever the width of the block. */
 .transbg.mh.dt-selector-compact .selector-buttons .btn.dt-sc-icon {
-  flex: 0 1 var(--sc-btn-w);
-  width: var(--sc-btn-w);
+  flex: 1 1 0;
+  width: auto;
   min-width: 18px;
   padding: 0 !important;
   font-size: 0 !important;
   line-height: 0;
+}
+
+/* A block that is wide enough also shows the name of the level next to its
+   icon (Open / Half / Dicht); in a narrow block only the icons remain. */
+@container (min-width: 230px) {
+  .transbg.mh.dt-selector-compact .selector-buttons .btn.dt-sc-icon {
+    gap: 6px;
+    font-size: var(--sc-text-size) !important;
+    line-height: 1;
+  }
 }
 
 .transbg.mh.dt-selector-compact .selector-buttons .btn > i {

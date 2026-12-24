@@ -77,6 +77,8 @@ follow the state of the status device (or else the power switch or the heating
 state): set ``imageOn`` and ``imageOff`` (a file in the img folder, for example
 ``custom/stove.png``) or ``iconOn`` and ``iconOff`` (an icon class). The state
 is off when the status is ``Off``, ``idle``, ``standby`` or ``stopped``.
+The tile icon itself is always shown active; set ``toondim: true`` to dim it
+while the state is off.
 
 .. code-block:: javascript
 

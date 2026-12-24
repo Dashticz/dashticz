@@ -8,6 +8,10 @@ The Parcel Tracker widget (block type ``postnl``, formerly the PostNL widget; ``
 package, and a grey open box for a delivered package. Nothing is shown when
 there are no shipments.
 
+Each parcel is one line, with a column for the sender, the carrier (when you use more than one), the status,
+and the date with the time (window) in one frame, so the lines stand in line whatever their number. On a
+narrow tile the status column is left out, on a very narrow tile the carrier too.
+
 PostNL has no public API. The widget logs in to your PostNL account server-side
 (``vendor/dashticz/postnl/index.php``), using the same unofficial login flow as
 the `domoticz_parcels <https://github.com/MadPatrick/domoticz_parcels>`_ plugin.
@@ -80,8 +84,8 @@ Settings
     - ``1``/``0``: Show delivered packages (on) or hide them (off). Default: 1
   * - postnl_iconstyle
     - ``fa``/``emoji``: Show Font Awesome icons or colorful emoji icons. Default: fa
-  * - postnl_date_color, postnl_time_color, postnl_text_color
-    - Hex color (e.g. ``#ffff00``) of the date, time and text part of each line. Default: theme color
+  * - postnl_date_color, postnl_time_color, postnl_text_color, postnl_carrier_color, postnl_status_color
+    - Hex color (e.g. ``#ffff00``) of the date, time, sender, carrier (PostNL, DHL, DPD) and status part of each line. The carrier and the status follow the text color when they have no color of their own. Default: theme color
   * - postnl_days
     - ``1..30``: Number of days a package (incoming or sent) stays visible after delivery. Default: 2
   * - postnl_pollminutes

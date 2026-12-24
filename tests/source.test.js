@@ -6068,7 +6068,7 @@ test('Cluster device picker offers On/Off and Dimmer switches, as plain toggles'
   );
 
   // js/components/cluster.js's switchRowHtml() only ever renders the
-  // toggle markup (.cluster-row-switch), never a brightness slider, for
+  // state button markup (.cluster-row-switch), never a brightness slider, for
   // every row regardless of the underlying device's own SwitchType.
   assert.doesNotMatch(cluster, /slider|dimmer/i);
 
@@ -6425,7 +6425,10 @@ test('Cluster switch can be resized via a switchScale field next to the Row type
   // .cluster-row-switch's own comment) so the switch renders at normal
   // size when unset, and the row's own gap to .cluster-row-usage scales
   // the same way so a bigger switch doesn't crowd its neighbour.
-  assert.match(css, /width: calc\(66px \* var\(--cluster-switch-scale, 1\)\);/);
+  assert.match(
+    css,
+    /font-size: calc\(1em \* var\(--cluster-switch-scale, 1\)\);/
+  );
   assert.match(css, /gap: calc\(8px \* var\(--cluster-switch-scale, 1\)\);/);
 
   // Server-side: must be a number within 0.3-3.
@@ -8412,22 +8415,40 @@ test('Fully Kiosk block renders its rows: switches in column 1, data in column 2
     targets: { start: 27, stop: 85 },
   };
   context.DT_fullykiosk.render(me);
-  assert.match(html, /fullykiosk-battery/);
+  assert.match(html, /fullykiosk-ring-track/);
   assert.match(html, /49 %/);
-  assert.match(html, /Charge from.*27 %/);
+  assert.match(html, /From.*27 %/);
   // Every row has the control column and the data column.
   const rows = html.match(/class="fullykiosk-row /g) || [];
-  // The battery and next switch rows are one group; no charger button.
-  assert.equal(rows.length, 5);
+  // The ring, next switch and charger state are one group; no charger button.
+  // The group (the buttons stand beside the ring) and the brightness row.
+  assert.equal(rows.length, 2);
   assert.match(html, /fullykiosk-group/);
-  assert.equal((html.match(/class="fullykiosk-control"/g) || []).length, 4);
-  assert.equal((html.match(/class="fullykiosk-data[ "]/g) || []).length, 6);
-  // The battery bar is green up to the level; a dot marks the next switch.
-  assert.match(html, /fullykiosk-bar-fill" style="width:49%/);
-  assert.match(html, /fullykiosk-bar-dot" style="left:27%/);
+  assert.match(
+    html,
+    /fullykiosk-ring-info">.*fullykiosk-chips fullykiosk-chips-beside">/
+  );
+  // Screen, plugged in (read only) and load URL are compact buttons.
+  assert.equal(
+    (html.match(/class="fullykiosk-btn fullykiosk-chip/g) || []).length,
+    3
+  );
+  assert.match(html, /fullykiosk-chip"[^>]*data-action="readonly"/);
+  // The screen is on, so its button is filled; the brightness shows 14 %.
+  assert.match(
+    html,
+    /fullykiosk-chip on" data-action="toggle" data-command="screen"/
+  );
+  assert.match(html, /fullykiosk-brightness-value">14 %/);
+  assert.match(html, /fullykiosk-ring"/);
+  assert.match(html, /fullykiosk-ring-charger">Charging: Off/);
+  assert.match(html, /fullykiosk-ring-next">From 27 %/);
+  // The ring is green up to the level; a tick marks the next switch.
+  assert.match(html, /fullykiosk-ring-fill"[^>]*stroke-dasharray="/);
+  assert.match(html, /49%<\/text>/);
+  assert.match(html, /fullykiosk-ring-tick"[^>]*rotate\(97\.2 /);
   assert.doesNotMatch(html, /data-action="charger"/);
-  assert.doesNotMatch(html, />Charging</);
-  assert.match(html, /Charge from/);
+  assert.match(html, /From/);
   // The brightness is a dimmer slider, without minus and plus buttons.
   assert.match(html, /type="range" class="fullykiosk-brightness-input"/);
   assert.doesNotMatch(html, /data-step|fa-minus|fa-plus/);
@@ -8437,7 +8458,10 @@ test('Fully Kiosk block renders its rows: switches in column 1, data in column 2
   // The battery row can be switched off.
   me.block.fullyshowbattery = false;
   context.DT_fullykiosk.render(me);
-  assert.doesNotMatch(html, /fullykiosk-battery/);
+  assert.doesNotMatch(html, /fullykiosk-ring-track/);
+  // Without the battery the next switch and charger state remain, no ring.
+  assert.match(html, /fullykiosk-ring-next/);
+  assert.doesNotMatch(html, /fullykiosk-ring"/);
 });
 
 function renderCarstatus(devices, block, now) {
@@ -8858,6 +8882,79 @@ function loadWeatherinfoModule(extra) {
   return context.DT_weatherinfo;
 }
 
+function loadPostnlModule() {
+  const context = {
+    language: { misc: { postnl_status_intransit: 'Onderweg' } },
+    settings: { postnl_iconstyle: 'emoji' },
+    Dashticz: { register: () => {} },
+    $: { extend: (...objects) => Object.assign({}, ...objects) },
+    moment: (value) => {
+      const date = new Date(value);
+      const two = (n) => String(n).padStart(2, '0');
+      return {
+        format: (fmt) =>
+          fmt === 'DD/MM'
+            ? two(date.getDate()) + '/' + two(date.getMonth() + 1)
+            : two(date.getHours()) + ':' + two(date.getMinutes()),
+        valueOf: () => date.getTime(),
+      };
+    },
+  };
+  vm.createContext(context);
+  vm.runInContext(
+    fs.readFileSync(path.join(root, 'js/dt_function.js'), 'utf8'),
+    context
+  );
+  vm.runInContext(
+    fs.readFileSync(path.join(root, 'js/components/postnl.js'), 'utf8'),
+    context
+  );
+  return context.DT_postnl;
+}
+
+test('Parcel Tracker renders one line per parcel with a cell per column', () => {
+  const postnl = loadPostnlModule();
+  const html = postnl.listHtml(
+    [
+      {
+        carrier: 'PostNL',
+        res: {
+          incoming: [
+            {
+              who: 'efarma.nl',
+              status: 'InTransit',
+              from: new Date(2026, 11, 14, 10, 30).toISOString(),
+              to: new Date(2026, 11, 14, 13, 0).toISOString(),
+            },
+          ],
+          sent: [{ who: 'Vinted', status: 'Open' }],
+        },
+      },
+    ],
+    true
+  );
+  assert.equal((html.match(/<div class="postnl-row/g) || []).length, 2);
+  assert.match(
+    html,
+    /postnl-row-text"><span class="postnl-text"[^>]*>efarma\.nl<\/span><\/span><span class="postnl-carrier-cell"><span[^>]*>PostNL</
+  );
+  assert.match(html, /postnl-status-cell"><span[^>]*>Onderweg</);
+  assert.match(
+    html,
+    /postnl-when-cell"><span class="postnl-when"><span class="postnl-date"[^>]*>14\/12<\/span> <span class="postnl-time"[^>]*>10:30-13:00</
+  );
+  // A line without a time or date keeps its (empty) cell for the grid.
+  assert.match(html, /postnl-when-cell"><\/span><\/div>/);
+  const css = fs.readFileSync(
+    path.join(root, 'js/components/postnl.css'),
+    'utf8'
+  );
+  assert.match(
+    css,
+    /grid-template-columns: auto minmax\(0, 1fr\) auto auto auto;/
+  );
+});
+
 test('Weather Info rain status follows the domoticz_weatherinfo plugin', () => {
   const wi = loadWeatherinfoModule();
   assert.equal(wi.canHandle({ wimode: 'forecast' }), true);
@@ -9063,7 +9160,12 @@ test('Weather Info block renders its rows and the optional rainfall row', () => 
   };
   const wi = loadWeatherinfoModule();
   const me = {
-    block: { wimode: 'forecast', wilanguage: 'en', wishowrainfall: true },
+    block: {
+      wimode: 'forecast',
+      wilanguage: 'en',
+      wilayout: 'classic',
+      wishowrainfall: true,
+    },
     $mountPoint: chain,
   };
   wi.render(me, {
@@ -9082,6 +9184,58 @@ test('Weather Info block renders its rows and the optional rainfall row', () => 
   assert.doesNotMatch(html, /weatherinfo-rainfall/);
   assert.match(html, /Dry for now/);
   assert.match(html, /weatherinfo-error[^>]*>Oops/);
+});
+
+test('Weather Info card layout shows rain bars, or the droplet when dry', () => {
+  const wi = loadWeatherinfoModule();
+  const block = { wimode: 'forecast', wilanguage: 'en' };
+  const weather = {
+    temperature: 8.4,
+    icon: 'b',
+    description: 'Half bewolkt',
+    windBft: 3,
+    windDirection: 225,
+    isDay: true,
+  };
+  const wet = wi.cardHtml(
+    {
+      weather,
+      rain: [
+        [0, '15:00'],
+        [0, '15:05'],
+        [0, '15:10'],
+        [0, '15:15'],
+        [120, '15:20'],
+      ],
+    },
+    block
+  );
+  assert.match(wet, /weatherinfo-temp">8\.4°/);
+  assert.match(
+    wet,
+    /weatherinfo-sub"><div>Partly cloudy<\/div><div>SW3<\/div>/
+  );
+  assert.equal((wet.match(/<i class="weatherinfo-bar/g) || []).length, 5);
+  assert.match(wet, /weatherinfo-bar-wet/);
+  // The bars stand above the status text.
+  assert.ok(
+    wet.indexOf('weatherinfo-timeline') < wet.indexOf('weatherinfo-status')
+  );
+  assert.match(
+    wet,
+    /weatherinfo-timeline"><span>now<\/span><div class="weatherinfo-bars">.*<\/span><\/div><\/div>/
+  );
+  assert.match(wet, /<span>15:20<\/span>/);
+  const dry = wi.cardHtml({ weather, rain: [[0, '15:00']] }, block);
+  assert.match(dry, /weatherinfo-dry/);
+  assert.match(dry, /weatherinfo-drop/);
+  assert.match(dry, /Dry for now/);
+  assert.doesNotMatch(dry, /weatherinfo-bar-wet/);
+  assert.match(dry, /weatherinfo-rain-dry/);
+  assert.doesNotMatch(dry, /weatherinfo-timeline|weatherinfo-bars/);
+  assert.equal(wi.cardHtml({}, block), '');
+  assert.equal(wi.barHeight(0), 5);
+  assert.equal(wi.barHeight(255), 100);
 });
 
 test('Weather Info is a repeatable Widgets card with its own settings table', () => {

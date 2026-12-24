@@ -1,6 +1,13 @@
 @import url('./helpers.css');
 
 :root {
+  /* Status colours of the framed state texts and the status dots; a theme can
+     override them. */
+  --status-on: #2ecc71;
+  --status-active: #3be08f;
+  --status-bad: #ff6b6b;
+  --status-mixed: #f0b840;
+  --status-off: rgb(143, 160, 189);
   --main-bg: rgba(0, 0, 0, 0.2);
   --main-bg-dark: rgba(0, 0, 0, 0.5);
   --main-bg-strong: rgba(0, 0, 0, 0.8);
@@ -2277,7 +2284,7 @@ h6.de-section-title .fas {
 .de-device-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0;
   max-height: 288px;
   overflow-y: auto;
   padding-right: 4px;
@@ -4424,6 +4431,13 @@ Only add this hover on NON touch devices
   margin-right: 7px;
 }
 
+/* The state of a switch as framed text (.state-pill) is a theme option (see
+   themes/modern-dark); other themes keep the plain state text and the level
+   in the title of a dimmer. */
+.col-data .dimmer-state {
+  display: none;
+}
+
 .rgbcontainer {
   display: flex;
 }
@@ -5043,7 +5057,7 @@ img.icon {
 .cluster-rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   padding: 4px 0;
 }
 
@@ -5054,6 +5068,17 @@ img.icon {
   /* Scales with --cluster-switch-scale (see .cluster-row-switch below) so
      a bigger switch doesn't crowd into the usage text next to it. */
   gap: calc(8px * var(--cluster-switch-scale, 1));
+}
+
+/* Switch rows: a little more room and a thin line between the rows. */
+.cluster-row:has(.cluster-row-switch) {
+  padding: 3px 0;
+}
+
+.cluster-row:has(.cluster-row-switch) + .cluster-row:has(.cluster-row-switch) {
+  border-top: 1px solid var(--main-border, rgba(128, 128, 128, 0.25));
+  /* The line takes 1px: keep the space above and below the button equal. */
+  padding-top: 2px;
 }
 
 .cluster-row-title {
@@ -5094,154 +5119,61 @@ img.icon {
   color: var(--text-muted);
 }
 
-/* Temperature and Other mode's own row value (js/components/cluster.js) - unlike
-   the usage span, this is the row's primary value (there is no toggle
-   next to it), so it keeps its own status color instead of the muted one
-   .cluster-row-usage uses for its secondary annotation. */
+/* Temperature and Other mode's own row value (js/components/cluster.js): the
+   row's primary value, shown in a framed pill. The colour is set per row for
+   temperatures (inline style), the frame follows it through currentColor. */
 .cluster-row-temp {
   flex: 0 0 auto;
+  min-width: 4.2em;
+  padding: 2px 12px;
+  border: 1px solid currentColor;
+  border-radius: 14px;
   white-space: nowrap;
+  text-align: center;
   font-size: var(--font-device-title);
   font-weight: 600;
   color: var(--text-status);
 }
 
-/* Temperature mode: name, a thin meter and the value on one line. The
-   fill is a blue-green-orange gradient stretched over the full track
-   (background-size is set per row), so a colour always means the same
-   temperature. */
-.cluster-row .cluster-row-title:has(+ .cluster-temp-bar) {
-  flex: 0 0 34%;
+.cluster-row-temp:empty {
+  display: none;
 }
 
-.cluster-temp-bar {
-  position: relative;
-  flex: 1 1 auto;
-  min-width: 30px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
+/* Rows with a value pill: a little more room and a thin line between rows. */
+.cluster-row:has(.cluster-row-temp) {
+  padding: 3px 0;
 }
 
-.cluster-temp-fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: 3px;
-  background-image: linear-gradient(
-    90deg,
-    #3a86d8 0%,
-    #4cc38a 40%,
-    #f0b840 70%,
-    #ee6a4a 100%
-  );
+.cluster-row:has(.cluster-row-temp) + .cluster-row:has(.cluster-row-temp) {
+  border-top: 1px solid var(--main-border, rgba(128, 128, 128, 0.25));
 }
 
-.cluster-temp-bar + .cluster-row-temp {
-  flex: 0 0 4.2em;
-  text-align: right;
-}
-
+/* The state of a row as framed text, like the charger state of the Fully
+   Kiosk tile: green frame and text when on, grey when off; a click
+   switches the device. --cluster-switch-scale (default 1, read with a var()
+   fallback) scales the text, so the setting keeps its effect. */
 .cluster-row-switch {
-  /* --cluster-switch-scale (default 1) resizes the whole switch - .cluster
-     -row-track/-thumb below scale their actual box size via calc() rather
-     than a transform: scale() on this element, so the row's own height
-     (flex align-items: center sizes to its tallest child) and the gap to
-     .cluster-row-usage (see .cluster-row above) grow with it too, instead
-     of the switch visually overlapping its neighbours while its layout
-     box stays the original size. Read with a var() fallback rather than
-     declared here: a declaration on this same selector would always win
-     over one set on an ancestor (custom.css, a theme, or .cluster-block
-     itself), regardless of specificity, which would make such overrides
-     silently do nothing. */
-  position: relative;
   flex: 0 0 auto;
-  display: inline-flex;
+  min-width: 5em;
+  padding: 6px 18px;
+  border: 1px solid var(--main-border, #5b6678);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: calc(1em * var(--cluster-switch-scale, 1));
+  line-height: 1.3;
+  text-align: center;
+  text-transform: uppercase;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.cluster-row-switch .cluster-row-checkbox {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+.cluster-row.on .cluster-row-switch {
+  border-color: var(--status-on);
+  color: var(--status-on);
 }
 
-.cluster-row-track {
-  position: relative;
-  /* Wider than tall (66x30, vs. a more typical ~2:1 pill) so ON/OFF has
-     more breathing room next to the thumb and reads more easily. */
-  width: calc(66px * var(--cluster-switch-scale, 1));
-  height: calc(30px * var(--cluster-switch-scale, 1));
-  border-radius: 9999px;
-  background: var(--cluster-switch-off, rgba(255, 255, 255, 0.25));
-  border: calc(1px * var(--cluster-switch-scale, 1)) solid
-    var(--cluster-switch-border, rgba(255, 255, 255, 0.3));
-  box-shadow: inset 0 calc(1px * var(--cluster-switch-scale, 1))
-    calc(2px * var(--cluster-switch-scale, 1)) rgba(0, 0, 0, 0.15);
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.cluster-row-track::after {
-  content: 'OFF';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: calc(7px * var(--cluster-switch-scale, 1));
-  display: flex;
-  align-items: center;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-size: calc(10px * var(--cluster-switch-scale, 1));
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  color: var(--cluster-switch-label, rgba(255, 255, 255, 0.7));
-}
-
-.cluster-row-thumb {
-  position: absolute;
-  top: calc(3px * var(--cluster-switch-scale, 1));
-  left: calc(3px * var(--cluster-switch-scale, 1));
-  width: calc(24px * var(--cluster-switch-scale, 1));
-  height: calc(24px * var(--cluster-switch-scale, 1));
-  border-radius: 50%;
-  background: var(--cluster-switch-thumb, #fff);
-  box-shadow:
-    0 calc(1px * var(--cluster-switch-scale, 1))
-      calc(3px * var(--cluster-switch-scale, 1)) rgba(0, 0, 0, 0.35),
-    0 0 0 calc(1px * var(--cluster-switch-scale, 1)) rgba(0, 0, 0, 0.04);
-  transition:
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.2s ease;
-}
-
-.cluster-row-checkbox:checked + .cluster-row-track {
-  /* A richer, slightly darker green than a plain #4cd964 keeps the white
-     ON label above legible (~3.3:1, enough for bold 10px text) instead of
-     washing out against a lighter green. */
-  background: var(--cluster-switch-on, #43a047);
-}
-
-.cluster-row-checkbox:checked + .cluster-row-track::after {
-  content: 'ON';
-  right: auto;
-  left: calc(8px * var(--cluster-switch-scale, 1));
-  color: var(--cluster-switch-label-on, rgba(255, 255, 255, 0.95));
-}
-
-.cluster-row-checkbox:checked + .cluster-row-track .cluster-row-thumb {
-  /* 66px track, 1px border eaten by border-box, 24px thumb, 3px padding
-     each side: 66 - 2(border) - 24 - 2(3px padding) = 34, scaled the same
-     as every other dimension here. */
-  transform: translateX(calc(34px * var(--cluster-switch-scale, 1)));
-}
-
-.cluster-row-checkbox:focus-visible + .cluster-row-track {
+.cluster-row-switch:focus-visible {
   outline: 2px solid var(--button-active);
   outline-offset: 2px;
 }
@@ -9342,6 +9274,7 @@ canvas {
 
 .fullykiosk-group,
 .fullykiosk-row.fullykiosk-battery,
+.fullykiosk-chips,
 .fullykiosk-brightness-row,
 .fullykiosk-error {
   grid-column: 1 / -1;
@@ -9419,6 +9352,86 @@ canvas {
   height: 3.4em;
 }
 
+/* The charger group: a battery ring on the left, the values beside it. */
+.fullykiosk-ring-group {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+
+.fullykiosk-ring {
+  flex: none;
+  width: 4.6em;
+  height: 4.6em;
+}
+
+.fullykiosk-ring-track,
+.fullykiosk-ring-fill {
+  fill: none;
+  stroke-width: 9;
+}
+
+.fullykiosk-ring-track {
+  stroke: var(--main-bg-dark, rgba(255, 255, 255, 0.2));
+}
+
+.fullykiosk-ring-fill {
+  stroke: var(--status-on);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.6s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fullykiosk-ring-fill {
+    transition: none;
+  }
+}
+
+.fullykiosk-ring-tick {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.fullykiosk-ring-text {
+  fill: currentColor;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.fullykiosk-ring-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.fullykiosk-ring-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.fullykiosk-ring-next {
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+.fullykiosk-ring-charger {
+  padding: 1px 10px;
+  border: 1px solid var(--main-border, #5b6678);
+  border-radius: 12px;
+  font-size: 0.9em;
+}
+
+.fullykiosk-ring-charger.on {
+  border-color: var(--status-on);
+  color: var(--status-on);
+}
+
 /* The battery bar (as .mower-bar): 100% wide, green up to the battery level
    and grey from there to 100%. The dot marks the percentage at which the
    charger is switched next. */
@@ -9446,6 +9459,105 @@ canvas {
   bottom: -4px;
   width: 3px;
   margin-left: -1.5px;
+  border-radius: 1px;
+  background: #fff;
+}
+
+/* The extra options: framed text like the charger state beside the ring, a
+   green frame and text when on. */
+.fullykiosk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Beside the ring the chips follow the charger state directly, in the order
+   of the options that are switched on; they wrap when the line is full. */
+.fullykiosk-chips-beside {
+  align-items: center;
+}
+
+.fullykiosk-block .fullykiosk-chip {
+  width: auto;
+  height: auto;
+  padding: 1px 10px;
+  overflow: hidden;
+  border: 1px solid var(--main-border, #5b6678);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.9em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fullykiosk-block .fullykiosk-chip.on {
+  border-color: var(--status-on);
+  color: var(--status-on);
+}
+
+.fullykiosk-block .fullykiosk-chip[data-action='readonly'] {
+  cursor: default;
+}
+
+.fullykiosk-block .fullykiosk-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The brightness: the value and a bar like the battery bar, green up to the
+   level; the thumb is a thin white line. */
+.fullykiosk-brightness-row {
+  gap: 8px;
+}
+
+.fullykiosk-brightness-value {
+  flex: none;
+  min-width: 3em;
+  font-weight: bold;
+}
+
+.fullykiosk-brightness-input {
+  flex: 1 1 auto;
+  min-width: 4em;
+  height: 6px;
+  margin: 0;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, #c0fce1 0%, #7fdcb0 55%, #059956 100%) 0 0 /
+      var(--fully-level, 0%) 100% no-repeat,
+    var(--main-bg-dark, rgba(255, 255, 255, 0.2));
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.fullykiosk-brightness-input::-webkit-slider-runnable-track {
+  height: 6px;
+  background: transparent;
+}
+
+.fullykiosk-brightness-input::-moz-range-track {
+  height: 6px;
+  background: transparent;
+}
+
+.fullykiosk-brightness-input::-webkit-slider-thumb {
+  width: 3px;
+  height: 14px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 1px;
+  background: #fff;
+  -webkit-appearance: none;
+}
+
+.fullykiosk-brightness-input::-moz-range-thumb {
+  width: 3px;
+  height: 14px;
+  border: 0;
   border-radius: 1px;
   background: #fff;
 }
@@ -9591,7 +9703,7 @@ canvas {
 }
 
 .car-tyre-ok {
-  border-color: #2ecc71;
+  border-color: var(--status-on);
 }
 
 .car-tyre-warn {
@@ -9672,7 +9784,7 @@ canvas {
 }
 
 .car-chip-ok {
-  border-color: #2ecc71;
+  border-color: var(--status-on);
 }
 
 .car-chip-warn {
@@ -9689,7 +9801,7 @@ canvas {
 .toon-block .dt_state {
   position: absolute;
   inset: 0;
-  padding: 48px 10px 8px;
+  padding: 48px 10px 6px;
   overflow: auto;
   font-size: calc(1em + 3pt);
 }
@@ -9717,7 +9829,26 @@ canvas {
 .toon-widget {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  height: 100%;
+}
+
+/* The information blocks come first, then the setpoint row. */
+.toon-info {
+  order: -2;
+}
+
+/* The setpoint row grows with the tile, so the space below the buttons is
+   used instead of left empty. */
+.toon-widget .toon-main {
+  order: -1;
+  flex: 1 1 auto;
+  align-items: stretch;
+}
+
+.toon-setpoint .toon-sp-row {
+  flex: 1 1 auto;
+  max-height: 72px;
 }
 
 .toon-main {
@@ -9747,7 +9878,8 @@ canvas {
 }
 
 .toon-setpoint {
-  align-items: flex-end;
+  align-items: stretch;
+  width: 100%;
 }
 
 .toon-temp-value {
@@ -9771,29 +9903,39 @@ canvas {
   font-size: 0.85em;
 }
 
+/* The setpoint row: a large rounded - button, the setpoint in a bar, and a +
+   button. */
 .toon-sp-row {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 8px;
 }
 
 .toon-sp-value {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 3em;
-  text-align: center;
-  font-size: calc(2.6em - 5px);
-  font-weight: 600;
+  border: 1px solid var(--main-border, #2f384d);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  font-size: calc(2em - 3px);
+  font-weight: 700;
   line-height: 1;
 }
 
 .toon-setpoint .toon-btn {
-  padding: 4px 18px;
+  flex: 0 0 22%;
+  padding: 6px 0;
   font-size: calc(1.5em - 5px);
+  font-weight: 700;
 }
 
 .toon-btn {
   padding: 2px 12px;
   border: 1px solid var(--main-border, #5b6678);
-  border-radius: 8px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.08);
   color: inherit;
   cursor: pointer;
@@ -9801,21 +9943,90 @@ canvas {
 
 .toon-btn.active {
   background: #059956;
-  border-color: #2ecc71;
+  border-color: var(--status-on);
 }
 
-.toon-info {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
+/* Other rows with a caption and a value (level, foot). */
 .toon-pair {
   display: flex;
   justify-content: space-between;
 }
 
+/* The information blocks next to each other (wrapping on a narrow tile): the
+   value large, the caption below it, separated by a line. */
+.toon-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px 0;
+}
+
+.toon-info .toon-pair {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-content: center;
+  flex: 1 1 28%;
+  min-width: 0;
+  padding: 0 12px;
+  line-height: 1.15;
+}
+
+.toon-info .toon-pair + .toon-pair {
+  border-left: 1px solid var(--main-border, #2f384d);
+}
+
+.toon-info .toon-pair:first-child {
+  padding-left: 0;
+}
+
+/* The floor temperature: the icon aligned to the right edge of the cell, the
+   value and the caption to the left of it, right aligned. */
+.toon-info .toon-pair.toon-floor {
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-align: right;
+}
+
+.toon-info .toon-pair.toon-floor .toon-icon {
+  grid-column: 2;
+}
+
+.toon-info .toon-pair.toon-floor .toon-value,
+.toon-info .toon-pair.toon-floor .toon-caption {
+  grid-column: 1;
+}
+
+.toon-info .toon-pair .toon-icon {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+  width: auto;
+  margin: 0 !important;
+  font-size: 1.5em;
+}
+
+.toon-info .toon-pair .toon-value {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 1.2em;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toon-info .toon-pair .toon-caption {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 0.72em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .toon-bar {
+  flex: 0 0 100%;
   height: 6px;
   border-radius: 3px;
   background: var(--main-bg-dark, rgba(255, 255, 255, 0.2));
@@ -9853,14 +10064,25 @@ canvas {
   opacity: 0.7;
 }
 
-/* Mower widget (js/components/mower.js): the state on top, then location,
-   next schedule, the mowing switch and the Start and Park buttons. */
+/* The program text ("No program scheduled") in a rounded frame like the
+   buttons. */
+.toon-program {
+  display: inline-block;
+  padding: 2px 12px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+}
+
+/* Mower widget (js/components/mower.js): the state on top, an information
+   row (location, battery) and the buttons. */
 .mower-block .dt_state {
   position: absolute;
   inset: 0;
-  padding: 40px 10px 6px;
+  padding: 40px 10px 10px;
   overflow: hidden;
   font-size: calc(1em + 3pt);
+  display: flex;
+  flex-direction: column;
 }
 
 .mower-block .dt_content {
@@ -9870,59 +10092,129 @@ canvas {
 
 .mower-widget {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
+  min-height: 0;
 }
 
 .mower-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   font-size: calc(1.4em - 2pt);
-  text-align: center;
   font-weight: 600;
   line-height: 1.2;
 }
 
-.mower-pair {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 1em;
-  line-height: 1.2;
+.mower-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #8a93a6;
 }
 
-.mower-location {
-  margin-bottom: -4pt;
+.mower-state-active .mower-dot {
+  background: var(--status-active);
+  box-shadow: 0 0 7px var(--status-active);
+}
+
+.mower-state-bad .mower-dot {
+  background: var(--status-bad);
+  box-shadow: 0 0 7px var(--status-bad);
+}
+
+/* Two information blocks next to each other, separated by a line. */
+.mower-info {
+  display: flex;
+  align-items: center;
+  /* Auto margins: any spare height of the tile is shared above and below the
+     information, so the buttons stand at the bottom of the tile. */
+  margin: auto 0;
+  padding: 2px 0;
+}
+
+.mower-pair {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.15;
+}
+
+.mower-pair + .mower-pair {
+  border-left: 1px solid var(--main-border, #2f384d);
+  padding-left: 14px;
+}
+
+.mower-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #3a8dff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mower-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mower-value {
+  font-size: 1.15em;
+  font-weight: 700;
+  line-height: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mower-caption {
   opacity: 0.7;
-  font-size: 0.85em;
-}
-
-.mower-value {
-  text-align: right;
-  font-size: 1em;
-  line-height: inherit;
+  font-size: 0.75em;
 }
 
 .mower-actions {
   display: flex;
   gap: 8px;
-  margin-top: 2px;
+  padding-top: 2px;
 }
 
 .mower-btn {
   flex: 1 1 0;
-  padding: 5px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
   border: 1px solid var(--main-border, #5b6678);
-  border-radius: 8px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.08);
   color: inherit;
+  font-weight: 700;
   cursor: pointer;
+}
+
+.mower-btn-icon {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 .mower-btn.active {
   background: #059956;
-  border-color: #2ecc71;
+  border-color: var(--status-on);
 }
 
 .mower-btn {
@@ -9940,26 +10232,37 @@ canvas {
   box-shadow: 0 0 10px 2px var(--button-active);
 }
 
-.mower-battery {
-  align-items: center;
-}
-
-.mower-battery .mower-bar {
-  flex: 1 1 auto;
-  align-self: center;
-}
-
+/* The battery icon: the fill follows the battery level. */
 .mower-bar {
-  height: 6px;
+  flex: none;
+  position: relative;
+  width: 24px;
+  height: 12px;
+  padding: 1px;
+  box-sizing: border-box;
+  border: 2px solid var(--status-active);
   border-radius: 3px;
-  background: var(--main-bg-dark, rgba(255, 255, 255, 0.2));
-  overflow: hidden;
+}
+
+.mower-bar::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 2px;
+  width: 2px;
+  height: 4px;
+  background: var(--status-active);
 }
 
 .mower-bar-fill {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #c0fce1 0%, #059956 100%);
+  border-radius: 1px;
+  background: var(--status-active);
+}
+
+.mower-battery .mower-value {
+  color: var(--status-active);
 }
 
 .mower-empty {
@@ -10123,21 +10426,6 @@ canvas {
   font-size: calc(var(--font-small) + 6px) !important;
 }
 
-/* Fully Kiosk widget: the brightness dimmer slider and its value. */
-.fullykiosk-brightness-input {
-  width: 8em;
-  max-width: 60%;
-  margin-right: 8px;
-  vertical-align: middle;
-  accent-color: var(--button-active);
-}
-
-.fullykiosk-brightness-value {
-  display: inline-block;
-  min-width: 3em;
-  text-align: right;
-}
-
 /* Device Config / quick-add -> Weather Info section
    (js/deviceeditor.js _weatherinfoFieldsHtml()): two columns, one on a
    phone. */
@@ -10215,9 +10503,11 @@ canvas {
   overflow: hidden;
   /* The cluster's font size option sets --font-device-title on the tile. */
   font-size: var(--font-device-title);
+  container-type: inline-size;
 }
 
 .weatherinfo-rows {
+  align-self: stretch;
   padding: 4px 0;
   text-align: center;
 }
@@ -10287,6 +10577,145 @@ canvas {
 .dt-sorting-list {
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Weather Info card layout (js/components/weatherinfo.js, wilayout 'card'):
+   icon, temperature and description on the left, the rain forecast of the
+   next two hours as bars on the right; a droplet and the status when dry. */
+.weatherinfo-card {
+  /* The weather on the left; right next to the description and the wind the
+     rain forecast: the bars (when rain is expected) on the first line, the
+     status text on the second line, level with the wind. */
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em 1.2em;
+  /* Everything stays on one row at the normal text size; texts that are too
+     long for the tile are cut off with an ellipsis. */
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 12px;
+  text-align: left;
+}
+
+.weatherinfo-main {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.weatherinfo-card .weatherinfo-svg {
+  width: 3.2em;
+  height: 3.2em;
+  margin: 0;
+}
+
+.weatherinfo-temp {
+  font-size: 2.2em;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.weatherinfo-now {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.weatherinfo-sub {
+  min-width: 0;
+  font-size: 0.85em;
+  line-height: 1.3;
+  opacity: 0.7;
+}
+
+.weatherinfo-rain {
+  flex: 0 1 17em;
+  min-width: 0;
+  font-size: 0.85em;
+  line-height: 1.3;
+}
+
+.weatherinfo-sub > div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weatherinfo-status {
+  /* Always one line. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  opacity: 0.85;
+}
+
+.weatherinfo-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 1.6em;
+}
+
+.weatherinfo-bar {
+  flex: 1 1 0;
+  min-width: 2px;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.weatherinfo-bar-wet {
+  background: #4fc3f7;
+  opacity: 0.9;
+}
+
+.weatherinfo-timeline {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  line-height: 1.3;
+}
+
+.weatherinfo-timeline > span {
+  flex: none;
+  opacity: 0.6;
+}
+
+.weatherinfo-timeline .weatherinfo-bars {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 1.1em;
+}
+
+.weatherinfo-rain-dry {
+  /* No bars: an empty first line, so the status stays on the second line,
+     level with the wind. */
+  padding-top: 1.3em;
+}
+
+.weatherinfo-dry {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5em;
+}
+
+.weatherinfo-dry .weatherinfo-status {
+  margin: 0;
+}
+
+.weatherinfo-drop {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  color: #4fc3f7;
 }
 
 /* Weather Info animated icons (js/components/weatherinfo.js, SVG_ICONS). */

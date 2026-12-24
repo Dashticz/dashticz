@@ -100,7 +100,9 @@ var DT_xmltvguide = {
       (language.misc && language.misc.no_alerts) ||
       'No upcoming programs found.';
 
-    tvobject.html('<span class="xmltv-loading">' + lang_loading + '</span>');
+    //Show 'Loading' only until the first data arrived: a failed refresh keeps the old guide visible.
+    if (!me.hasData)
+      tvobject.html('<span class="xmltv-loading">' + lang_loading + '</span>');
 
     var proxyUrl = _xmltvRequestUrl(block.xmltvurl);
     var fallbackUrl = _CORS_PATH + block.xmltvurl;
@@ -109,6 +111,7 @@ var DT_xmltvguide = {
       .done(function (responseText) {
         var parsed = _parseXmltvData(responseText, block, lang_no_programs);
         if (!parsed) {
+          if (me.hasData) return;
           tvobject.html('<span class="xmltv-error">' + lang_error + '</span>');
           return;
         }
@@ -120,6 +123,7 @@ var DT_xmltvguide = {
               separator: block.separator,
               items: parsed,
             });
+            me.hasData = true;
             tvobject.html(html);
 
             // Wait for the template to be laid out before removing rows that
@@ -149,7 +153,8 @@ var DT_xmltvguide = {
           '[xmltvguide] Failed to load XMLTV data from:',
           block.xmltvurl
         );
-        tvobject.html('<span class="xmltv-error">' + lang_error + '</span>');
+        if (!me.hasData)
+          tvobject.html('<span class="xmltv-error">' + lang_error + '</span>');
       });
   },
 };

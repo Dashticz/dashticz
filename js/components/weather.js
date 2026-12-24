@@ -1,6 +1,7 @@
 /* global Dashticz DT_function settings choose Debug number_format _TEMP_SYMBOL moment templateEngine _CORS_PATH language infoMessage toBeaufort*/
 //# sourceURL=js/components/weather.js
 var DT_weather = (function () {
+  var sharedRequests = {}; //weather requests that are shared between blocks
   var _DEBUG = false; //set to true to show different weather icons
   var windTable = [
     'N',
@@ -354,10 +355,31 @@ var DT_weather = (function () {
       });
   }
 
+  /**
+   * Blocks with the same location and provider share one request: the result of a URL is
+   * reused for 30 seconds. A failed request is not kept.
+   */
+  function sharedJSON(url, callback) {
+    var entry = sharedRequests[url];
+    if (!entry || Date.now() - entry.time > 30000) {
+      entry = sharedRequests[url] = {
+        time: Date.now(),
+        promise: $.getJSON(url),
+      };
+      entry.promise.fail(function () {
+        if (sharedRequests[url] === entry) delete sharedRequests[url];
+      });
+    }
+    return entry.promise.then(function (result) {
+      callback(result);
+      return result;
+    });
+  }
+
   /** Load the data that is required for the refresh */
   function requestData(me) {
     me.data = {};
-    return $.getJSON(getOWMurl(me, false), function (result) {
+    return sharedJSON(getOWMurl(me, false), function (result) {
       me.data.weather = result;
     })
       .catch(function () {
@@ -368,7 +390,7 @@ var DT_weather = (function () {
         throw new Error(err);
       })
       .then(function () {
-        return $.getJSON(getOWMurl(me, true), function (result) {
+        return sharedJSON(getOWMurl(me, true), function (result) {
           me.data.forecast = result;
         });
       });
@@ -376,7 +398,7 @@ var DT_weather = (function () {
 
   function requestKNMIData(me) {
     me.data = {};
-    return $.getJSON(getKNMIurl(me, false), function (result) {
+    return sharedJSON(getKNMIurl(me, false), function (result) {
       me.data.weather = result;
     }).catch(function () {
       var err = me.provider + ' error. No valid API key?';
@@ -386,7 +408,7 @@ var DT_weather = (function () {
 
   function requestOWM3Data(me) {
     me.data = {};
-    return $.getJSON(getOWM3url(me), function (result) {
+    return sharedJSON(getOWM3url(me), function (result) {
       me.data.weather = result.current;
       me.data.forecast = result;
     }).catch(function (xhr) {

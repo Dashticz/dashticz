@@ -477,7 +477,7 @@ test('Toon uses chosen devices for room, setpoint and humidity', () => {
   assert.match(html, /toon-temp-value">21.2/);
   assert.match(
     html,
-    /toon-humidity"><span class="toon-caption">(?:<i [^>]*><\/i>)?Humidity<\/span><span class="toon-value">48 %/
+    /toon-humidity">(?:<i [^>]*><\/i>)?<span class="toon-caption">Humidity<\/span><span class="toon-value">48 %/
   );
 });
 
@@ -561,7 +561,7 @@ test('Toon widget type: toon, thermostat or pellet stove', () => {
   assert.match(html, /toon-temp-value">21.2/);
   assert.match(
     html,
-    /toon-status"><span class="toon-caption">(?:<i [^>]*><\/i>)?Status<\/span><span class="toon-value">Burning/
+    /toon-status">(?:<i [^>]*><\/i>)?<span class="toon-caption">Status<\/span><span class="toon-value">Burning/
   );
   assert.match(html, /toon-power active" data-act="power"/);
   assert.match(html, /toon-scene active" data-act="level" data-level="20"/);
@@ -572,11 +572,11 @@ test('Toon widget type: toon, thermostat or pellet stove', () => {
   assert.match(html, /toon-widget toon-type-heatit/);
   assert.match(
     html,
-    /toon-floor"><span class="toon-caption">(?:<i [^>]*><\/i>)?Floor temperature<\/span><span class="toon-value">/
+    /toon-floor">(?:<i [^>]*><\/i>)?<span class="toon-caption">Floor temperature<\/span><span class="toon-value">/
   );
   assert.match(
     html,
-    /toon-state"><span class="toon-caption">(?:<i [^>]*><\/i>)?State<\/span><span class="toon-value">Burning/
+    /toon-state">(?:<i [^>]*><\/i>)?<span class="toon-caption">State<\/span><span class="toon-value">Burning/
   );
   toon.render({
     block: { toontype: 'thermostat' },
@@ -646,7 +646,7 @@ test('Toon thermostat with a selector switch as setpoint and a mode selector', (
   assert.match(html, /toon-sp-value">20.0/);
   assert.match(
     html,
-    /toon-humidity"><span class="toon-caption">(?:<i [^>]*><\/i>)?Humidity<\/span><span class="toon-value">43 %/
+    /toon-humidity">(?:<i [^>]*><\/i>)?<span class="toon-caption">Humidity<\/span><span class="toon-value">43 %/
   );
   assert.match(
     html,
@@ -751,7 +751,7 @@ test('Mower finds its devices by name and shows only Start and Park', () => {
   assert.equal(direct.run.Status, 'Off');
   assert.equal(
     JSON.stringify(mower.actionButtons(direct.actions)),
-    '[{"level":20,"label":"Start"},{"level":60,"label":"Park"}]'
+    '[{"level":20,"label":"Start","kind":"start"},{"level":60,"label":"Park","kind":"park"}]'
   );
   assert.match(direct.state.Data, /^Parked until .*11:00$/);
   assert.equal(
@@ -768,7 +768,7 @@ test('Mower finds its devices by name and shows only Start and Park', () => {
   );
   assert.equal(
     JSON.stringify(mower.actionButtons(found.actions)),
-    '[{"level":20,"label":"Start"},{"level":60,"label":"Park"}]'
+    '[{"level":20,"label":"Start","kind":"start"},{"level":60,"label":"Park","kind":"park"}]'
   );
   let html = '';
   const state = {
@@ -778,11 +778,14 @@ test('Mower finds its devices by name and shows only Start and Park', () => {
     },
   };
   mower.render({ $mountPoint: { find: () => state } });
-  assert.match(html, /mower-state">Parked until Tomorrow 11:00/);
+  assert.match(
+    html,
+    /mower-state"><span class="mower-dot"><\/span>Parked until Tomorrow 11:00/
+  );
   assert.match(html, /mower-value">80 %/);
   assert.match(html, /mower-bar-fill" style="width:80%/);
-  assert.match(html, /data-level="20">Start/);
-  assert.match(html, /data-level="60">Park/);
+  assert.match(html, /data-level="20"><svg.*<\/svg>Start/);
+  assert.match(html, /data-level="60"><svg.*<\/svg>Park/);
   assert.doesNotMatch(html, /Pause|Resume/);
   // A pressed button stays lit for 10 seconds, also when the tile is drawn
   // again with a new widget object.

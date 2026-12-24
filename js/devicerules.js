@@ -1544,6 +1544,8 @@
   }
 
   function captureConfigButtonSource(event) {
+    //the editor is loaded on demand: wrap its API as soon as it is there
+    tryWrapDeviceEditorApi();
     var target = event.target;
     if (!target || !target.closest) return;
     var button = target.closest('.de-config-btn[data-order-key]');
@@ -3146,12 +3148,10 @@
     // afterwards instead of polling 4 times a second for as long as the
     // dashboard runs.
     function retryWrap(tryFn, attempt) {
-      window.setTimeout(
-        function () {
-          if (!tryFn()) retryWrap(tryFn, attempt + 1);
-        },
-        attempt < 20 ? WRAP_RETRY_MS : 5000
-      );
+      if (attempt >= 20) return; //later attempts are made on the next config click
+      window.setTimeout(function () {
+        if (!tryFn()) retryWrap(tryFn, attempt + 1);
+      }, WRAP_RETRY_MS);
     }
     if (!tryWrapGetCustomFunction()) retryWrap(tryWrapGetCustomFunction, 0);
     if (!tryWrapDeviceEditorApi()) retryWrap(tryWrapDeviceEditorApi, 0);
