@@ -1,4 +1,4 @@
 {
-    "version": "4.2151",
-    "last_changes": "Review fixes for the restyle: the Toon/Thermostat setting Dim the icon (toondim) can now be set in the device editor, the dimmer state frame is hidden in all themes except those that style it, the Tablet battery ring and the Cluster button are better announced by screen readers, the status colours are CSS variables (--status-on and others) and the ring animation respects reduced motion."
+    "version": "4.2152",
+    "last_changes": "Dependencies: update postcss-selector-parser to 7.2.1 (dev dependency, lock file only)."
 }

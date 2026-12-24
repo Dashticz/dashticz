@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2152 (24-12-2026)
+----------------------
+
+* **Code**
+
+Dependencies: update postcss-selector-parser to 7.2.1 (dev dependency, lock file only).
+
 v4.2151 (24-12-2026)
 ----------------------
 
