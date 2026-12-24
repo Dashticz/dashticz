@@ -225,9 +225,7 @@ var DT_cluster = (function () {
       (usage
         ? '<span class="cluster-row-usage">' + esc(usage) + '</span>'
         : '') +
-      '<button type="button" class="cluster-row-switch" aria-pressed="' +
-      (status === 'on') +
-      '">' +
+      '<button type="button" class="cluster-row-switch">' +
       esc(
         status === 'on'
           ? DT_function.t('cluster_on', 'On')

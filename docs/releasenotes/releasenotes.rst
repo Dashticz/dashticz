@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2151 (24-12-2026)
+----------------------
+
+* **Fixes**
+
+Review fixes for the restyle: the Toon/Thermostat setting Dim the icon (toondim) can now be set in the device editor, the dimmer state frame is hidden in all themes except those that style it, the Tablet battery ring and the Cluster button are better announced by screen readers, the status colours are CSS variables (--status-on and others) and the ring animation respects reduced motion.
+
 v4.2150 (22-12-2026)
 ----------------------
 

@@ -375,7 +375,11 @@ var DT_fullykiosk = (function () {
         '</title></line>';
     }
     return (
-      '<svg class="fullykiosk-ring" viewBox="0 0 84 84" aria-hidden="true">' +
+      '<svg class="fullykiosk-ring" viewBox="0 0 84 84" role="img" aria-label="' +
+      esc(DT_function.t('fullykiosk_battery', 'Battery')) +
+      ' ' +
+      (level === null ? '-' : pct + '%') +
+      '">' +
       '<circle class="fullykiosk-ring-track" cx="42" cy="42" r="' +
       r +
       '"></circle>' +

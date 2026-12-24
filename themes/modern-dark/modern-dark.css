@@ -416,15 +416,15 @@
 }
 
 .transbg .col-data .state-pill.on {
-  color: #2ecc71 !important;
+  color: var(--status-on, #2ecc71) !important;
 }
 
 .transbg .col-data .state-pill.off {
-  color: rgb(143, 160, 189) !important;
+  color: var(--status-off, rgb(143, 160, 189)) !important;
 }
 
 .transbg .col-data .state-pill.mixed {
-  color: #f0b840 !important;
+  color: var(--status-mixed, #f0b840) !important;
 }
 
 .transbg .col-data .dimmer-level {

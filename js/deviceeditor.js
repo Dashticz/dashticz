@@ -10174,8 +10174,12 @@ var DashticzDeviceEditor = (function () {
     { key: 'start', type: 'number', def: 120, range: [1, 1440, 1] },
   ];
 
-  function _sourceDef(prefix, own, devices) {
+  // A setting that is not tied to the source or the type (toondim).
+  var TOON_EXTRA = [{ key: 'dim', type: 'switch', def: false, full: 1 }];
+
+  function _sourceDef(prefix, own, devices, extra) {
     devices = devices || [];
+    extra = extra || [];
     var keys = own.map(function (setting) {
       return setting.key;
     });
@@ -10217,10 +10221,15 @@ var DashticzDeviceEditor = (function () {
             },
           },
         ])
-        .concat(own, devices),
+        .concat(own, devices, extra),
     };
+    var extraKeys = extra.map(function (setting) {
+      return setting.key;
+    });
     if (!devices.length) {
-      section.saveOrder = ['source'].concat(keys).join(' ');
+      section.saveOrder = ['source'].concat(keys, extraKeys).join(' ');
+    } else {
+      section.saveOrder += (extraKeys.length ? ' ' : '') + extraKeys.join(' ');
     }
     return {
       prefix: prefix,
@@ -10228,10 +10237,11 @@ var DashticzDeviceEditor = (function () {
       section: section,
       keys: keys,
       deviceKeys: deviceKeys,
+      extraKeys: extraKeys,
       fields: _settingFieldNames(section, prefix + 'mode'),
     };
   }
-  var TOON_SRC = _sourceDef('toon', TOON_OWN, TOON_DEVICES);
+  var TOON_SRC = _sourceDef('toon', TOON_OWN, TOON_DEVICES, TOON_EXTRA);
   var MOWER_SRC = _sourceDef('mower', MOWER_OWN);
 
   // Stored custom-field rows -> the source and device values of a block.
@@ -10304,6 +10314,15 @@ var DashticzDeviceEditor = (function () {
       });
       html += '</div></div>';
     }
+    src.extraKeys.forEach(function (key) {
+      html += _settingHtml(
+        src.section,
+        prefix,
+        _sourceSetting(src, key),
+        v[key],
+        t
+      );
+    });
     return html + '</div>';
   }
 
@@ -10368,7 +10387,7 @@ var DashticzDeviceEditor = (function () {
           return _sourceSetting(src, key).types.indexOf(type) > -1;
         })
       );
-    keys = keys.filter(function (key) {
+    keys = keys.concat(src.extraKeys).filter(function (key) {
       return key !== 'type' || src.deviceKeys.length;
     });
     var section = $.extend({}, src.section, { saveOrder: keys.join(' ') });

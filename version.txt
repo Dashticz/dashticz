@@ -1,4 +1,4 @@
 {
-    "version": "4.2150",
-    "last_changes": "Dependencies: update @babel/core, @playwright/test, @types/node, eslint and prettier (dev dependencies, minor and patch updates)."
+    "version": "4.2151",
+    "last_changes": "Review fixes for the restyle: the Toon/Thermostat setting Dim the icon (toondim) can now be set in the device editor, the dimmer state frame is hidden in all themes except those that style it, the Tablet battery ring and the Cluster button are better announced by screen readers, the status colours are CSS variables (--status-on and others) and the ring animation respects reduced motion."
 }
