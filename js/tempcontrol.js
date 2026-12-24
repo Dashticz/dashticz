@@ -420,6 +420,7 @@ function switchEvoHotWater(block, state, override) {
 
   var hasPassword = block.password;
   if (!DT_function.promptPassword(hasPassword)) {
+    Domoticz.release(idx); //release the hold set by the click handler
     dial ? DT_dial.make(block) : getEvohomeHotWaterBlock(block);
     return;
   }

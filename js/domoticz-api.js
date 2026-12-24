@@ -80,7 +80,8 @@ var Domoticz = (function () {
     var selectHTTP =
       (typeof forcehttp === 'undefined' && defaulthttp) || forcehttp;
     var selectWS = useWS && !selectHTTP;
-    if (reconnecting) return $.Deferred().reject('reconnecting');
+    //HTTP requests (the default, also for switch commands) don't depend on the websocket
+    if (reconnecting && selectWS) return $.Deferred().reject('reconnecting');
     var newPromise = $.Deferred();
 
     try {
@@ -404,7 +405,9 @@ var Domoticz = (function () {
         })
         .fail(function () {
           console.error('token refresh failed');
-          throw new Error('token refresh failed');
+          //try again later, otherwise the token expires on a kiosk that stays on
+          if (refreshTimeout) clearTimeout(refreshTimeout);
+          refreshTimeout = setTimeout(refreshToken, 60 * 1000);
         })
         .then(function () {
           return domoticzRequest(MSG['getAuth']);

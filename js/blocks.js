@@ -384,6 +384,7 @@ function addAutomationIndicator($div, block) {
 /*add the battery level indicator*/
 function addBatteryLevel($div, block) {
   var device = block.device;
+  if (!device) return;
   var $data = $div; //$div.find('.col-data');
   var batteryLevel = device.BatteryLevel;
   if (
@@ -400,7 +401,7 @@ function addBatteryLevel($div, block) {
     '</div></i>';
   if (!container.length) {
     $data.append(html);
-  } else container.replace(html);
+  } else container.replaceWith(html);
 }
 
 function batteryLevelIcon(level) {
@@ -983,7 +984,8 @@ function Beaufort(windSpeed) {
 }
 
 function triggerStatus(block) {
-  var idx = block.idx;
+  //keyed per block: two blocks for the same device must both see the change
+  var idx = (block.mountPoint || '') + '_' + block.idx;
   var device = block.device;
   var value = device.LastUpdate;
   getCustomFunction('getStatus', block, true);
@@ -1400,13 +1402,10 @@ function loadMaps(b, map) {
 function getAllDevicesHandler(value) {
   alldevices = Domoticz.getAllDevices();
   $('.solar').remove();
-  if ($('.sunrise').length > 0) {
-    $('.sunrise').html(alldevices['_Sunrise']);
-  }
-  if ($('.sunset').length > 0) $('.sunset').html(alldevices['_Sunset']);
+  $('.sunrise').html(alldevices['_Sunrise']);
+  $('.sunset').html(alldevices['_Sunset']);
 
-  $('div.newblocks.plugins').html('');
-  $('div.newblocks.domoticz').html('');
+  $('div.newblocks.plugins, div.newblocks.domoticz').html('');
 
   if (typeof afterGetDevices === 'function') afterGetDevices();
 }

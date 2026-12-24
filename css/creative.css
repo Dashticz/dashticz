@@ -1,6 +1,13 @@
 @import url('./helpers.css');
 
 :root {
+  /* Status colours of the framed state texts and the status dots; a theme can
+     override them. */
+  --status-on: #2ecc71;
+  --status-active: #3be08f;
+  --status-bad: #ff6b6b;
+  --status-mixed: #f0b840;
+  --status-off: rgb(143, 160, 189);
   --main-bg: rgba(0, 0, 0, 0.2);
   --main-bg-dark: rgba(0, 0, 0, 0.5);
   --main-bg-strong: rgba(0, 0, 0, 0.8);
@@ -4427,7 +4434,7 @@ Only add this hover on NON touch devices
 /* The state of a switch as framed text (.state-pill) is a theme option (see
    themes/modern-dark); other themes keep the plain state text and the level
    in the title of a dimmer. */
-.transbg .col-data .dimmer-state {
+.col-data .dimmer-state {
   display: none;
 }
 
@@ -5162,8 +5169,8 @@ img.icon {
 }
 
 .cluster-row.on .cluster-row-switch {
-  border-color: #2ecc71;
-  color: #2ecc71;
+  border-color: var(--status-on);
+  color: var(--status-on);
 }
 
 .cluster-row-switch:focus-visible {
@@ -9369,9 +9376,15 @@ canvas {
 }
 
 .fullykiosk-ring-fill {
-  stroke: #2ecc71;
+  stroke: var(--status-on);
   stroke-linecap: round;
   transition: stroke-dasharray 0.6s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fullykiosk-ring-fill {
+    transition: none;
+  }
 }
 
 .fullykiosk-ring-tick {
@@ -9415,8 +9428,8 @@ canvas {
 }
 
 .fullykiosk-ring-charger.on {
-  border-color: #2ecc71;
-  color: #2ecc71;
+  border-color: var(--status-on);
+  color: var(--status-on);
 }
 
 /* The battery bar (as .mower-bar): 100% wide, green up to the battery level
@@ -9481,8 +9494,8 @@ canvas {
 }
 
 .fullykiosk-block .fullykiosk-chip.on {
-  border-color: #2ecc71;
-  color: #2ecc71;
+  border-color: var(--status-on);
+  color: var(--status-on);
 }
 
 .fullykiosk-block .fullykiosk-chip[data-action='readonly'] {
@@ -9690,7 +9703,7 @@ canvas {
 }
 
 .car-tyre-ok {
-  border-color: #2ecc71;
+  border-color: var(--status-on);
 }
 
 .car-tyre-warn {
@@ -9771,7 +9784,7 @@ canvas {
 }
 
 .car-chip-ok {
-  border-color: #2ecc71;
+  border-color: var(--status-on);
 }
 
 .car-chip-warn {
@@ -9930,7 +9943,7 @@ canvas {
 
 .toon-btn.active {
   background: #059956;
-  border-color: #2ecc71;
+  border-color: var(--status-on);
 }
 
 /* Other rows with a caption and a value (level, foot). */
@@ -10104,13 +10117,13 @@ canvas {
 }
 
 .mower-state-active .mower-dot {
-  background: #3be08f;
-  box-shadow: 0 0 7px #3be08f;
+  background: var(--status-active);
+  box-shadow: 0 0 7px var(--status-active);
 }
 
 .mower-state-bad .mower-dot {
-  background: #ff6b6b;
-  box-shadow: 0 0 7px #ff6b6b;
+  background: var(--status-bad);
+  box-shadow: 0 0 7px var(--status-bad);
 }
 
 /* Two information blocks next to each other, separated by a line. */
@@ -10201,7 +10214,7 @@ canvas {
 
 .mower-btn.active {
   background: #059956;
-  border-color: #2ecc71;
+  border-color: var(--status-on);
 }
 
 .mower-btn {
@@ -10227,7 +10240,7 @@ canvas {
   height: 12px;
   padding: 1px;
   box-sizing: border-box;
-  border: 2px solid #3be08f;
+  border: 2px solid var(--status-active);
   border-radius: 3px;
 }
 
@@ -10238,18 +10251,18 @@ canvas {
   top: 2px;
   width: 2px;
   height: 4px;
-  background: #3be08f;
+  background: var(--status-active);
 }
 
 .mower-bar-fill {
   display: block;
   height: 100%;
   border-radius: 1px;
-  background: #3be08f;
+  background: var(--status-active);
 }
 
 .mower-battery .mower-value {
-  color: #3be08f;
+  color: var(--status-active);
 }
 
 .mower-empty {

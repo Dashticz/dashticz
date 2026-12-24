@@ -1,6 +1,60 @@
 Release Notes
 =============
 
+v4.2155 (24-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Weather: blocks work again after the shared request change in 4.2154.
+
+v4.2154 (24-12-2026)
+----------------------
+
+* **Fixes**
+
+  * A second block for the same device now also triggers its on/off actions (sound, message, popup, slide).
+  * Switch commands are no longer refused while the websocket reconnects.
+  * A failed OAuth token refresh is retried after a minute.
+  * FlipClock: the timer is stopped when the block is removed.
+  * Fullscreen icon: one click handler, however often the icon is built.
+
+* **Code**
+
+  * Device Rules: the editor wrapper no longer retries every 5 seconds forever.
+  * Weather: blocks with the same location and provider share one request.
+  * Fewer DOM queries per device update.
+
+v4.2153 (24-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Graph: ``gradients`` works again with Chart.js 4, and the ``interval`` option is applied.
+  * Dial: ``DT_dial.make`` is available again, so an on/off dial or an Evohome dial redraws directly after a command.
+  * Sonarr: the list keeps refreshing, also after a failed request.
+  * Garbage and XMLTV TV guide: a failed refresh keeps the old data on screen instead of showing Loading.
+  * iCal bridge: a calendar that is not valid UTF-8 no longer gives an empty reply.
+  * Battery level icon, Evohome hot water hold and the public transport destination filter.
+
+* **Code**
+
+  * LMS and Garbage config helpers watch the DOM instead of polling every 500 ms.
+
+v4.2152 (24-12-2026)
+----------------------
+
+* **Code**
+
+Dependencies: update postcss-selector-parser to 7.2.1 (dev dependency, lock file only).
+
+v4.2151 (24-12-2026)
+----------------------
+
+* **Fixes**
+
+Review fixes for the restyle: the Toon/Thermostat setting Dim the icon (toondim) can now be set in the device editor, the dimmer state frame is hidden in all themes except those that style it, the Tablet battery ring and the Cluster button are better announced by screen readers, the status colours are CSS variables (--status-on and others) and the ring animation respects reduced motion.
+
 v4.2150 (22-12-2026)
 ----------------------
 

@@ -600,9 +600,11 @@ function formatData(me) {
         var interval = 1;
         d.ylabels = [];
         d.keys = [];
-        if (me.hasBlock)
+        if (me.block)
           interval =
-            me.range === 'last' || me.range === 'month' ? 1 : me.block.interval;
+            me.range === 'last' || me.range === 'month'
+              ? 1
+              : Math.max(1, parseInt(me.block.interval, 10) || 1);
 
         if (x % interval === 0) {
           var sampleDate = res['d'];
@@ -940,7 +942,7 @@ function applyGradients(mergedBlock, graphProperties) {
   graphProperties.plugins = [
     {
       beforeRender: function (x) {
-        var c = x.chart;
+        var c = x.chart || x; //Chart.js 4 passes the chart itself
         $.each(prop.ykeys, function (i) {
           if (isDefined(prop.gradients[i])) {
             if (!isObject(prop.gradients[i]))
@@ -949,6 +951,8 @@ function applyGradients(mergedBlock, graphProperties) {
                 prop.datasetColors[i],
               ];
             var yScale = x.scales[prop.txtUnit];
+            var dataset = x.data.datasets[i];
+            if (!yScale || !dataset) return;
             var yPos = yScale.getPixelForValue(i);
             var gradientFill = c.ctx.createLinearGradient(
               0,
@@ -964,10 +968,7 @@ function applyGradients(mergedBlock, graphProperties) {
               1,
               prop.gradients[i][1] ? prop.gradients[i][1] : 'yellow'
             );
-            var model =
-              x.data.datasets[i]._meta[Object.keys(x.data.datasets[i]._meta)[0]]
-                .dataset._model;
-            model.backgroundColor = gradientFill;
+            dataset.backgroundColor = gradientFill;
           }
         });
       },

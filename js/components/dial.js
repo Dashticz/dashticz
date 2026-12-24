@@ -124,6 +124,13 @@ var DT_dial = (function () {
           me.block.idx = me.idx; /* required for existing functions */
           me.block.device = me.device;
           me.isSetpoint = !!me.device.SetPoint;
+          //let switches.js and tempcontrol.js redraw this dial via DT_dial.make(block)
+          Object.defineProperty(me.block, '_dialMe', {
+            value: me,
+            configurable: true,
+            writable: true,
+            enumerable: false,
+          });
         }
       }
       me.delayedFunction = createDelayedFunction(
@@ -150,6 +157,16 @@ var DT_dial = (function () {
       }
 
       make(me).then(me.tap);
+    },
+
+    /**
+     * Redraws the dial that belongs to a block config (called from switches.js and tempcontrol.js).
+     * @param {object} block  The block config of a running dial.
+     */
+    make: function (block) {
+      var me = block && block._dialMe;
+      if (!me) return;
+      return make(me);
     },
 
     destroy: function (me) {

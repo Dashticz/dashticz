@@ -1,5 +1,10 @@
 {
   "changelog": {
+    "4.2155": "Fix for the shared weather request: weather blocks work again (the shared request cache was declared after the component returned).",
+    "4.2154": "More review fixes: a second block on the same device now also triggers its on/off actions, switch commands are no longer refused while the websocket reconnects, a failed OAuth token refresh is retried, the FlipClock timer is stopped when its block is removed, the fullscreen icon binds one click handler, the Device Rules editor wrapper no longer retries forever, and blocks that show the same weather location share one request.",
+    "4.2153": "Review fixes: graph gradients work again with Chart.js 4, the graph interval option works, DT_dial.make is available again so dials redraw right after a command, Sonarr keeps refreshing, Garbage and TV guide keep their old data after a failed refresh, the iCal bridge no longer returns an empty reply for non-UTF-8 calendars, the LMS and Garbage config helpers no longer poll every 500 ms, and small fixes for the battery level icon, the Evohome hot water hold and the public transport destination filter.",
+    "4.2152": "Dependencies: update postcss-selector-parser to 7.2.1 (dev dependency, lock file only).",
+    "4.2151": "Review fixes for the restyle: the Toon/Thermostat setting Dim the icon (toondim) can now be set in the device editor, the dimmer state frame is hidden in all themes except those that style it, the Tablet battery ring and the Cluster button are better announced by screen readers, the status colours are CSS variables (--status-on and others) and the ring animation respects reduced motion.",
     "4.2150": "Dependencies: update @babel/core, @playwright/test, @types/node, eslint and prettier (dev dependencies, minor and patch updates).",
     "4.2149": "Cluster widget: the On/Off text in the row buttons is shown in capitals.",
     "4.2148": "Modern Dark theme: fix the dimmer slider that was not visible (it was positioned against the text column instead of the block) and show the state frame below the name, right aligned.",
