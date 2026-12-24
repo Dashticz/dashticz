@@ -4,6 +4,17 @@
 //of: https://ovzoeker.nl/api/search?lat=0&lon=0&query=Amsterdam,%20ij
 (function (Dashticz) {
   'use strict';
+  /**
+   * Destination filters are regular expressions; an invalid one falls back to a plain text match.
+   */
+  function matchesFilter(text, filter) {
+    if (typeof text !== 'string') return false;
+    try {
+      return text.search(filter) !== -1;
+    } catch (e) {
+      return text.indexOf(filter) !== -1;
+    }
+  }
   var templateEngine = TemplateEngine();
 
   var DT_publictransport = {
@@ -427,12 +438,12 @@ voertuigNummer: "330265"
     if (me.destinationArray)
       res = res.filter(function (departure) {
         var found = me.destinationArray.reduce(function (acc, filterDest) {
-          return acc || departure.destination.search(filterDest) !== -1;
+          return acc || matchesFilter(departure.destination, filterDest);
         }, false);
         if (!found)
           found = me.destinationArray.reduce(function (acc, filterDest) {
             return (
-              acc || (departure.via && departure.via.search(filterDest) !== -1)
+              acc || (departure.via && matchesFilter(departure.via, filterDest))
             );
           }, false);
         return found;

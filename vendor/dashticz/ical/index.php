@@ -88,7 +88,12 @@ try {
 $res['_errors'] = $errors;
 http_response_code(200);
 $clean_exit = 1;
-die(json_encode($res));
+// A calendar that is not valid UTF-8 (e.g. Latin-1) would make json_encode fail and return an empty body.
+$json = json_encode($res, JSON_INVALID_UTF8_SUBSTITUTE);
+if ($json === false) {
+    $json = json_encode(array('_errors' => array('Calendar contains data that cannot be converted to JSON.')));
+}
+die($json);
 
 function dashticz_calendar_events($calendarContent, $maxItems, $history, $days, array &$errors)
 {

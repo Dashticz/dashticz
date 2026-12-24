@@ -65,7 +65,8 @@ var DT_garbage = (function () {
     refresh: function (me) {
       me.trashToday = false;
       me.trashTomorrow = false;
-      renderTemplate(me);
+      //Show 'Loading' only until the first data arrived: after a failed refresh the old data stays visible.
+      if (!me.hasData) renderTemplate(me);
       loadDataForService(me).then(function () {
         var $trash = $(me.mountPoint + ' .trash');
         if (me.trashToday) $trash.addClass('trashtoday');
@@ -1021,10 +1022,15 @@ SENSOR_LOCATIONS_TO_URL = {
     return serviceProperties[me.block.company]
       .handler(me, serviceProperties[me.block.company].param)
       .then(function (data) {
+        me.hasData = true;
         return addToContainer(me, data);
       })
       .catch(function () {
         console.error('Error loading garbage: ', me.block);
+        if (!me.hasData)
+          $(me.mountPoint + ' .state').text(
+            garbageText('load_error', 'Error loading garbage data')
+          );
         infoMessage(garbageText('load_error', 'Error loading garbage data'));
       });
   }

@@ -17,9 +17,12 @@ function getFullScreenIcon() {
     iconInner +
     '</span>';
 
-  $(document).on('click', '#fullScreenToggleIcon', function () {
-    toggleFullScreen(document.documentElement);
-  });
+  //bind the document handler only once, however often the icon is built
+  $(document)
+    .off('click.dtFullScreenIcon')
+    .on('click.dtFullScreenIcon', '#fullScreenToggleIcon', function () {
+      toggleFullScreen(document.documentElement);
+    });
   return content;
 }
 

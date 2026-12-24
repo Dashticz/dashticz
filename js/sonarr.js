@@ -94,6 +94,13 @@ function getSonarrCalendar(block) {
     '&end=' +
     endDate;
 
+  // Every 15 min recheck, also after a failed request
+  function scheduleRefresh() {
+    setTimeout(function () {
+      if ($('.sonarrMain').length) getSonarrCalendar(block);
+    }, 60000 * 15);
+  }
+
   $.getJSON(generatedUrl, function (result) {
     var data = '';
     var lastdate;
@@ -106,20 +113,23 @@ function getSonarrCalendar(block) {
       var imgBannerUrl;
       var imgPosterUrl;
       imgBannerUrl = imgPosterUrl = 'unknown';
-      $.each(field.series.images, function (key, value) {
-        switch (value.coverType) {
-          case 'banner':
-            imgBannerUrl = value.url;
-            break;
-          case 'poster':
-            imgPosterUrl = value.url;
-            break;
-          case 'fanart':
-            /* Originally the next statement was here. However, this variable never is used ...*/
-            //imgFanartUrl = value.url;
-            break;
+      $.each(
+        (field.series && field.series.images) || [],
+        function (key, value) {
+          switch (value.coverType) {
+            case 'banner':
+              imgBannerUrl = value.url;
+              break;
+            case 'poster':
+              imgPosterUrl = value.url;
+              break;
+            case 'fanart':
+              /* Originally the next statement was here. However, this variable never is used ...*/
+              //imgFanartUrl = value.url;
+              break;
+          }
         }
-      });
+      );
 
       // transform utc time to local and if within next 6 days show day name instead of date
       var local = moment(field.airDateUtc).local().format('DD-MM-YYYY HH:mm');
@@ -162,7 +172,9 @@ function getSonarrCalendar(block) {
           '" class="SonarrPoster">';
         data += '<div class="SonarrData">';
         data +=
-          '<span class="SonarrTitleShow">' + field.series.title + '</span>';
+          '<span class="SonarrTitleShow">' +
+          (field.series ? field.series.title : '') +
+          '</span>';
         data += '<span class="SonarrEpisode">' + field.title + '</span>';
 
         if (field.hasFile == true) {
@@ -176,12 +188,7 @@ function getSonarrCalendar(block) {
       data += '</div>'; //SonarrItem
     });
 
-    $('.sonarrMain .state').replaceWith(data);
-
-    // Every 15 min recheck
-    setTimeout(function () {
-      var data = getSonarrCalendar(block);
-      $('.sonarrMain .state').replaceWith(data);
-    }, 60000 * 15);
-  });
+    $('.sonarrMain .col-data').html(data);
+    scheduleRefresh();
+  }).fail(scheduleRefresh);
 }

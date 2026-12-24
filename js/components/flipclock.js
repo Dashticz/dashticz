@@ -30,7 +30,7 @@ var DT_flipclock = {
     // .dt_title (built by dashticz.js's renderTitle() from block.title/
     // hide_title), which would otherwise get wiped out right after it's set.
     var $state = $(me.mountPoint + ' .dt_state');
-    FlipClock($state, 0, {
+    me.flipClock = FlipClock($state, 0, {
       clockFace:
         me.block.clockFace == 12 ? 'TwelveHourClock' : 'TwentyFourHourClock',
       showSeconds: me.block.showSeconds,
@@ -131,6 +131,14 @@ var DT_flipclock = {
     }
   },
   destroy: function (me) {
+    if (me.flipClock && typeof me.flipClock.stop === 'function') {
+      try {
+        me.flipClock.stop();
+      } catch (e) {
+        // the clock face was already removed from the DOM
+      }
+      me.flipClock = null;
+    }
     if (me.flipClockResizeObserver) {
       me.flipClockResizeObserver.disconnect();
       me.flipClockResizeObserver = null;

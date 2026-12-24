@@ -14,7 +14,7 @@
 
   var FIELD = 'player_controls';
   var SWITCH_ID = 'de-config-lms-player-controls';
-  var POLL_MS = 500;
+  var POLL_MS = 150; //debounce for DOM changes
   var FA_FAMILIES = [
     'fas',
     'far',
@@ -360,6 +360,37 @@
     applyRuntimeSettings();
   }
 
+  // Re-apply the enhancements when the DOM changes (a block is rebuilt, a popup is
+  // added) instead of polling every POLL_MS. The observer is paused while the
+  // enhancement itself changes the DOM, so it cannot trigger itself.
+  function watchDom(fn) {
+    var timer = 0;
+    var observer;
+    function run() {
+      timer = 0;
+      if (observer) observer.disconnect();
+      try {
+        fn();
+      } finally {
+        if (observer)
+          observer.observe(document.body, { childList: true, subtree: true });
+      }
+    }
+    function schedule() {
+      if (!timer) timer = window.setTimeout(run, POLL_MS);
+    }
+    function start() {
+      if (typeof MutationObserver === 'undefined') {
+        window.setInterval(fn, 2000);
+        return;
+      }
+      observer = new MutationObserver(schedule);
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+    if (document.body) start();
+    else document.addEventListener('DOMContentLoaded', start);
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', tick);
   } else {
@@ -367,9 +398,9 @@
   }
   // Add the Player controls switch as soon as Bootstrap starts showing the
   // Device Config popup, instead of up to POLL_MS after it is visible (which
-  // made the layout jump). The poll stays as a fallback.
+  // made the layout jump). The DOM watcher stays as a fallback.
   document.addEventListener('show.bs.modal', tick);
-  window.setInterval(tick, POLL_MS);
+  watchDom(tick);
 })();
 
 //# sourceURL=js/lmsconfig.js

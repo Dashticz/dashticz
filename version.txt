@@ -1,4 +1,4 @@
 {
-    "version": "4.2152",
-    "last_changes": "Dependencies: update postcss-selector-parser to 7.2.1 (dev dependency, lock file only)."
+    "version": "4.2155",
+    "last_changes": "Fix for the shared weather request: weather blocks work again (the shared request cache was declared after the component returned)."
 }

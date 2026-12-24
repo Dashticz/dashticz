@@ -20,7 +20,7 @@
     row2Size: 'row2_fontsize',
     row2Color: 'row2_color',
   };
-  var POLL_MS = 500;
+  var POLL_MS = 150; //debounce for DOM changes
 
   function garbageUiText(key, fallback) {
     if (
@@ -578,13 +578,44 @@
     applyRuntimeStyles();
   }
 
+  // Re-apply the enhancements when the DOM changes (a block is rebuilt, a popup is
+  // added) instead of polling every POLL_MS. The observer is paused while the
+  // enhancement itself changes the DOM, so it cannot trigger itself.
+  function watchDom(fn) {
+    var timer = 0;
+    var observer;
+    function run() {
+      timer = 0;
+      if (observer) observer.disconnect();
+      try {
+        fn();
+      } finally {
+        if (observer)
+          observer.observe(document.body, { childList: true, subtree: true });
+      }
+    }
+    function schedule() {
+      if (!timer) timer = window.setTimeout(run, POLL_MS);
+    }
+    function start() {
+      if (typeof MutationObserver === 'undefined') {
+        window.setInterval(fn, 2000);
+        return;
+      }
+      observer = new MutationObserver(schedule);
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+    if (document.body) start();
+    else document.addEventListener('DOMContentLoaded', start);
+  }
+
   refreshGarbageEnhancements();
   // Enhance the Widget Config popup as soon as Bootstrap starts showing it
   // (its markup is complete by then), so it never appears for a moment
   // without the Text styling/Bin scale fields and then jumps once the poll
-  // below catches up. The poll stays as a fallback.
+  // below catches up. The DOM watcher stays as a fallback.
   document.addEventListener('show.bs.modal', refreshGarbageEnhancements);
-  window.setInterval(refreshGarbageEnhancements, POLL_MS);
+  watchDom(refreshGarbageEnhancements);
 })();
 
 //# sourceURL=js/garbageconfig.js
