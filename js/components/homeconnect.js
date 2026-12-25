@@ -24,6 +24,8 @@
  * Options (all optional):
  *
  *   hcfontsize   font size of the tile in pixels (8-60); empty = the theme's
+ *   hcvalign     vertical alignment of the rows in the tile: 'top' (default),
+ *                'middle' or 'bottom'
  *   hchardware   exact name of the Domoticz hardware of the plugin (empty: a
  *                hardware whose name looks like 'Home Connect')
  *                (Setup -> Hardware); default 'Home Connect' (spaces, _ and
@@ -640,11 +642,16 @@ var DT_homeconnect = (function () {
 
   function render(me) {
     var fontSize = parseInt(me.block.hcfontsize, 10);
+    var valign = /^(middle|bottom)$/.test(me.block.hcvalign)
+      ? me.block.hcvalign
+      : 'top';
     me.$mountPoint
       .find('.dt_state')
       .css('font-size', fontSize >= 8 && fontSize <= 60 ? fontSize + 'px' : '')
       .html(
-        '<div class="homeconnect-content">' +
+        '<div class="homeconnect-content homeconnect-valign-' +
+          valign +
+          '">' +
           (me.remoteError
             ? '<div class="homeconnect-warning">' +
               tr('homeconnect_unreachable', 'Unable to reach Domoticz at') +

@@ -1793,6 +1793,7 @@ var DashticzLayoutEditor = (function () {
       stationclock: 'clock',
       flipclock: 'clock',
       haymanclock: 'clock',
+      glassclock: 'clock',
       miniclock: 'clock',
       frame: 'iframe',
       xmltvguide: 'xmltvguide',

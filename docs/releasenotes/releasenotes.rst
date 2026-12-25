@@ -1,6 +1,231 @@
 Release Notes
 =============
 
+v4.2186 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Tablet widget: sparks that fly to the battery ring replace the green wave while the charger is on. The color is still the CSS variable --tablet-charging-color.
+
+v4.2185 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Parcel Tracker widget: new setting Vertical (top, middle, bottom) as icon buttons, and the settings are grouped under Accounts, Display and Icons and colors.
+
+v4.2184 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Home Connect widget: the Vertical alignment setting in Device Config uses icon buttons (top, middle, bottom), like the other tiles.
+
+v4.2183 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Home Connect widget: new setting Vertical alignment (top, middle or bottom) in Device Config, to place the rows in the tile.
+
+v4.2182 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info widget: tidier settings in Device Config, each switch has the setting that belongs to it next to it.
+
+v4.2181 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info widget: Device Config only shows the settings that apply to the chosen layout. The text parts appear with the classic layout only.
+
+v4.2180 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info widget: the sun in the background gives off small sparks of light that float to the left.
+
+v4.2179 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info widget: new settings Show weather icon and Background speed (percent) in Device Config. Without the weather icon the background shows the sun, or the moon and stars at night.
+
+v4.2178 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info widget: the moving background is much slower.
+
+v4.2177 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * New clock type Glass clock: the time in large glass digits with a soft glow, and the weekday, the date and the seconds next to it. It is low and wide and scales to the size of its block. The color is the CSS variable --glassclock-color.
+
+v4.2176 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info widget: the moving background for cloudy weather shows drifting clouds, a few when it is partly cloudy and more when it is overcast. The wind lines only appear from wind force 5.
+
+v4.2175 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info widget: no moving background with a clear sky while it stays dry; the sunbeams are removed.
+
+v4.2174 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info widget: the moving background for sunny weather has more and thinner sunbeams.
+
+v4.2173 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info widget: new option Moving background (card layout). It follows the weather: rain, snow, sunbeams, fog, or wind lines that move with the wind force. Expected rain is shown as a wave, low for light rain and up behind the text for heavy rain; without rain there is no wave.
+  * Weather Info widget: new weather icons Glass, large animated icons that look like frosted glass.
+
+v4.2172 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Tablet widget: a green wave as high as the battery level moves behind the tile while the charger is on. The color is the CSS variable --tablet-charging-color.
+  * Tablet widget: the title and the On/Off pill have the same size as on the other tiles.
+
+v4.2171 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Thermostat widget: the floor temperature has its icon on the left with the text next to it, like the other information blocks.
+
+v4.2170 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * LMS widget layout 2: optional moving background, green glowing lines that move while music plays (Device Config). The color is the CSS variable --lms-visualizer-color.
+
+v4.2169 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * LMS widget layout 2: the buttons and the favorites dropdown stand at the bottom of the tile and the now playing line is centered vertically above them.
+
+v4.2168 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Thermostat widget: the - / + and setpoint row stands at the bottom of the tile and the information row is centered vertically above it.
+
+v4.2167 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Thermostat widget: the - / + and setpoint row is centered vertically in the tile.
+
+v4.2166 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * LMS widget layout 2: the buttons and the favorites dropdown are centered vertically in the tile.
+
+v4.2165 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * LMS widget layout 2: the buttons and the favorites dropdown are aligned to the bottom of the tile.
+
+v4.2164 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Thermostat widget: the - / + and setpoint row is aligned to the bottom of the tile.
+
+v4.2163 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * LMS widget layout 2: the favorites dropdown shows the favorite that is playing.
+
+v4.2162 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * The divider line inside the thermostat and Husqvarna tiles is lighter. Its colour is now the CSS variable --divider-color, which can be used by all tiles and widgets.
+
+v4.2161 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Husqvarna widget: the location is aligned like the floor temperature of the thermostat, right aligned against the dividing line with the icon at its right edge.
+
+v4.2160 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Tablet widget: the On/Off pill of the charger is bigger and stands apart from the option buttons. On a narrow tile the option buttons show an icon instead of a cut off name.
+
+v4.2159 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Tablet widget: new layout. The title stays at the top right with the charger state as a small On/Off pill under it, the next switch percentage is on the left and the option buttons are in two equal columns.
+
+v4.2158 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * LMS: the pause button is removed from layout 2.
+
+v4.2157 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * LMS: the previous and next buttons are removed.
+  * LMS: Player controls (Device Config) also hides the play, pause, stop and volume buttons of layout 2.
+  * LMS: layout 2 leaves out the player name when the block shows its title, so the block can be lower.
+
+* **Fixes**
+
+  * LMS: the layout chosen in Device Config is saved.
+
+v4.2156 (25-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * LMS: new Layout 2 with an ON/OFF pill, play, pause, stop and volume buttons, a now playing line and a favorites selector. Choose the layout per block in Device Config (``layout: 2``); layout 1 is unchanged.
+
 v4.2155 (24-12-2026)
 ----------------------
 

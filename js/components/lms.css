@@ -44,7 +44,8 @@
 
 /* Device Config -> Player controls. Controls stay enabled by default for
    backwards compatibility; lmsconfig.js adds this class only when disabled. */
-.lms-block.lms-player-controls-hidden .lms-controls {
+.lms-block.lms-player-controls-hidden .lms-controls,
+.lms-block.lms-player-controls-hidden .lms-l2-btns {
   display: none !important;
 }
 
@@ -111,4 +112,136 @@
     width: 30px;
     height: 30px;
   }
+}
+
+/* Layout 2: switches and favorites (Modern-dark pill style). */
+.lms-block:has(.lms-l2) {
+  align-items: stretch;
+}
+
+.lms-block:has(.lms-l2) > .dt_content {
+  display: flex;
+  flex-direction: column;
+}
+
+.lms-block .dt_state:has(> .lms-l2) {
+  min-height: 0;
+  width: 100%;
+  /* Fill a tall tile, so the buttons and favorites can stand at the bottom. */
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.lms-l2 {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 8px;
+  grid-template-columns: none;
+}
+
+/* The moving background (option visualizer), behind the content of the whole
+   tile and faint, so the text stays readable. The lines take this color. */
+.lms-block:has(> .lms-viz) {
+  isolation: isolate;
+}
+
+.lms-viz {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  color: var(--lms-visualizer-color, #2ecc71);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.lms-l2-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* The now playing line is centered vertically in the space above the
+     buttons and favorites, which stand at the bottom of the tile. */
+  margin: auto 0;
+}
+
+.lms-l2-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lms-l2-name {
+  font-size: var(--lms-title-font-size, var(--font-small));
+  color: var(--lms-title-color, inherit);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lms-l2-now {
+  font-size: var(--lms-artist-font-size, calc(var(--font-small) * 0.8));
+  color: var(--lms-artist-color, var(--text-normal, #fff));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lms-l2-power {
+  flex: none;
+  padding: 1px 12px;
+  border: 1px solid currentColor;
+  border-radius: 14px;
+  background-color: transparent;
+  font-size: calc(var(--font-small) * 0.8);
+  line-height: 1.3;
+  color: var(--status-off, rgb(143, 160, 189));
+}
+
+.lms-l2-power.on {
+  color: var(--status-on, #2ecc71);
+}
+
+.lms-l2-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.lms-l2-btn {
+  flex: 1 1 0;
+  height: 36px;
+  padding: 0;
+  font-size: var(--font-small);
+}
+
+.lms-l2-fav {
+  width: auto !important;
+  max-width: none;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--border-color-block, rgba(112, 160, 218, 0.3));
+  border-radius: var(--border-radius, 10px);
+  background-color: var(--selector-bg, rgb(29, 43, 63));
+  color: var(--text-normal, #fff);
+  font-size: var(--font-small);
+}
+
+.lms-l2 button:disabled,
+.lms-l2 select:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.lms-l2-hidden {
+  display: none;
+}
+
+.lms-l2-btn em {
+  font-size: var(--font-small);
 }

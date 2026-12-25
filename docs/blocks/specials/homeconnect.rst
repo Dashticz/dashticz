@@ -77,6 +77,8 @@ Settings
     - ``'appliances'``. Required: this property makes the block a Home Connect widget
   * - hcfontsize
     - Optional: font size of the tile in pixels (``8``-``60``). Default: the size of the theme
+  * - hcvalign
+    - Optional: vertical alignment of the rows in the tile: ``'top'``, ``'middle'`` or ``'bottom'``. Default: ``'top'``
   * - hchardware
     - Optional: the exact name of the hardware of the plugin (spelling, capitals and spaces must
       match, so ``HomeConnect`` and ``Home Connect`` are two different hardware). Default: empty

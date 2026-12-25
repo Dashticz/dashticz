@@ -65,7 +65,7 @@ var DT_lms_api = {
   },
 };
 
-var STATUS_TAGS = 'tags:aclKN'; // (a)artist, (l)album, (c)coverid, (K)artwork_url, (N)remote_title
+var STATUS_TAGS = 'tags:aclKNu'; // (a)artist, (l)album, (c)coverid, (K)artwork_url, (N)remote_title, (u)url
 
 // Shared request scheduler. It owns no timer: Dashticz continues to call each
 // block's refresh() at block.refresh seconds. The short cache only coalesces
@@ -288,6 +288,7 @@ var DT_lms_scheduler = {
         title: '',
         album: '',
         coverid: '',
+        url: '',
         artworkUrl: '',
         volume: null,
       };
@@ -320,6 +321,7 @@ var DT_lms_scheduler = {
       title: '',
       album: '',
       coverid: track.coverid || '',
+      url: track.url || '',
       artworkUrl: track.artwork_url || remoteMeta.artwork_url || '',
       volume:
         typeof status['mixer volume'] !== 'undefined'
@@ -469,22 +471,10 @@ var DT_lms_scheduler = {
       fallback: 'Power',
     },
     {
-      action: 'prev',
-      icon: 'fa-step-backward',
-      labelKey: 'lms_prev',
-      fallback: 'Previous',
-    },
-    {
       action: 'playpause',
       icon: 'fa-play',
       labelKey: 'lms_playpause',
       fallback: 'Play/Pause',
-    },
-    {
-      action: 'next',
-      icon: 'fa-step-forward',
-      labelKey: 'lms_next',
-      fallback: 'Next',
     },
     {
       action: 'voldown',
@@ -549,11 +539,8 @@ var DT_lms_scheduler = {
       case 'stop':
         _sendCommand(me, ['stop']);
         break;
-      case 'next':
-        _sendCommand(me, ['playlist', 'index', '+1']);
-        break;
-      case 'prev':
-        _sendCommand(me, ['playlist', 'index', '-1']);
+      case 'play':
+        _sendCommand(me, ['play']);
         break;
       case 'volup':
         _sendCommand(me, ['mixer', 'volume', '+' + VOLUME_STEP]);
@@ -603,7 +590,285 @@ var DT_lms_scheduler = {
     });
   }
 
+  // ---- Layout 2: power switch, play / stop, volume and a favorites selector.
+  // Built once per block, after that only classes/text are updated so an open
+  // favorites dropdown is not rebuilt while it is being used.
+
+  function _isLayout2(me) {
+    return Number(me.block.layout) === 2;
+  }
+
+  function _l2Button(action, icon, labelKey, fallback) {
+    var label = _esc(_lmsText(labelKey, fallback));
+    return (
+      '<button type="button" class="transbg hover dt-btn lms-l2-btn lms-l2-' +
+      action +
+      '" data-l2="' +
+      action +
+      '" title="' +
+      label +
+      '" aria-label="' +
+      label +
+      '"><em class="fas ' +
+      icon +
+      '" aria-hidden="true"></em></button>'
+    );
+  }
+
+  function _l2Html() {
+    return (
+      '<div class="lms-block-inner lms-l2" data-lms-layout="2">' +
+      '<div class="lms-l2-head">' +
+      '<div class="lms-l2-text"><div class="lms-l2-name"></div><div class="lms-l2-now"></div></div>' +
+      '<button type="button" class="lms-l2-power" data-l2="power"></button>' +
+      '</div>' +
+      '<div class="lms-l2-btns">' +
+      _l2Button('play', 'fa-play', 'lms_play', 'Play') +
+      _l2Button('stop', 'fa-stop', 'lms_stop', 'Stop') +
+      _l2Button('voldown', 'fa-volume-down', 'lms_vol_down', 'Volume down') +
+      _l2Button('volup', 'fa-volume-up', 'lms_vol_up', 'Volume up') +
+      '</div>' +
+      '<select class="lms-l2-fav" aria-label="' +
+      _esc(_lmsText('lms_favorites', 'Favorites')) +
+      '"><option value="">' +
+      _esc(_lmsText('lms_favorites', 'Favorites')) +
+      '</option></select>' +
+      '</div>'
+    );
+  }
+
+  function _l2LoadFavorites(me, $inner) {
+    if (me.lmsFavoritesRequested) return;
+    me.lmsFavoritesRequested = true;
+    DT_lms_api.request(
+      me.block,
+      ['favorites', 'items', 0, 100, 'want_url:1'],
+      me.block.player
+    ).then(
+      function (result) {
+        var items = (result && result.loop_loop) || [];
+        var $sel = $inner.find('.lms-l2-fav');
+        me.lmsFavorites = [];
+        items.forEach(function (item) {
+          if (!item || typeof item.id === 'undefined') return;
+          me.lmsFavorites.push({
+            id: String(item.id),
+            name: item.name || '',
+            url: item.url || '',
+          });
+          $sel.append(
+            $('<option>')
+              .val(String(item.id))
+              .text(item.name || item.id)
+          );
+        });
+        _l2SelectPlaying(me, $inner); // the list arrives after the first status
+      },
+      function () {
+        me.lmsFavoritesRequested = false; // retry on a later refresh
+      }
+    );
+  }
+
+  // Show the favorite that is playing in the dropdown: by the url of the
+  // current track, else by the station name, else the one chosen last (while
+  // the player keeps playing). Nothing playing: back to the placeholder.
+  function _l2SelectPlaying(me, $inner) {
+    var meta = me.lmsLastMeta || {};
+    var favs = me.lmsFavorites || [];
+    var found = '';
+    if (meta.power && (meta.state === 'play' || meta.state === 'pause')) {
+      var byUrl = favs.filter(function (f) {
+        return f.url && meta.url && f.url === meta.url;
+      })[0];
+      var byName = favs.filter(function (f) {
+        return (
+          f.name &&
+          [meta.station, meta.title].some(function (t) {
+            return t && t.toLowerCase() === f.name.toLowerCase();
+          })
+        );
+      })[0];
+      var chosen = favs.filter(function (f) {
+        return f.id === me.lmsChosenFavorite;
+      })[0];
+      found = (byUrl || byName || chosen || {}).id || '';
+    }
+    var $sel = $inner.find('.lms-l2-fav');
+    if ($sel.val() !== found) $sel.val(found);
+  }
+
+  function _l2Bind(me, $inner) {
+    $inner.on('click', '[data-l2]', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      _handleControlClick(me, $(this).data('l2'));
+    });
+    $inner.on('change', '.lms-l2-fav', function () {
+      var id = $(this).val();
+      if (!id) return;
+      me.lmsChosenFavorite = id;
+      _sendCommand(me, ['favorites', 'playlist', 'play', 'item_id:' + id]);
+    });
+  }
+
+  // ---- Moving background of layout 2 (block option visualizer): glowing
+  // lines behind the tile. LMS gives no audio data, so the movement is
+  // simulated: it runs while the player plays and fades out otherwise.
+
+  // Height (part of the tile), waves over the width, speed (lower is faster)
+  // and opacity of each line.
+  var VIZ_LINES = [
+    [0.42, 7, 420, 1],
+    [0.3, 10, 330, 0.7],
+    [0.16, 13, 260, 0.45],
+  ];
+
+  function _vizDraw(ctx, w, h, time, level) {
+    var beat = Math.pow(Math.max(0, Math.sin(time / 160)), 3);
+    ctx.lineJoin = 'round';
+    VIZ_LINES.forEach(function (line, k) {
+      ctx.beginPath();
+      for (var x = 0; x <= w + 3; x += 3) {
+        var p = Math.min(1, x / w);
+        var y =
+          h / 2 +
+          Math.sin(p * line[1] + time / line[2] + k) *
+            Math.sin(p * 5 - time / 900) *
+            Math.sin(Math.PI * p) * // flat at both ends
+            h *
+            line[0] *
+            (0.75 + beat * 0.35) *
+            level;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      // Wide and faint under thin and bright: a glow without canvas shadows,
+      // which are slow on a wall tablet.
+      [
+        [10, 0.15],
+        [5, 0.3],
+        [2, 1],
+      ].forEach(function (stroke) {
+        ctx.lineWidth = stroke[0];
+        ctx.globalAlpha = stroke[1] * line[3] * level;
+        ctx.stroke();
+      });
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function _vizStart(me, canvas) {
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var level = 0;
+    var last = 0;
+    me.lmsVizCanvas = canvas; // the canvas with a running loop
+    function frame(time) {
+      if (me.lmsVizCanvas !== canvas) return;
+      if (
+        !document.body.contains(canvas) ||
+        (!me.lmsVizPlaying && level < 0.02)
+      ) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        me.lmsVizCanvas = null; // the next status that plays starts it again
+        return;
+      }
+      window.requestAnimationFrame(frame);
+      if (time - last < 38) return; // about 25 frames a second is enough
+      last = time;
+      var w = canvas.clientWidth;
+      var h = canvas.clientHeight;
+      if (!w || !h) return; // hidden
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
+      level += ((me.lmsVizPlaying ? 1 : 0) - level) * 0.1;
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = window.getComputedStyle(canvas).color;
+      _vizDraw(ctx, w, h, time, level);
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  function _l2Visualizer(me, playing) {
+    if (me.block.visualizer !== true) return;
+    var $block = me.$mountPoint
+      .find('.lms-block')
+      .addBack('.lms-block')
+      .first();
+    var $canvas = $block.children('.lms-viz');
+    if (!$canvas.length) {
+      $canvas = $('<canvas class="lms-viz" aria-hidden="true"></canvas>');
+      $block.append($canvas);
+    }
+    me.lmsVizPlaying = playing;
+    if (playing && me.lmsVizCanvas !== $canvas[0]) _vizStart(me, $canvas[0]);
+  }
+
+  function renderLayout2(me, meta) {
+    me.lmsLastMeta = meta;
+    var $state = me.$mountPoint.find('.dt_state');
+    var $inner = $state.find('.lms-l2');
+    if (!$inner.length) {
+      $state.html(_l2Html());
+      $inner = $state.find('.lms-l2');
+    }
+    // defaultContent may already have created the markup, so bind per element.
+    if (!$inner.data('lmsBound')) {
+      $inner.data('lmsBound', true);
+      _l2Bind(me, $inner);
+    }
+    _applyTextStyleVars(me, $inner);
+
+    var hideWhenOff =
+      me.block.hide_when_off === true && meta.known && !meta.power;
+    _setHiddenOff(me, hideWhenOff);
+    $inner.toggleClass('lms-l2-hidden', hideWhenOff);
+    _l2Visualizer(me, !!meta.power && meta.state === 'play');
+    if (hideWhenOff) return;
+
+    var usable = meta.known && meta.state !== 'disconnected';
+    $inner.find('.lms-l2-name').text(
+      // The block title already names the player; saves a line of height.
+      me.$mountPoint.find('.dt_title').text().trim()
+        ? ''
+        : meta.playerName || me.block.title || ''
+    );
+    var now = '';
+    if (!meta.known) {
+      now = _lmsText('lms_player_unavailable', 'Player unavailable');
+    } else if (meta.state === 'disconnected') {
+      now = _lmsText('lms_player_disconnected', 'Player disconnected');
+    } else if (!meta.power) {
+      now = _lmsText('lms_player_off', 'Player off');
+    } else if (meta.state === 'play' || meta.state === 'pause') {
+      now = [meta.title || meta.station, meta.artist]
+        .filter(Boolean)
+        .join(' - ');
+    } else {
+      now = _lmsText(
+        'mediaplayer_nothing_playing',
+        'Nothing is playing right now'
+      );
+    }
+    $inner.find('.lms-l2-now').text(now).attr('title', now);
+
+    $inner
+      .find('.lms-l2-power')
+      .text(meta.power ? _lmsText('lms_on', 'ON') : _lmsText('lms_off', 'OFF'))
+      .toggleClass('on', !!meta.power)
+      .prop('disabled', !usable);
+    $inner.find('.lms-l2-btn').prop('disabled', !usable || !meta.power);
+    $inner.find('.lms-l2-play').toggleClass('on', meta.state === 'play');
+    $inner.find('.lms-l2-stop').toggleClass('on', meta.state === 'stop');
+    $inner.find('.lms-l2-fav').prop('disabled', !usable || !meta.power);
+
+    if (usable) _l2LoadFavorites(me, $inner);
+    _l2SelectPlaying(me, $inner);
+  }
+
   function render(me, meta) {
+    if (_isLayout2(me)) return renderLayout2(me, meta);
     _bindControls(me);
     me.lmsLastMeta = meta;
 
@@ -750,7 +1015,9 @@ var DT_lms_scheduler = {
       port: 9000,
       refresh: 5,
     },
-    defaultContent: _skeletonHtml,
+    defaultContent: function (me) {
+      return _isLayout2(me) ? _l2Html() : _skeletonHtml(me);
+    },
     refresh: function (me) {
       if (!me.block.server || !me.block.player) {
         _setHiddenOff(me, false);

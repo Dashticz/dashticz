@@ -12,6 +12,13 @@
   --main-bg-dark: rgba(0, 0, 0, 0.5);
   --main-bg-strong: rgba(0, 0, 0, 0.8);
   --main-border-width: 1px;
+  /* The vertical divider line inside tiles (thermostat, Husqvarna, ...) */
+  --divider-color: #4b5873;
+  /* The moving lines behind the LMS widget (layout 2) */
+  --lms-visualizer-color: #2ecc71;
+  /* The moving sparks behind the Tablet widget while it is charging */
+  --tablet-charging-color: #2ecc71;
+  --glassclock-color: #ffffff;
   --block-gap: 7px;
   --box-border: 1px solid #ccc;
   --home-bg: #313131;
@@ -247,6 +254,7 @@
    min-height: 100% two rules up lets the block grow past its row instead of
    clipping, showing a scrollbar with wasted space around an unchanged-size
    clock face. */
+.dt-grid-screen > .dt-grid-layout > .dt-grid-item > .glassclock,
 .dt-grid-screen > .dt-grid-layout > .dt-grid-item > .basicclock,
 .dt-grid-screen > .dt-grid-layout > .dt-grid-item > .stationclock,
 .dt-grid-screen > .dt-grid-layout > .dt-grid-item > .flipclock,
@@ -5197,6 +5205,16 @@ img.icon {
   padding: 4px 0;
 }
 
+/* postnl_valign: top (default), middle or bottom. */
+.postnl-rows.postnl-valign-middle {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.postnl-rows.postnl-valign-bottom {
+  margin-top: auto;
+}
+
 .postnl-row {
   display: flex;
   align-items: center;
@@ -9259,6 +9277,7 @@ canvas {
    next to it on the same line. The charger group (charge data and its
    button), the brightness slider and the error text use the full width. */
 .fullykiosk-rows {
+  container: fullykiosk / inline-size;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11em, 1fr));
   gap: 10px 14px;
@@ -9402,17 +9421,52 @@ canvas {
 .fullykiosk-ring-info {
   display: flex;
   flex: 1 1 auto;
-  flex-direction: column;
-  gap: 4px;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 14px;
   min-width: 0;
   line-height: 1.2;
 }
 
-.fullykiosk-ring-line {
+/* The next switch percentage with the option buttons under it. */
+.fullykiosk-main {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Title (top right) with the charger state pill under it, as the state pill
+   of a switch. The standard title row is hidden: the title is drawn here. */
+.fullykiosk-block .dt_content {
+  display: none;
+}
+
+.fullykiosk-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+
+.fullykiosk-headright {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.fullykiosk-block .fullykiosk-title {
+  margin: 0;
+  /* The size of the other titles, not relative to the font size of the rows. */
+  font-size: var(--font-device-title, 18px);
+  text-align: right;
 }
 
 .fullykiosk-ring-next {
@@ -9420,16 +9474,85 @@ canvas {
   opacity: 0.7;
 }
 
+/* As the state pill of a switch. It does not have to be big enough to tap: a
+   tap anywhere on the tile switches the charger. */
 .fullykiosk-ring-charger {
-  padding: 1px 10px;
-  border: 1px solid var(--main-border, #5b6678);
-  border-radius: 12px;
-  font-size: 0.9em;
+  padding: 1px 12px;
+  border: 1px solid currentColor;
+  border-radius: 14px;
+  color: var(--status-off, #8fa0bd);
+  font-size: calc(var(--font-small, 18px) * 0.8);
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 
 .fullykiosk-ring-charger.on {
-  border-color: var(--status-on);
   color: var(--status-on);
+}
+
+/* The background while charging: sparks that fly to the battery ring. Only
+   transform and opacity move, which is light work for the tablet. */
+.fullykiosk-block:has(> .fullykiosk-charge) {
+  isolation: isolate;
+}
+
+.fullykiosk-charge {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  color: var(--tablet-charging-color, #2ecc71);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1s,
+    visibility 1s;
+  pointer-events: none;
+}
+
+.fullykiosk-charge.on {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Every spark is a layer as large as the tile with a dot at its right edge, so
+   the distances in percent fit every tile size. It ends at the battery ring. */
+.fullykiosk-charge i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.fullykiosk-charge i::before {
+  content: '';
+  position: absolute;
+  top: var(--top);
+  right: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.fullykiosk-charge.on i {
+  animation: fullykiosk-spark var(--d) var(--w) ease-in infinite;
+}
+
+@keyframes fullykiosk-spark {
+  15% {
+    opacity: 0.9;
+  }
+
+  90% {
+    opacity: 0.7;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(calc(-100% + 46px), var(--y));
+  }
 }
 
 /* The battery bar (as .mower-bar): 100% wide, green up to the battery level
@@ -9471,10 +9594,44 @@ canvas {
   gap: 6px;
 }
 
-/* Beside the ring the chips follow the charger state directly, in the order
-   of the options that are switched on; they wrap when the line is full. */
+/* Beside the ring: equal columns with the name of the option. On a narrow
+   tile the names do not fit, so only the icons are shown (see below). */
 .fullykiosk-chips-beside {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
+  gap: 8px;
+}
+
+.fullykiosk-block .fullykiosk-chips-beside .fullykiosk-chip {
+  min-height: 44px;
+  border-radius: 22px;
+}
+
+.fullykiosk-block .fullykiosk-chip .fullykiosk-chip-icon {
+  display: none;
+  width: auto;
+  min-width: 0;
+}
+
+@container fullykiosk (max-width: 440px) {
+  .fullykiosk-chips-beside {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .fullykiosk-block .fullykiosk-chips-beside .fullykiosk-chip {
+    width: 44px;
+    padding: 0;
+  }
+
+  .fullykiosk-block .fullykiosk-chips-beside .fullykiosk-chip-icon {
+    display: inline-block;
+  }
+
+  .fullykiosk-chips-beside .fullykiosk-chip-label {
+    display: none;
+  }
 }
 
 .fullykiosk-block .fullykiosk-chip {
@@ -9833,21 +9990,24 @@ canvas {
   height: 100%;
 }
 
-/* The information blocks come first, then the setpoint row. */
+/* The information row is centered vertically in the space above the setpoint
+   row (auto margins share the free space of a tall tile). */
 .toon-info {
   order: -2;
+  margin: auto 0;
 }
 
-/* The setpoint row grows with the tile, so the space below the buttons is
-   used instead of left empty. */
+/* The setpoint row (-, setpoint, +) stands at the bottom of the tile. */
 .toon-widget .toon-main {
-  order: -1;
-  flex: 1 1 auto;
+  order: 99;
+  flex: 0 0 auto;
+  margin: 0;
   align-items: stretch;
 }
 
 .toon-setpoint .toon-sp-row {
   flex: 1 1 auto;
+  min-height: 56px;
   max-height: 72px;
 }
 
@@ -9974,27 +10134,11 @@ canvas {
 }
 
 .toon-info .toon-pair + .toon-pair {
-  border-left: 1px solid var(--main-border, #2f384d);
+  border-left: 1px solid var(--divider-color);
 }
 
 .toon-info .toon-pair:first-child {
   padding-left: 0;
-}
-
-/* The floor temperature: the icon aligned to the right edge of the cell, the
-   value and the caption to the left of it, right aligned. */
-.toon-info .toon-pair.toon-floor {
-  grid-template-columns: minmax(0, 1fr) auto;
-  text-align: right;
-}
-
-.toon-info .toon-pair.toon-floor .toon-icon {
-  grid-column: 2;
-}
-
-.toon-info .toon-pair.toon-floor .toon-value,
-.toon-info .toon-pair.toon-floor .toon-caption {
-  grid-column: 1;
 }
 
 .toon-info .toon-pair .toon-icon {
@@ -10146,8 +10290,16 @@ canvas {
 }
 
 .mower-pair + .mower-pair {
-  border-left: 1px solid var(--main-border, #2f384d);
+  border-left: 1px solid var(--divider-color);
   padding-left: 14px;
+}
+
+/* The location: the text aligned to the right (against the dividing line) with the icon at its right edge. */
+.mower-info .mower-pair.mower-location {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  text-align: right;
+  padding-right: 14px;
 }
 
 .mower-icon {
@@ -10450,6 +10602,24 @@ canvas {
 
 .de-weatherinfo-grid > .de-weatherinfo-field-full {
   grid-column: 1 / -1;
+}
+
+.de-weatherinfo-grid > .de-weatherinfo-field-rowstart {
+  grid-column-start: 1;
+}
+
+.de-weatherinfo-grid .form-select {
+  width: 100%;
+  max-width: none;
+}
+
+/* The switches line up with the left edge of the other fields. */
+.de-weatherinfo-grid .de-setting-switch .form-switch {
+  padding-left: 0;
+}
+
+.de-weatherinfo-grid .de-setting-switch .form-check-input {
+  margin-left: 0;
 }
 
 @media (max-width: 575px) {
@@ -10771,6 +10941,77 @@ canvas {
 
 .weatherinfo-svg .wi-d3 {
   animation-delay: -0.8s;
+}
+
+/* The glass icons (wiicons 'glass'), larger than the other icons. */
+.weatherinfo-card .weatherinfo-glass {
+  width: 4.6em;
+  height: 4.6em;
+  margin: -0.7em 0;
+}
+
+.weatherinfo-svg .wi-float {
+  animation: wi-float 5s ease-in-out infinite alternate;
+}
+
+.weatherinfo-svg .wi-pulse {
+  animation: wi-pulse 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes wi-float {
+  from {
+    transform: translateX(-1.6px);
+  }
+  to {
+    transform: translateX(1.6px);
+  }
+}
+
+@keyframes wi-pulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The moving background (wibackground), behind the content of the whole tile;
+   it fades out at the sides and the top. */
+.weatherinfo-block:has(> .weatherinfo-bg) {
+  isolation: isolate;
+}
+
+.weatherinfo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+  mask-image:
+    linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(transparent, #000 22%);
+  mask-composite: intersect;
+}
+
+.weatherinfo-block:has(> .weatherinfo-bg) .weatherinfo-card {
+  text-shadow:
+    0 0 5px #000,
+    0 1px 3px #000;
+}
+
+/* Room for the time labels of the wave. */
+.weatherinfo-wave {
+  padding-bottom: 14px;
 }
 
 @keyframes wi-spin {
@@ -11146,6 +11387,18 @@ input[id$='-carstatus-fontsize'] {
    with its icon and name, and the progress, the ready time or a warning. */
 .homeconnect-block .dt_state {
   overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* hcvalign: top (default), middle or bottom. */
+.homeconnect-valign-middle {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.homeconnect-valign-bottom {
+  margin-top: auto;
 }
 
 .homeconnect-content {

@@ -282,7 +282,11 @@ var DashticzDeviceEditor = (function () {
         lms_player_placeholder: 'Test the connection to list players',
         lms_refresh_interval: 'Refresh interval',
         lms_hide_when_off: 'Hide block when player is off',
+        lms_visualizer: 'Moving background (layout 2)',
         lms_player_controls: 'Player controls',
+        lms_layout: 'Layout',
+        lms_layout_1: 'Layout 1 (now playing)',
+        lms_layout_2: 'Layout 2 (switches and favorites)',
         invalid_lms_server: 'Enter the Lyrion Music Server address.',
         invalid_lms_port: 'Enter a valid port (1-65535).',
         invalid_lms_player: 'Test the connection and select a player.',
@@ -1387,6 +1391,8 @@ var DashticzDeviceEditor = (function () {
       lmsRefresh: kind === 'lms' ? parseInt(definition.refresh, 10) || 5 : 5,
       lmsHideWhenOff:
         kind === 'lms' ? definition.hide_when_off === true : false,
+      lmsLayout: kind === 'lms' && Number(definition.layout) === 2 ? 2 : 1,
+      lmsVisualizer: kind === 'lms' && definition.visualizer === true,
       // Title/Artist/Station text style (size/color) - optional per-block
       // overrides for css/creative.css's .lms-title/.lms-artist/.lms-station
       // rules (js/components/lms.js applies them as inline CSS custom
@@ -1593,6 +1599,7 @@ var DashticzDeviceEditor = (function () {
         stationclock: 'clock',
         flipclock: 'clock',
         haymanclock: 'clock',
+        glassclock: 'clock',
         miniclock: 'clock',
         log: 'log',
         sunrise: 'sunrise',
@@ -1704,6 +1711,8 @@ var DashticzDeviceEditor = (function () {
     player: true,
     refresh: true,
     hide_when_off: true,
+    layout: true,
+    visualizer: true,
     title_size: true,
     title_color: true,
     artist_size: true,
@@ -5149,6 +5158,22 @@ var DashticzDeviceEditor = (function () {
         '</option>';
     });
     html += '</select></div>';
+    html +=
+      '<div class="mb-3"><label class="form-label" for="' +
+      prefix +
+      '-lms-layout">' +
+      _esc(t.lms_layout) +
+      '</label><select class="form-select" id="' +
+      prefix +
+      '-lms-layout"><option value="1"' +
+      (Number(values.layout) === 2 ? '' : ' selected') +
+      '>' +
+      _esc(t.lms_layout_1) +
+      '</option><option value="2"' +
+      (Number(values.layout) === 2 ? ' selected' : '') +
+      '>' +
+      _esc(t.lms_layout_2) +
+      '</option></select></div>';
     // js/lmsconfig.js adds its Player controls switch right after this one,
     // inside the same .de-lms-switches row, so the two sit side by side.
     html +=
@@ -5160,6 +5185,14 @@ var DashticzDeviceEditor = (function () {
       '>' +
       '<span class="form-check-label">' +
       _esc(t.lms_hide_when_off) +
+      '</span></label>' +
+      '<label class="form-check form-switch"><input class="form-check-input de-lms-switch" type="checkbox" id="' +
+      prefix +
+      '-lms-visualizer"' +
+      (values.visualizer ? ' checked' : '') +
+      '>' +
+      '<span class="form-check-label">' +
+      _esc(t.lms_visualizer) +
       '</span></label></div>';
     html += '<h6 class="de-section-title">' + _esc(t.lms_text_style) + '</h6>';
     html += '<div class="row g-2 mb-3">';
@@ -5365,6 +5398,11 @@ var DashticzDeviceEditor = (function () {
       ),
       refresh:
         parseInt($popup.find('#' + prefix + '-lms-refresh').val(), 10) || 5,
+      layout:
+        parseInt($popup.find('#' + prefix + '-lms-layout').val(), 10) === 2
+          ? 2
+          : 1,
+      visualizer: $popup.find('#' + prefix + '-lms-visualizer').is(':checked'),
       hideWhenOff: $popup
         .find('#' + prefix + '-lms-hide-when-off')
         .is(':checked'),
@@ -5504,6 +5542,8 @@ var DashticzDeviceEditor = (function () {
         lmsPlayerLabel: lms.playerLabel,
         lmsRefresh: lms.refresh,
         lmsHideWhenOff: lms.hideWhenOff,
+        lmsLayout: lms.layout,
+        lmsVisualizer: lms.visualizer,
         lmsTitleSize: lms.titleSize,
         lmsTitleColor: lms.titleColor,
         lmsArtistSize: lms.artistSize,
@@ -8242,8 +8282,15 @@ var DashticzDeviceEditor = (function () {
     }
     if (setting.type === 'buttons') {
       // Push buttons: one choice, kept in data-value (see _wireSourceFields).
+      // An option with a third item is an icon button (as in Device Config
+      // -> Text): option[2] is the Font Awesome class, option[1] the tooltip.
+      var iconOnly = setting.options(t).some(function (option) {
+        return !!option[2];
+      });
       return (
-        '<div class="btn-group d-flex de-seg" role="group" id="' +
+        '<div class="btn-group de-seg' +
+        (iconOnly ? ' de-text-align-group' : ' d-flex') +
+        '" role="group" id="' +
         id +
         '" data-value="' +
         _esc(value) +
@@ -8253,14 +8300,26 @@ var DashticzDeviceEditor = (function () {
           .map(function (option) {
             var active = String(value) === option[0];
             return (
-              '<button type="button" class="btn btn-outline-primary flex-fill de-seg-btn' +
+              '<button type="button" class="btn ' +
+              (option[2]
+                ? 'btn-outline-secondary btn-sm'
+                : 'btn-outline-primary flex-fill') +
+              ' de-seg-btn' +
               (active ? ' active' : '') +
               '" data-value="' +
               _esc(option[0]) +
               '" aria-pressed="' +
               active +
-              '">' +
-              _esc(option[1]) +
+              '"' +
+              (option[2]
+                ? ' title="' +
+                  _esc(option[1]) +
+                  '" aria-label="' +
+                  _esc(option[1]) +
+                  '"><i class="fas ' +
+                  option[2] +
+                  '"></i>'
+                : '>' + _esc(option[1])) +
               '</button>'
             );
           })
@@ -9531,7 +9590,7 @@ var DashticzDeviceEditor = (function () {
     idPart: 'homeconnect',
     labelPrefix: 'homeconnect_block_',
     fieldClass: 'de-homeconnect-field',
-    saveOrder: 'hardware ip port fontsize',
+    saveOrder: 'hardware ip port fontsize valign',
     settings: [
       // The exact name of the Domoticz hardware of the plugin (empty: automatic).
       { key: 'hardware', type: 'text', def: '', max: 100 },
@@ -9539,6 +9598,19 @@ var DashticzDeviceEditor = (function () {
       { key: 'ip', type: 'text', def: '', max: 100 },
       { key: 'port', type: 'number', def: null, range: [1, 65535, 1] },
       { key: 'fontsize', type: 'number', def: null, range: [8, 60, 1] },
+      // Vertical alignment of the rows in the tile.
+      {
+        key: 'valign',
+        type: 'buttons',
+        def: 'top',
+        options: function (t) {
+          return [
+            ['top', t.homeconnect_block_valign_top, 'fa-arrow-up'],
+            ['middle', t.homeconnect_block_valign_middle, 'fa-arrows-v'],
+            ['bottom', t.homeconnect_block_valign_bottom, 'fa-arrow-down'],
+          ];
+        },
+      },
     ],
   };
   var HOMECONNECT_FIELDS = _settingFieldNames(HOMECONNECT_SECTION, 'hcmode');
@@ -9583,7 +9655,8 @@ var DashticzDeviceEditor = (function () {
       field('ip') +
       field('port') +
       '</div>' +
-      _sectionFontsizeHtml(HOMECONNECT_SECTION, prefix, v.fontsize)
+      _sectionFontsizeHtml(HOMECONNECT_SECTION, prefix, v.fontsize) +
+      field('valign')
     );
   }
 
@@ -9787,7 +9860,7 @@ var DashticzDeviceEditor = (function () {
     labelPrefix: 'weatherinfo_block_',
     fieldClass: 'de-weatherinfo-field',
     saveOrder:
-      'lat lon pollminutes language layout icons parts showrainfall fontsize',
+      'lat lon pollminutes language layout showicon icons background speed parts showrainfall fontsize',
     settings: [
       { key: 'lat', type: 'text', def: '', max: 12 },
       { key: 'lon', type: 'text', def: '', max: 12 },
@@ -9807,6 +9880,7 @@ var DashticzDeviceEditor = (function () {
         key: 'layout',
         type: 'select',
         def: 'card',
+        full: 1,
         options: function (t) {
           return [
             ['card', t.weatherinfo_block_layout_card],
@@ -9831,6 +9905,9 @@ var DashticzDeviceEditor = (function () {
           ];
         },
       },
+      // Each switch starts a row, with the setting that belongs to it at its
+      // right.
+      { key: 'showicon', type: 'switch', def: true, rowstart: 1 },
       {
         key: 'icons',
         type: 'select',
@@ -9838,11 +9915,17 @@ var DashticzDeviceEditor = (function () {
         options: function (t) {
           return [
             ['animated', t.weatherinfo_block_icons_animated],
+            ['glass', t.weatherinfo_block_icons_glass],
             ['emoji', t.weatherinfo_block_icons_emoji],
           ];
         },
       },
-      { key: 'showrainfall', type: 'switch', def: false },
+      // Layout card only: a moving background per weather type, with the rain
+      // forecast as a wave.
+      { key: 'background', type: 'switch', def: false, rowstart: 1 },
+      // Speed of that background in percent.
+      { key: 'speed', type: 'number', def: 100, range: [10, 300, 10] },
+      { key: 'showrainfall', type: 'switch', def: false, rowstart: 1 },
       { key: 'fontsize', type: 'number', def: null, range: [8, 60, 1] },
     ],
   };
@@ -9886,8 +9969,34 @@ var DashticzDeviceEditor = (function () {
     return html;
   }
 
+  // Only show the settings that do something with the chosen layout; a hidden
+  // setting keeps its value.
+  function _toggleWeatherinfoFields($popup) {
+    var $fields = $popup.find('.de-weatherinfo-fields');
+    function control(key) {
+      return $fields.find('[id$="-weatherinfo-' + key + '"]');
+    }
+    var card = control('layout').val() !== 'classic';
+    var show = {
+      parts: !card,
+      showicon: card,
+      icons: !card || control('showicon').is(':checked'),
+      background: card,
+      speed: card && control('background').is(':checked'),
+    };
+    Object.keys(show).forEach(function (key) {
+      control(key)
+        .closest('.de-weatherinfo-field')
+        .toggleClass('d-none', !show[key]);
+    });
+  }
+
   // Drag the parts of the text into the order they are shown in.
   function _wireWeatherinfoFields($popup) {
+    $popup.find('.de-weatherinfo-fields').on('change', function () {
+      _toggleWeatherinfoFields($popup);
+    });
+    _toggleWeatherinfoFields($popup);
     _makeSortable($popup.find('.de-parts-list'), {
       items: '.de-parts-item',
       handle: '.de-parts-handle',
@@ -10673,6 +10782,16 @@ var DashticzDeviceEditor = (function () {
     $('body').append(html);
     var $popup = $('#homeconnectblockpopup');
     _wireQuickOptions('homeconnect', $popup);
+    // The alignment buttons keep their choice in data-value.
+    $popup.on('click', '.de-seg-btn', function () {
+      var $group = $(this).closest('.de-seg');
+      $group.attr('data-value', String($(this).attr('data-value')));
+      $group
+        .find('.de-seg-btn')
+        .removeClass('active')
+        .attr('aria-pressed', 'false');
+      $(this).addClass('active').attr('aria-pressed', 'true');
+    });
     _wireBackButton('homeconnectblockpopup');
 
     $('#homeconnect-save-btn').on('click', function () {
@@ -12097,6 +12216,8 @@ var DashticzDeviceEditor = (function () {
         playerLabel: special.lmsPlayerLabel,
         refresh: special.lmsRefresh,
         hideWhenOff: special.lmsHideWhenOff,
+        layout: special.lmsLayout,
+        visualizer: special.lmsVisualizer,
         titleSize: special.lmsTitleSize,
         titleColor: special.lmsTitleColor,
         artistSize: special.lmsArtistSize,
@@ -13424,6 +13545,8 @@ var DashticzDeviceEditor = (function () {
           special.lmsPlayerLabel = pendingLms.playerLabel;
           special.lmsRefresh = pendingLms.refresh;
           special.lmsHideWhenOff = pendingLms.hideWhenOff;
+          special.lmsLayout = pendingLms.layout;
+          special.lmsVisualizer = pendingLms.visualizer;
           special.lmsTitleSize = pendingLms.titleSize;
           special.lmsTitleColor = pendingLms.titleColor;
           special.lmsArtistSize = pendingLms.artistSize;
@@ -14620,6 +14743,8 @@ var DashticzDeviceEditor = (function () {
           specialEntry.player = special.lmsPlayer;
           specialEntry.refresh = special.lmsRefresh;
           specialEntry.hide_when_off = special.lmsHideWhenOff === true;
+          specialEntry.layout = special.lmsLayout === 2 ? 2 : 1;
+          specialEntry.visualizer = special.lmsVisualizer === true;
           specialEntry.title_size = special.lmsTitleSize;
           specialEntry.title_color = special.lmsTitleColor;
           specialEntry.artist_size = special.lmsArtistSize;

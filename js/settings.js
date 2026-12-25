@@ -1725,6 +1725,9 @@ function renderClockWidgetSettings(tile) {
     '<option value="haymanclock">' +
     escapeSettingsHtml(wt.hayman_clock) +
     '</option>' +
+    '<option value="glassclock">' +
+    escapeSettingsHtml(wt.glass_clock) +
+    '</option>' +
     '<option value="miniclock">' +
     escapeSettingsHtml(wt.miniclock) +
     '</option>' +
