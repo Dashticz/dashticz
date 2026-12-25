@@ -59,6 +59,13 @@ var DT_postnl = (function () {
     return size >= 8 && size <= 60 ? size : 14;
   }
 
+  // Vertical position of the list in the tile (Settings -> Widgets): top
+  // (default), middle or bottom.
+  function valignClass() {
+    var v = String(settings['postnl_valign'] || '');
+    return v === 'middle' || v === 'bottom' ? ' postnl-valign-' + v : '';
+  }
+
   function showDelivered() {
     return parseInt(settings['postnl_showdelivered'], 10) !== 0;
   }
@@ -311,7 +318,11 @@ var DT_postnl = (function () {
         })
         .join('');
       var html = ok.length
-        ? '<div class="postnl-rows">' + listHtml(ok, showCarrier) + '</div>'
+        ? '<div class="postnl-rows' +
+          valignClass() +
+          '">' +
+          listHtml(ok, showCarrier) +
+          '</div>'
         : '';
       me.$mountPoint.find('.dt_state').html(html + errors);
     });

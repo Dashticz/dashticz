@@ -1126,6 +1126,7 @@ var DashticzWidgetEditor = (function () {
         postnl_fontsize: _s('postnl_fontsize', '14'),
         postnl_showdelivered: _n('postnl_showdelivered', 1),
         postnl_iconstyle: _s('postnl_iconstyle', 'fa'),
+        postnl_valign: _s('postnl_valign', 'top'),
         postnl_date_color: _s('postnl_date_color'),
         postnl_time_color: _s('postnl_time_color'),
         postnl_text_color: _s('postnl_text_color'),
@@ -1356,7 +1357,7 @@ var DashticzWidgetEditor = (function () {
         }
         if (
           item.id === 'clock' &&
-          /^(basicclock|stationclock|flipclock|haymanclock|miniclock)$/.test(
+          /^(basicclock|stationclock|flipclock|haymanclock|glassclock|miniclock)$/.test(
             definition.type
           )
         ) {
@@ -1764,6 +1765,7 @@ var DashticzWidgetEditor = (function () {
       stationclock: 'clock',
       flipclock: 'clock',
       haymanclock: 'clock',
+      glassclock: 'clock',
       miniclock: 'clock',
       // blocks with frameurl are treated as iframe widgets
       frame: 'iframe',
@@ -3062,6 +3064,35 @@ var DashticzWidgetEditor = (function () {
           '</option>';
       }
       html += '</select>';
+    } else if (type === 'iconbuttons') {
+      // Icon-only choice buttons (as in Device Config -> Text); opts is a list
+      // of [value, tooltip, icon]. The hidden field holds the value.
+      html +=
+        '<input type="hidden" class="we-widget-field" id="' +
+        _esc(id) +
+        '" data-cfg-key="' +
+        _esc(key) +
+        '" value="' +
+        _esc(String(value !== null && value !== undefined ? value : '')) +
+        '"><div class="btn-group de-text-align-group we-iconbuttons" role="group">';
+      (opts || []).forEach(function (option) {
+        var active = String(value) === String(option[0]);
+        html +=
+          '<button type="button" class="btn btn-outline-secondary btn-sm' +
+          (active ? ' active' : '') +
+          '" data-we-value="' +
+          _esc(option[0]) +
+          '" title="' +
+          _esc(option[1]) +
+          '" aria-label="' +
+          _esc(option[1]) +
+          '" aria-pressed="' +
+          active +
+          '"><i class="fas ' +
+          _esc(option[2]) +
+          '"></i></button>';
+      });
+      html += '</div>';
     } else if (type === 'number') {
       // number inputs use opts for min/max/step, so the GUI cannot produce
       // out-of-range values for fields like duration, ticks or lineTension.
@@ -3997,6 +4028,11 @@ var DashticzWidgetEditor = (function () {
           currentClockType
         ) +
         _clockOption(
+          'glassclock',
+          _t('glass_clock', 'Glass clock'),
+          currentClockType
+        ) +
+        _clockOption(
           'miniclock',
           _t('miniclock', 'Miniclock'),
           currentClockType
@@ -4257,7 +4293,8 @@ var DashticzWidgetEditor = (function () {
       );
     } else if (item.id === 'postnl') {
       var pncfg = widgetConfigs.postnl || {};
-      var pnStart = fields.length;
+      fields += _cfgHeading(lp.postnl_section_accounts || 'Accounts');
+      fields += '<div class="we-cfg-cols">';
       fields += _cfgField(
         'postnl_username',
         lp.postnl_username || 'PostNL e-mail address',
@@ -4294,12 +4331,17 @@ var DashticzWidgetEditor = (function () {
         'password',
         pncfg.dpd_password
       );
+      fields += '</div>';
+      fields += _cfgHeading(lp.postnl_section_display || 'Display');
+      fields += '<div class="we-cfg-inline">';
       fields += _cfgField(
         'postnl_showdelivered',
         lp.postnl_showdelivered || 'Show delivered packages',
         'checkbox',
         pncfg.postnl_showdelivered
       );
+      fields += '</div>';
+      fields += '<div class="we-cfg-cols">';
       fields += _cfgField(
         'postnl_days',
         lp.postnl_days || 'Show delivered for (days)',
@@ -4318,7 +4360,10 @@ var DashticzWidgetEditor = (function () {
         lp.postnl_pollminutes_help ||
           'Minimum 15 minutes, to avoid your PostNL account being flagged. Default: 60.'
       );
-      fontFieldHtml = _cfgField(
+      fields += '</div>';
+      // Font size and the vertical alignment share one row.
+      fontFieldHtml = '<div class="we-cfg-inline">';
+      fontFieldHtml += _cfgField(
         'postnl_fontsize',
         lp.postnl_fontsize || 'Font size (px)',
         'number',
@@ -4327,8 +4372,21 @@ var DashticzWidgetEditor = (function () {
         lp.postnl_fontsize_help ||
           'Font size of the shipment text. Default: 14.'
       );
-      // Icon style and the three colors share one row across both columns
+      fontFieldHtml += _cfgField(
+        'postnl_valign',
+        lp.postnl_valign || 'Vertical',
+        'iconbuttons',
+        pncfg.postnl_valign || 'top',
+        [
+          ['top', lp.postnl_valign_top || 'Top', 'fa-arrow-up'],
+          ['middle', lp.postnl_valign_middle || 'Middle', 'fa-arrows-v'],
+          ['bottom', lp.postnl_valign_bottom || 'Bottom', 'fa-arrow-down'],
+        ]
+      );
+      fontFieldHtml += '</div>';
+      // Icon style and the five colors share one row across both columns
       // (css/config-typography.css .we-cfg-inline).
+      fields += _cfgHeading(lp.postnl_section_colors || 'Icons and colors');
       fields += '<div class="we-cfg-inline">';
       fields += _cfgField(
         'postnl_iconstyle',
@@ -4376,11 +4434,6 @@ var DashticzWidgetEditor = (function () {
         { default: '#2e9e5b' }
       );
       fields += '</div>';
-      fields =
-        fields.slice(0, pnStart) +
-        '<div class="we-cfg-cols">' +
-        fields.slice(pnStart) +
-        '</div>';
     } else if (item.id === 'hpilo') {
       var hcfg = widgetConfigs.hpilo || {};
       fields += _cfgField(
@@ -5146,6 +5199,15 @@ var DashticzWidgetEditor = (function () {
             .text(_t('custom_images_error', 'Unable to load custom images.'));
         });
     }
+
+    $cfgModal.on('click', '.we-iconbuttons .btn', function () {
+      var $group = $(this).closest('.we-iconbuttons');
+      $group
+        .prev('input[data-cfg-key]')
+        .val(String($(this).attr('data-we-value')));
+      $group.find('.btn').removeClass('active').attr('aria-pressed', 'false');
+      $(this).addClass('active').attr('aria-pressed', 'true');
+    });
 
     $cfgModal.on('click', '.we-custom-field-add', function () {
       $(this).closest('.we-custom-field-row').after(_customFieldRowHtml());
@@ -6014,6 +6076,7 @@ var DashticzWidgetEditor = (function () {
       'stationclock',
       'flipclock',
       'haymanclock',
+      'glassclock',
       'miniclock',
     ];
     var type = known.indexOf(clockType) > -1 ? clockType : 'basicclock';
@@ -6283,6 +6346,7 @@ var DashticzWidgetEditor = (function () {
         'postnl_fontsize',
         'postnl_showdelivered',
         'postnl_iconstyle',
+        'postnl_valign',
         'postnl_date_color',
         'postnl_time_color',
         'postnl_text_color',

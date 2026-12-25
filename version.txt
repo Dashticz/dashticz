@@ -1,4 +1,4 @@
 {
-    "version": "4.2155",
-    "last_changes": "Fix for the shared weather request: weather blocks work again (the shared request cache was declared after the component returned)."
+    "version": "4.2186",
+    "last_changes": "Tablet widget: sparks that fly to the battery ring replace the green wave while the charger is on. The color is still the CSS variable --tablet-charging-color."
 }
