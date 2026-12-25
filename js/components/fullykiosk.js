@@ -397,6 +397,56 @@ var DT_fullykiosk = (function () {
     );
   }
 
+  // The title of the tile is drawn inside the state area, at the top right
+  // with the charger state pill under it (the standard title row is hidden
+  // by css for this widget).
+  function titleHtml(block) {
+    if (block.hide_title || !block.title) return '';
+    return (
+      '<div class="dt_title fullykiosk-title">' + esc(block.title) + '</div>'
+    );
+  }
+
+  // The sparks behind the tile while the charger is on: they start at the
+  // right, spread over the height, and fly to the battery ring at the left.
+  // --top is where a spark starts, --y the way to the middle, --d its duration
+  // and --w its head start.
+  function sparksHtml() {
+    var html = '';
+    for (var i = 0; i < 16; i++) {
+      var top = 5 + ((i * 37) % 91);
+      html +=
+        '<i style="--top:' +
+        top +
+        '%;--y:' +
+        (50 - top) +
+        '%;--d:' +
+        (2.6 + (i % 5) * 0.5).toFixed(1) +
+        's;--w:-' +
+        (i * 0.47).toFixed(2) +
+        's"></i>';
+    }
+    return html;
+  }
+
+  // The moving background while the charger is on. It is a child of the tile
+  // and not of .dt_state, which every render replaces, so the movement is not
+  // interrupted.
+  function chargeBackground(me, charging) {
+    var $block = me.$mountPoint.find('.dt_block').first();
+    var $layer = $block.children('.fullykiosk-charge');
+    if (!$layer.length) {
+      if (!charging) return;
+      $layer = $(
+        '<div class="fullykiosk-charge" aria-hidden="true">' +
+          sparksHtml() +
+          '</div>'
+      );
+      $block.append($layer);
+    }
+    $layer.toggleClass('on', charging);
+  }
+
   function render(me) {
     var block = me.block;
     var fontSize = parseInt(block.fullyfontsize, 10);
@@ -407,6 +457,7 @@ var DT_fullykiosk = (function () {
     var level = typeof me.battery === 'number' ? me.battery : null;
     var auto = isOn(block.fullyauto, true);
     var info = me.info || null;
+    chargeBackground(me, charger === 'On');
     // The tile icon follows the charger switch, like the icon of a normal
     // switch: dimmed (off) while the charger is off.
     me.$mountPoint
@@ -438,44 +489,59 @@ var DT_fullykiosk = (function () {
         );
       }
       var ringInfo = '';
-      // The charger state and the next switch percentage on one line.
-      var line = '';
+      // Left: the percentage at which the charger is switched next. Right,
+      // under the title: the charger state as a small framed pill (On/Off),
+      // like the state of a switch.
+      var next = '';
+      if (mark !== null)
+        next =
+          '<span class="fullykiosk-ring-next">' +
+          markLabel +
+          ' ' +
+          esc(mark + ' %') +
+          '</span>';
+      var pill = '';
       if (switchIdx(block) && charger)
-        line +=
+        pill =
           '<span class="fullykiosk-ring-charger' +
           (charger === 'On' ? ' on' : '') +
-          '">' +
+          '" title="' +
           esc(DT_function.t('fullykiosk_charging', 'Charging')) +
-          ': ' +
+          '">' +
           esc(
             charger === 'On'
               ? DT_function.t('fullykiosk_on', 'On')
               : DT_function.t('fullykiosk_off', 'Off')
           ) +
           '</span>';
-      if (mark !== null)
-        line +=
-          '<span class="fullykiosk-ring-next">' +
-          markLabel +
-          ' ' +
-          esc(mark + ' %') +
-          '</span>';
-      if (line)
-        ringInfo += '<div class="fullykiosk-ring-line">' + line + '</div>';
-      html +=
-        '<div class="fullykiosk-row fullykiosk-group fullykiosk-ring-group">' +
-        (showBattery ? ringHtml(level, mark, markLabel) : '') +
-        '<div class="fullykiosk-ring-info">' +
-        ringInfo +
+      // The option buttons stay in the left column, away from the charger
+      // state, so that both can be tapped on a small tile.
+      ringInfo +=
+        '<div class="fullykiosk-main">' +
+        next +
         (chips
           ? '<div class="fullykiosk-chips fullykiosk-chips-beside">' +
             chips +
             '</div>'
           : '') +
+        '</div><div class="fullykiosk-headright">' +
+        titleHtml(block) +
+        pill +
+        '</div>';
+      html +=
+        '<div class="fullykiosk-row fullykiosk-group fullykiosk-ring-group">' +
+        (showBattery ? ringHtml(level, mark, markLabel) : '') +
+        '<div class="fullykiosk-ring-info">' +
+        ringInfo +
         '</div></div>';
     }
     // A group with the ring has the chips beside the ring, right under the
     // charger state; without the ring they come in a row of their own.
+    if (!grouped)
+      html +=
+        '<div class="fullykiosk-head"><div class="fullykiosk-headright">' +
+        titleHtml(block) +
+        '</div></div>';
     if (chips && !grouped)
       html +=
         '<div class="fullykiosk-row fullykiosk-chips">' + chips + '</div>';
@@ -559,9 +625,16 @@ var DT_fullykiosk = (function () {
       extra +
       (on === undefined ? '' : ' role="switch" aria-checked="' + on + '"') +
       (offline && action !== 'readonly' ? ' disabled' : '') +
-      '>' +
+      ' aria-label="' +
       label +
-      '</button>'
+      '" title="' +
+      label +
+      '"><i class="fas ' +
+      row.icon +
+      ' fullykiosk-chip-icon" aria-hidden="true"></i>' +
+      '<span class="fullykiosk-chip-label">' +
+      label +
+      '</span></button>'
     );
   }
 

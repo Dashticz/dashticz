@@ -90,6 +90,7 @@ $allowedSettings = [
     'postnl_fontsize'        => 'number',
     'postnl_showdelivered'   => 'bool',
     'postnl_iconstyle'       => 'string',
+    'postnl_valign'          => 'string',
     'postnl_date_color'      => 'hex_color',
     'postnl_time_color'      => 'hex_color',
     'postnl_text_color'      => 'hex_color',
@@ -519,7 +520,7 @@ foreach ($data['widgets'] as $entry) {
         $clockType = isset($entry['clockType']) && is_string($entry['clockType'])
             ? $entry['clockType']
             : 'basicclock';
-        $allowedClockTypes = ['basicclock', 'stationclock', 'flipclock', 'haymanclock', 'miniclock'];
+        $allowedClockTypes = ['basicclock', 'stationclock', 'flipclock', 'haymanclock', 'glassclock', 'miniclock'];
         if (!in_array($clockType, $allowedClockTypes, true)) {
             dashticz_json_error(400, 'Unknown clock type.');
         }

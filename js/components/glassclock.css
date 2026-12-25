@@ -1,0 +1,81 @@
+/* Glass clock (js/components/glassclock.js): all sizes are in em, the font
+   size of .glassclock-face is set to fit the block. */
+.glassclock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Out of the flow, so the clock is centered on the whole block. */
+.glassclock .col-icon {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  margin-top: 0;
+}
+
+.glassclock .dt_state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.glassclock-face {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.15em 0.6em;
+  font-family: 'Montserrat', sans-serif;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.glassclock-time {
+  position: relative;
+  font-size: 3.7em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+/* The glow behind the digits. */
+.glassclock-time::before {
+  content: '';
+  position: absolute;
+  inset: -0.12em -0.25em;
+  background: radial-gradient(
+    closest-side,
+    var(--glassclock-color),
+    transparent
+  );
+  opacity: 0.13;
+}
+
+.glassclock-time span {
+  position: relative;
+  background: linear-gradient(
+    160deg,
+    #fff 15%,
+    rgba(225, 230, 240, 0.72) 50%,
+    rgba(185, 195, 212, 0.5)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glassclock-side {
+  text-align: left;
+  font-size: 0.62em;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.glassclock-weekday {
+  font-size: 1.27em;
+  font-weight: 600;
+  color: var(--glassclock-color);
+}

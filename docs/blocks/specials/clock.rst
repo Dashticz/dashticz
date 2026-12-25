@@ -226,6 +226,29 @@ Block parameter
     - | Scale factor applied on top of the clock's automatic fit-to-block size.
       | ``0.75``: Scales the clock down to 75% (default ``1`` = 100%). Values above ``1`` are still capped to the available block space.
 
+Glass clock
+-------------
+
+.. image :: ../../../img/clock-glassclock.jpg
+
+A low, wide clock: the time in large glass digits with a soft glow, and the weekday, the date and the seconds next to it.
+It scales to the size of the block. You can add the glass clock to a column with::
+
+    columns[1]['blocks'] = ['glassclock'];
+
+Or define a custom block as follows::
+
+    blocks['myclock'] = {
+           type: 'glassclock'
+    }
+
+    columns[1]['blocks'] = ['myclock'];
+
+The parameters are ``width`` and ``scale``, as for the Hayman clock. The language of the date is the language of Dashticz.
+The color of the weekday and the glow is the CSS variable ``--glassclock-color``, which you can change in ``custom.css``::
+
+    :root { --glassclock-color: #4be38a; }
+
 Miniclock
 -------------
 

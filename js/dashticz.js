@@ -32,6 +32,7 @@ var Dashticz = (function () {
     'toon',
     'timegraph',
     'haymanclock',
+    'glassclock',
     'flipclock',
     'basicclock',
     'owmwidget',
@@ -347,6 +348,7 @@ var Dashticz = (function () {
       camera: 'camera_title',
       flipclock: 'clock_title',
       garbage: 'garbage_title',
+      glassclock: 'clock_title',
       haymanclock: 'clock_title',
       // WAQI reuses the longfonds_title translation key: the widget it
       // replaced already carried the correct "Air Quality" wording.

@@ -5225,16 +5225,14 @@ test('Lyrion Music Server (LMS) block is registered, dispatched and wired throug
     lms,
     /return \[\s*\n\s*meta\.remote \? 'remote' : 'local',\s*\n\s*meta\.station,\s*\n\s*meta\.artist,\s*\n\s*meta\.title,\s*\n\s*meta\.album,\s*\n\s*meta\.coverid,\s*\n\s*meta\.artworkUrl,\s*\n\s*\]\.join\('\|'\);/
   );
-  // Read-only: the runtime block only ever issues the "status" poll (never a
-  // play/pause/power/volume control command) - DT_lms_api.request() itself
-  // is reused by the Wizard's own "serverstatus" discovery call, but that
-  // lives in js/deviceeditor.js, not here.
+  // The runtime block issues the control commands (_sendCommand) and, in
+  // layout 2, the one-off favorites list request.
   assert.equal(
     (lms.match(/DT_lms_api\.request\(\s*me\.block/g) || []).length,
-    1
+    2
   );
   assert.match(lms, /\['status', '-', 1, STATUS_TAGS\]/);
-  assert.match(lms, /STATUS_TAGS = 'tags:aclK[N]?'/);
+  assert.match(lms, /STATUS_TAGS = 'tags:aclK[N]?u?'/);
   // Automatic refresh reuses Dashticz's own per-block polling (me.block.refresh
   // + special.refresh, wired centrally in js/dashticz.js's _mountSpecialBlock,
   // including cleanup via removeBlock's clearInterval) instead of a bespoke
@@ -8368,6 +8366,8 @@ test('Fully Kiosk block renders its rows: switches in column 1, data in column 2
   let html = '';
   const classes = {};
   const chain = {
+    first: () => chain,
+    children: () => [],
     css: () => chain,
     html: (value) => {
       html = value;
@@ -8434,6 +8434,12 @@ test('Fully Kiosk block renders its rows: switches in column 1, data in column 2
     3
   );
   assert.match(html, /fullykiosk-chip"[^>]*data-action="readonly"/);
+  // A narrow tile shows only the icon, so every button has its name as label.
+  assert.equal(
+    (html.match(/aria-label="[^"]+" title="[^"]+"><i class="fas fa-/g) || [])
+      .length,
+    3
+  );
   // The screen is on, so its button is filled; the brightness shows 14 %.
   assert.match(
     html,
@@ -8441,7 +8447,7 @@ test('Fully Kiosk block renders its rows: switches in column 1, data in column 2
   );
   assert.match(html, /fullykiosk-brightness-value">14 %/);
   assert.match(html, /fullykiosk-ring"/);
-  assert.match(html, /fullykiosk-ring-charger">Charging: Off/);
+  assert.match(html, /fullykiosk-ring-charger" title="Charging">Off/);
   assert.match(html, /fullykiosk-ring-next">From 27 %/);
   // The ring is green up to the level; a tick marks the next switch.
   assert.match(html, /fullykiosk-ring-fill"[^>]*stroke-dasharray="/);
@@ -9238,6 +9244,71 @@ test('Weather Info card layout shows rain bars, or the droplet when dry', () => 
   assert.equal(wi.barHeight(255), 100);
 });
 
+test('Weather Info background: the wave only when rain is expected, glass icons', () => {
+  const wi = loadWeatherinfoModule();
+  const block = { wimode: 'forecast', wibackground: true, wiicons: 'glass' };
+  const weather = {
+    temperature: 8.4,
+    icon: 'c',
+    description: 'Zwaar bewolkt',
+    windBft: 4,
+    windDirection: 225,
+    isDay: true,
+  };
+  const rows = (raw) =>
+    Array.from({ length: 24 }, (_, i) => [i > 9 ? raw : 0, '12:00']);
+  const dry = wi.backgroundScene({ weather, rain: rows(0) }, block);
+  assert.equal(dry.rain, null);
+  assert.equal(dry.shape, 'cloud');
+  assert.equal(dry.wind, 4);
+  const wet = wi.backgroundScene({ weather, rain: rows(109) }, block);
+  assert.equal(wet.rain.length, 24);
+  assert.deepEqual(Array.from(wet.labels), ['nu', '+1 uur', '+2 uur']);
+  assert.equal(wi.backgroundScene({ rain: rows(0) }, block), null);
+  // A clear sky: nothing while it stays dry, only the wave with rain coming.
+  const clear = { ...weather, icon: 'a' };
+  assert.equal(
+    wi.backgroundScene({ weather: clear, rain: rows(0) }, block),
+    null
+  );
+  // Without the icon the background shows the sun itself.
+  assert.equal(
+    typeof wi.backgroundScene(
+      { weather: clear, rain: rows(0) },
+      { ...block, wishowicon: false }
+    ).draw,
+    'function'
+  );
+  const later = wi.backgroundScene({ weather: clear, rain: rows(109) }, block);
+  assert.equal(later.draw, null);
+  assert.equal(later.rain.length, 24);
+  // Low for light rain, high for heavy rain.
+  assert.equal(wi.waveHeight(0), 0);
+  assert.ok(wi.waveHeight(77) < 0.25);
+  assert.equal(wi.waveHeight(200), 1);
+  // The wave replaces the bars; without the background they stay.
+  const card = wi.cardHtml({ weather, rain: rows(109) }, block);
+  assert.match(card, /weatherinfo-wave/);
+  assert.match(card, /weatherinfo-glass/);
+  assert.doesNotMatch(card, /weatherinfo-bar|\{id\}/);
+  // The icon can be switched off, the speed is a percentage.
+  assert.doesNotMatch(
+    wi.cardHtml({ weather, rain: rows(0) }, { ...block, wishowicon: false }),
+    /weatherinfo-svg/
+  );
+  assert.equal(wi.backgroundSpeed({ wispeed: 50 }) * 2, wi.backgroundSpeed({}));
+  assert.equal(
+    wi.backgroundSpeed({ wispeed: 9999 }),
+    wi.backgroundSpeed({ wispeed: 300 })
+  );
+  const dryCard = wi.cardHtml({ weather, rain: rows(0) }, block);
+  assert.doesNotMatch(dryCard, /weatherinfo-wave/);
+  assert.match(
+    wi.cardHtml({ weather, rain: rows(109) }, { wimode: 'forecast' }),
+    /weatherinfo-bar-wet/
+  );
+});
+
 test('Weather Info is a repeatable Widgets card with its own settings table', () => {
   const editor = fs.readFileSync(path.join(root, 'js/deviceeditor.js'), 'utf8');
   const widgets = fs.readFileSync(
@@ -9282,6 +9353,9 @@ test('Weather Info is a repeatable Widgets card with its own settings table', ()
     'pollminutes',
     'language',
     'icons',
+    'showicon',
+    'background',
+    'speed',
     'parts',
     'showrainfall',
     'fontsize',
@@ -9302,6 +9376,11 @@ test('Weather Info is a repeatable Widgets card with its own settings table', ()
       'weatherinfo_block_language',
       'weatherinfo_block_parts',
       'weatherinfo_block_icons_animated',
+      'weatherinfo_block_icons_glass',
+      'weatherinfo_block_background',
+      'weatherinfo_block_showicon',
+      'weatherinfo_block_speed',
+      'weatherinfo_block_speed_help',
       'weatherinfo_block_part_status',
       'weatherinfo_block_part_temp',
       'weatherinfo_block_part_desc',
@@ -9360,4 +9439,48 @@ test('slide button has title size and alignment in Device Config (Text)', () => 
   );
   assert.match(css, /\.dt_block\.button\.dt-fs-title \.dt_title/);
   assert.match(css, /\.dt_block\.button\.dt-align-center \.dt_content/);
+});
+
+test('Glass clock: texts per locale, and known wherever a clock type is listed', () => {
+  const context = {
+    settings: { language: 'nl_NL' },
+    Dashticz: { register: () => {} },
+    DT_function: {},
+  };
+  vm.createContext(context);
+  vm.runInContext(
+    fs.readFileSync(path.join(root, 'js/components/glassclock.js'), 'utf8'),
+    context
+  );
+  const clock = context.DT_glassclock;
+  const now = new Date(2026, 11, 25, 7, 5, 9);
+  assert.deepEqual(
+    { ...clock.texts(now, 'nl-NL') },
+    {
+      time: '07:05',
+      seconds: '09 sec',
+      weekday: 'vrijdag',
+      date: '25 december',
+    }
+  );
+  // An unknown locale falls back to English.
+  assert.equal(clock.texts(now, '!').weekday, 'Friday');
+  assert.equal(clock.canHandle({ type: 'glassclock' }), true);
+  assert.equal(clock.canHandle({ type: 'haymanclock' }), false);
+  for (const file of [
+    'js/dashticz.js',
+    'js/widgeteditor.js',
+    'js/deviceeditor.js',
+    'js/layouteditor.js',
+    'js/settings.js',
+    'js/savewidgets.php',
+    'css/creative.css',
+  ]) {
+    assert.match(
+      fs.readFileSync(path.join(root, file), 'utf8'),
+      /glassclock/,
+      file
+    );
+  }
+  assert.ok(fs.existsSync(path.join(root, 'img/clock-glassclock.jpg')));
 });

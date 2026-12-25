@@ -1137,6 +1137,22 @@ screens[1] = {background: 'bg2.jpg', columns: [1]};
     const items = popup.locator('.de-parts-item');
     await expect(items).toHaveCount(5);
     await expect(popup.locator('select[id$="-parts"]')).toHaveCount(0);
+    // The card layout does not use the text parts; the speed belongs to the
+    // moving background and the icon style to the weather icon.
+    await expect(items.first()).toBeHidden();
+    const speed = popup.locator('[id$="-weatherinfo-speed"]');
+    const icons = popup.locator('[id$="-weatherinfo-icons"]');
+    await expect(speed).toBeHidden();
+    await popup.locator('[id$="-weatherinfo-background"]').check();
+    await speed.fill('50');
+    await expect(icons).toBeVisible();
+    await popup.locator('[id$="-weatherinfo-showicon"]').uncheck();
+    await expect(icons).toBeHidden();
+    // The classic layout: the text parts, without the settings of the card.
+    await popup.locator('[id$="-weatherinfo-layout"]').selectOption('classic');
+    await expect(items.first()).toBeVisible();
+    await expect(speed).toBeHidden();
+    await expect(icons).toBeVisible();
     await expect(items.locator('.de-parts-check:checked')).toHaveCount(5);
 
     // Hide the description and drag the logo to the top.
@@ -1181,6 +1197,8 @@ screens[1] = {background: 'bg2.jpg', columns: [1]};
     expect(blocks).toHaveLength(1);
     expect(blocks[0].custom_fields.wimode).toBe('forecast');
     expect(blocks[0].custom_fields.wiparts).toBe('logo,status,temp,wind');
+    expect(String(blocks[0].custom_fields.wishowicon)).toBe('false');
+    expect(Number(blocks[0].custom_fields.wispeed)).toBe(50);
   });
 
   test('Car status quick-add needs a device and saves the idx values as custom fields', async ({

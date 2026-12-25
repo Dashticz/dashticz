@@ -79,12 +79,25 @@ from the default. The first column shows the matching option of the plugin.
       and ``logo`` (the weather icon); the parts are shown after each other on one
       row. Default: ``'status,temp,desc,wind,logo'``, the plugin's default. In
       the config of the widget you tick the parts you want and drag the rows
-      to set the order
+      to set the order. The config only shows this list with the classic layout
   * - wiicons
     - ``'animated'`` (default): animated SVG weather icons (turning sun, drifting
       clouds, falling rain and snow, flashing lightning; no images needed; the
       animation runs whatever the reduced-motion setting of the system is) or
-      ``'emoji'``: the static emoji of the plugin
+      ``'emoji'``: the static emoji of the plugin. ``'glass'``: large animated icons
+      that look like frosted glass
+  * - wibackground
+    - ``true``: a moving background behind the card layout that follows the
+      weather (rain, snow, fog or drifting clouds; with clouds and a wind of 5
+      Bft or more also wind lines). When rain is expected, the forecast of the next two
+      hours is a wave instead of bars: low for light rain, up behind the text
+      for heavy rain. When it stays dry there is no wave, and with a clear sky no background at all (unless ``wishowicon`` is off). Default: false
+  * - wispeed
+    - Speed of the moving background in percent, ``10``-``300``; lower is slower. Default: 100
+  * - wishowicon
+    - ``false``: no weather icon in the card layout, for example because the
+      moving background already shows the weather. With a clear or partly cloudy
+      sky that background then shows the sun, or the moon and stars at night. Default: true
   * - wishowrainfall
     - ``true``: an extra row with the current rain intensity in mm/h. Default:
       false
