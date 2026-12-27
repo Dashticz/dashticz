@@ -158,7 +158,7 @@
   height: 100%;
   border-radius: inherit;
   color: var(--lms-visualizer-color, #2ecc71);
-  opacity: 0.8;
+  opacity: 0.35;
   pointer-events: none;
 }
 
@@ -177,7 +177,7 @@
 }
 
 .lms-l2-name {
-  font-size: var(--lms-title-font-size, var(--font-small));
+  font-size: var(--lms-title-font-size, calc(var(--font-small) + 2px));
   color: var(--lms-title-color, inherit);
   white-space: nowrap;
   overflow: hidden;
@@ -185,7 +185,7 @@
 }
 
 .lms-l2-now {
-  font-size: var(--lms-artist-font-size, calc(var(--font-small) * 0.8));
+  font-size: var(--lms-artist-font-size, calc(var(--font-small) * 0.8 + 2px));
   color: var(--lms-artist-color, var(--text-normal, #fff));
   white-space: nowrap;
   overflow: hidden;
@@ -194,11 +194,11 @@
 
 .lms-l2-power {
   flex: none;
-  padding: 1px 12px;
+  padding: 3px 18px;
   border: 1px solid currentColor;
-  border-radius: 14px;
+  border-radius: 18px;
   background-color: transparent;
-  font-size: calc(var(--font-small) * 0.8);
+  font-size: var(--font-small);
   line-height: 1.3;
   color: var(--status-off, rgb(143, 160, 189));
 }
@@ -227,9 +227,22 @@
   padding: 0 8px;
   border: 1px solid var(--border-color-block, rgba(112, 160, 218, 0.3));
   border-radius: var(--border-radius, 10px);
-  background-color: var(--selector-bg, rgb(29, 43, 63));
   color: var(--text-normal, #fff);
   font-size: var(--font-small);
+}
+
+/* Half transparent, so the moving background shows through. The themes set the
+   background of every select with !important. The opened list stays solid. */
+.lms-block .lms-l2 .lms-l2-fav {
+  background-color: color-mix(
+    in srgb,
+    var(--selector-bg, rgb(29, 43, 63)) 50%,
+    transparent
+  ) !important;
+}
+
+.lms-block .lms-l2-fav option {
+  background-color: var(--selector-bg, rgb(29, 43, 63));
 }
 
 .lms-l2 button:disabled,

@@ -120,7 +120,15 @@ test('layout 2 is saved from Device Config, shown and can be set back', async ({
     await expect(select).toHaveValue(current);
     await select.selectOption(next);
     await page.locator('#de-config-lms-player-controls').setChecked(controls);
-    await page.locator('#de-config-lms-visualizer').setChecked(next === '2');
+    // The options of the moving background are only shown with a background.
+    const speed = page.locator('#de-config-lms-visualizer-speed');
+    const visualizer = page.locator('#de-config-lms-visualizer');
+    await visualizer.selectOption('none');
+    await expect(speed).toBeHidden();
+    await visualizer.selectOption(next === '2' ? 'lines' : 'led');
+    await speed.fill('80');
+    await page.locator('#de-config-lms-visualizer-brightness').fill('999');
+    await page.locator('#de-config-lms-visualizer-colors').check();
     const saved = page.waitForResponse(/\/js\/saveblocks\.php/);
     await page.locator('#de-config-ok').click();
     expect((await saved).status()).toBe(200);
@@ -133,7 +141,7 @@ test('layout 2 is saved from Device Config, shown and can be set back', async ({
 
   await chooseLayout('1', '2');
   expect(fs.readFileSync(cfgPath, 'utf8')).toMatch(
-    /blocks\['lms_a'\] = \{[^\n]*layout:2[^\n]*visualizer:true/
+    /blocks\['lms_a'\] = \{[^\n]*layout:2[^\n]*visualizer:'lines', visualizer_speed:80, visualizer_brightness:100, visualizer_colors:true/
   );
 
   await open();
@@ -196,4 +204,9 @@ test('layout 2 is saved from Device Config, shown and can be set back', async ({
   await open();
   await expect(tile.locator('.lms-title')).toHaveText('Song');
   await expect(tile.locator('.lms-controls')).toBeHidden();
+  // Layout 1 has the moving background too.
+  expect(fs.readFileSync(cfgPath, 'utf8')).toMatch(
+    /blocks\['lms_a'\] = \{[^\n]*visualizer:'led'/
+  );
+  await expect.poll(drawn).toBe(true);
 });

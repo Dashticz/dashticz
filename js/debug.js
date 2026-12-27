@@ -12,6 +12,7 @@ var Debug = (function () {
   var serverTimer = null;
   var serverFailedAt = 0;
   var widgetSeen = {};
+  var detailSeen = {};
   var forceNext = false; // the next server log line skips the duplicate check
 
   return {
@@ -121,7 +122,7 @@ var Debug = (function () {
       .replace(/\/\/[^/@\s:]+:[^/@\s]+@/g, '//***@')
       .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer ***')
       .replace(
-        /((?:pass(?:word|wd)?|pwd|pw|token|secret|api[_-]?key|apikey|authorization|auth|key|pin(?:code)?)["']?\s*[:=]\s*["']?)[^&\s"',}]+/gi,
+        /((?:pass(?:word|wd)?|pwd|pw|token|secret|api[_-]?key|apikey|authorization|auth|key|pin(?:code)?)["']?\]?\s*[:=]\s*["']?)[^&\s"',}]+/gi,
         '$1***'
       );
   }
@@ -143,7 +144,9 @@ var Debug = (function () {
     else if (item.type === Debug.REQUEST) {
       // Only the commands that change something are an action.
       if (!/(^|[?&])type=command(&|$)/.test(item.text)) return;
-      level = 'action';
+      // Reading data (param=getdevices, getscenes, ...) happens at every
+      // refresh: debug level only, a change is an action.
+      level = /(^|[?&])param=get/.test(item.text) ? 'debug' : 'action';
       text = 'Domoticz command: ' + commandSummary(item.text);
     } else return;
     if (LOG_LEVELS[level] > serverLogLevel()) return;
@@ -212,6 +215,87 @@ var Debug = (function () {
     var parts = String(url || '').split('?');
     var type = /(^|&)type=([a-z_]+)/.exec(parts[1] || '');
     return parts[0] + (type ? '?type=' + type[2] : '');
+  }
+
+  // Address without query values and without long path segments (those can
+  // be a key or token), and without user:password@.
+  function fetchUrl(url) {
+    return String(url || '')
+      .split(/[?#]/)[0]
+      .replace(/\/\/[^/@]*@/, '//')
+      .replace(/\/[A-Za-z0-9_-]{20,}(?=\/|$)/g, '/***');
+  }
+
+  // A widget that fetches information: a bridge (vendor/dashticz/*) or
+  // another site. Domoticz API calls (every refresh), local files, the log
+  // itself and saving a configuration (js/*.php) are not a fetch. Returns
+  // {who, where} or null. cors.php?<address> is shown as that address.
+  function describeFetch(url) {
+    url = String(url || '');
+    if (isLogRequest(url) || /info\.php\?get=csrf/.test(url)) return null;
+    if (/json\.htm/.test(url)) return null;
+    var bridge = /vendor\/dashticz\/([a-z0-9_-]+)\/[^?]*/i.exec(url);
+    if (/vendor\/dashticz\/cors\.php\?/.test(url)) {
+      var target = url.replace(/^[^?]*\?/, '');
+      try {
+        target = decodeURIComponent(target.replace(/^url=/, ''));
+      } catch (e) {
+        return null;
+      }
+      return /^https?:\/\//i.test(target)
+        ? { who: hostOf(target), where: fetchUrl(target) + ' (via cors.php)' }
+        : null;
+    }
+    if (bridge) {
+      return {
+        who: bridge[1],
+        where: 'vendor/dashticz/' + bridge[1] + '/',
+      };
+    }
+    if (/^https?:\/\//i.test(url) && !sameHost(url)) {
+      return { who: hostOf(url), where: fetchUrl(url) };
+    }
+    return null;
+  }
+
+  function hostOf(url) {
+    var m = /^https?:\/\/(?:[^/@]*@)?([^/:?#]+)/i.exec(url);
+    return m ? m[1] : url;
+  }
+
+  function sameHost(url) {
+    return hostOf(url) === window.location.hostname;
+  }
+
+  // Widgets that fetch information. Level action: one short line per address
+  // (once per 5 minutes). Level debug: also a detail line (method, status,
+  // duration, size), once per address per minute.
+  function logFetch(xhr, options) {
+    var info = describeFetch(options.url);
+    if (!info) return;
+    log(Debug.ACTION, 'Fetched [' + info.who + ']: ' + info.where);
+    var now = Date.now();
+    if (detailSeen[info.where] && now - detailSeen[info.where] < 60000) return;
+    detailSeen[info.where] = now;
+    if (Object.keys(detailSeen).length > 200) detailSeen = {};
+    var ms = options._dtStart ? now - options._dtStart : '?';
+    var size = (xhr.responseText || '').length;
+    log(
+      Debug.INFO,
+      'Fetch detail [' +
+        info.who +
+        ']: ' +
+        info.where +
+        ' ' +
+        String(options.type || 'GET').toUpperCase() +
+        ' ' +
+        xhr.status +
+        ' ' +
+        ms +
+        ' ms, ' +
+        size +
+        ' bytes'
+    );
   }
 
   // console.error goes to the log as an error, console.warn as a debug line.
@@ -287,6 +371,12 @@ var Debug = (function () {
           'Bridge error: ' + plainUrl(options.url) + ': ' + data.error
         );
       }
+    });
+    $(document).ajaxSend(function (event, xhr, options) {
+      options._dtStart = Date.now();
+    });
+    $(document).ajaxSuccess(function (event, xhr, options) {
+      logFetch(xhr, options);
     });
     // Saving settings, layout, devices, configurations: every POST to js/*.php.
     $(document).ajaxSuccess(function (event, xhr, options) {

@@ -14,7 +14,7 @@
   --main-border-width: 1px;
   /* The vertical divider line inside tiles (thermostat, Husqvarna, ...) */
   --divider-color: #4b5873;
-  /* The moving lines behind the LMS widget (layout 2) */
+  /* The equalizer behind the LMS widget */
   --lms-visualizer-color: #2ecc71;
   /* The moving sparks behind the Tablet widget while it is charging */
   --tablet-charging-color: #2ecc71;
@@ -621,7 +621,7 @@
 
 .trashcan {
   margin-left: -4px;
-  max-width: 30px;
+  max-width: 40px;
   height: auto;
 }
 
@@ -4131,6 +4131,12 @@ select option {
 
 .title {
   font-size: 12px;
+}
+
+/* Traffic information with a font size setting: the road number scales with
+   it too (1.1em = 12px at the default text size). */
+.dt-traffic-sized .title {
+  font-size: 1.1em !important;
 }
 
 .state,
@@ -8341,6 +8347,481 @@ canvas {
   text-align: right;
 }
 /*end garbage*/
+/*garbage layout 1 and 3: scaled to the space below the title*/
+.trash.trash-fill .dt_content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+.trash.trash-fill .dt_state {
+  container-type: size;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 110px;
+  margin: 0 !important;
+}
+.trash.trash-fill .dt_title {
+  margin-bottom: 2px;
+  line-height: 1.1;
+}
+/* Equal space around the panels in every theme. */
+.dt_block.trash.trash-fill {
+  padding: 6px !important;
+}
+/* A grid cell sets the height itself. Only when the cells are stacked on a
+   phone (.dt-grid-mobile-stack is always set, the stacking is not) the
+   minimum height is needed. */
+@media (min-width: 768px) {
+  .dt-grid-item > .trash.trash-fill .dt_state {
+    min-height: 0;
+  }
+}
+@media (max-width: 767.98px) {
+  .dt-grid-layout:not(.dt-grid-mobile-stack)
+    > .dt-grid-item
+    > .trash.trash-fill
+    .dt_state {
+    min-height: 0;
+  }
+}
+.trash.trash-fill .state {
+  float: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+.trashcols {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+}
+/* A borderless panel per pickup. Its own container, so that the text also
+   fits when there are more pickups next to each other. */
+.trashcol {
+  container-type: inline-size;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  padding: 5cqh 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.trash .trashcol .trashtype,
+.trash .trashcol .trashdate {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: clamp(9px, min(17cqh, 16cqw), 34px);
+  line-height: 1.2;
+  text-align: center !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trash .trashcol .trashtype {
+  font-weight: 800;
+}
+.trash .trashcol .trashcan {
+  flex: 1 1 0;
+  width: 100%;
+  max-width: 100% !important;
+  height: 0;
+  min-height: 0;
+  margin: 2cqh 0;
+  object-fit: contain;
+}
+/* Layout 3: one bin, and a row with a calendar block per pickup. */
+.trashcal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 2cqh 8px 2cqh 4px;
+}
+.trash .trashcal .trashcan {
+  flex: 0 0 auto;
+  width: auto;
+  height: 94cqh;
+  max-width: 26cqw !important;
+  max-height: 260px;
+  margin: 0;
+  object-fit: contain;
+}
+.trashcal-rows {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: repeat(var(--trash-rows, 1), minmax(0, 64px));
+  align-content: center;
+  gap: min(4px, 2cqh);
+  min-width: 0;
+  height: 100%;
+}
+/* Every row is its own container, so its text follows the height that is left
+   for it: more pickups simply get smaller rows. */
+.trashcal-row {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.trashcal-day {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: clamp(26px, min(120cqh, 26cqw), 62px);
+  height: min(100cqh, 24cqw);
+  border: 2px solid;
+  border-radius: min(10px, 28cqh);
+  background: rgba(255, 255, 255, 0.05);
+  line-height: 1;
+}
+.trashcal-day b {
+  color: #fff;
+  font-size: min(44cqh, 11cqw);
+  font-weight: 800;
+}
+.trashcal-day i {
+  color: #9aa6b4;
+  font-size: min(25cqh, 6.5cqw);
+  font-style: normal;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.trash .trashcal-row .trashtype,
+.trash .trashcal-row .trashdate {
+  overflow: hidden;
+  font-size: clamp(9px, min(54cqh, 8cqw), 28px);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trash .trashcal-row .trashtype {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: 800;
+  text-align: left !important;
+}
+.trash .trashcal-row .trashdate {
+  flex: none;
+  margin-left: auto;
+}
+/*end garbage layout 1 and 3*/
+/*garbage layout 2: card with a 3D bin*/
+.trashcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  min-height: 64px;
+}
+.trashcard-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 12px;
+  padding: 2px 6px;
+}
+.trashcard-kliko {
+  position: relative;
+  width: 44px;
+  height: 58px;
+  flex: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+}
+.trashcard-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.15;
+}
+.trashcard-line {
+  font-size: calc(var(--font-small) + 4px);
+  font-weight: 500;
+}
+.trashcard-type,
+.trashcard .trashtype {
+  color: var(--trash-color);
+  font-weight: 800;
+}
+.trashcard-second {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: calc(var(--font-small) - 1px);
+  color: var(--trash-color);
+}
+.trashcard-arrow {
+  width: 30px;
+  height: 20px;
+}
+.trashcard-check {
+  width: 24px;
+  height: 24px;
+  color: var(--trash-color);
+}
+.trashcard-row.today .trashcard-kliko {
+  animation: trashcard-bob 1.8s ease-in-out infinite;
+}
+.trashcard-row.emptied .trashcard-kliko {
+  opacity: 0.9;
+}
+@keyframes trashcard-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Layout 2 fills the whole grid cell: bin, text and background scale with it */
+.trash.trash-card {
+  container-type: size;
+}
+.trash.trash-card .dt_content,
+.trash.trash-card .dt_state,
+.trash.trash-card .state,
+.trash.trash-card .trashcard {
+  height: 100%;
+  min-height: 0;
+  margin-top: 0 !important;
+}
+.trash.trash-card .dt_content {
+  display: flex;
+  flex-direction: column;
+}
+.trash.trash-card .dt_state {
+  flex: 1 1 auto;
+}
+.trash.trash-card .trashcard-row {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0 8px;
+}
+.trash.trash-card .trashcard-kliko {
+  height: 100cqh;
+  max-height: 240px;
+  width: auto;
+  aspect-ratio: 60 / 86;
+}
+.trash.trash-card .trashcard-line {
+  font-size: clamp(14px, 20cqh, 36px);
+}
+.trash.trash-card .trashcard-second {
+  font-size: clamp(12px, 14cqh, 24px);
+}
+.trash.trash-card .trashcard-arrow {
+  width: clamp(30px, 22cqh, 48px);
+  height: auto;
+}
+.trash.trash-card .trashcard-check {
+  width: clamp(24px, 20cqh, 40px);
+  height: clamp(24px, 20cqh, 40px);
+}
+.trash.trash-card .trashcard-text {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 2px;
+}
+.trash.trash-card .trashcard-line {
+  font-size: clamp(14px, min(30cqh, 6.5cqw), 64px);
+  white-space: nowrap;
+}
+.trash.trash-card .trashcard-second {
+  font-size: clamp(12px, min(22cqh, 4.6cqw), 44px);
+  white-space: nowrap;
+}
+.trash.trash-card .trashcard-arrow {
+  width: clamp(34px, 30cqh, 80px);
+}
+.trash.trash-card .trashcard-check {
+  width: clamp(26px, 30cqh, 64px);
+  height: clamp(26px, 30cqh, 64px);
+}
+.trash.trash-card .dt_content {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.trashcard-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.trashcard-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3%;
+  border-top: 2px dashed rgba(255, 255, 255, 0.12);
+}
+.trashcard-truck {
+  position: absolute;
+  left: 0;
+  bottom: calc(3% - 4px);
+  width: clamp(110px, 38cqh, 190px);
+  height: auto;
+  opacity: 0.22;
+  animation: trashcard-drive 24s linear infinite;
+}
+.trashcard-row {
+  z-index: 1;
+}
+@keyframes trashcard-drive {
+  from {
+    transform: translateX(-200px);
+  }
+  to {
+    transform: translateX(105cqw);
+  }
+}
+.trash.trash-card .trashcard-text {
+  flex: 1 1 auto;
+}
+.trash.trash-card .trashcard-right {
+  margin-left: auto;
+}
+/* all text on one line; the size follows the room left next to the bin */
+.trash.trash-card {
+  --tc-font: clamp(
+    12px,
+    min(30cqh, calc((100cqw - min(72cqh, 168px) - 40px) / 12.5)),
+    64px
+  );
+}
+.trash.trash-card .trashcard-text {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  column-gap: 16px;
+  min-width: 0;
+}
+.trash.trash-card .trashcard-line {
+  font-size: var(--tc-font);
+  white-space: nowrap;
+}
+.trash.trash-card .trashcard-second {
+  font-size: calc(var(--tc-font) * 0.7);
+  white-space: nowrap;
+}
+.trash.trash-card .trashcard-check {
+  width: calc(var(--tc-font) * 1.3);
+  height: calc(var(--tc-font) * 1.3);
+}
+.trash.trash-card .trashcard-arrow {
+  width: calc(var(--tc-font) * 2.2);
+  height: calc(var(--tc-font) * 1.55);
+}
+.trashcard-arrow {
+  overflow: visible;
+}
+.trashcard-ring,
+.trashcard-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.trashcard-ring {
+  animation: trashcard-ring 3.2s ease-out infinite;
+}
+.trashcard-ring2 {
+  animation-delay: 1.6s;
+}
+.trashcard-dot {
+  animation: trashcard-dot 3.2s ease-in-out infinite;
+}
+@keyframes trashcard-ring {
+  from {
+    transform: scale(0.9);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+@keyframes trashcard-dot {
+  50% {
+    transform: scale(1.14);
+  }
+}
+.trash.trash-card .trashcard-right {
+  margin-right: calc(var(--tc-font) * 0.6);
+}
+/* Layout 2 with a scene (js/scene.js): the text stands left, the bins and
+   the truck right. The tile is low, so the drawing is cropped at the top. */
+.trash-scene {
+  --scene-height: 90px;
+  --scene-fade: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 7%),
+    rgb(0 0 0 / 12%) 40%,
+    #000 62%
+  );
+}
+/* The arrow and the check mark stand right of the bins. */
+.trash.trash-card.dt-has-scene .state {
+  width: 100% !important;
+  max-width: none !important;
+}
+.trash.trash-card.dt-has-scene .trashcard-right {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: auto;
+  transform: translateY(-50%);
+}
+.trash-scene-still .dt-scene-layer,
+.trash-scene-still .dt-scene-wheel {
+  animation-play-state: paused;
+}
+.trash-beacon {
+  animation: trash-beacon 1.3s steps(1) infinite;
+}
+.trash-lift {
+  transform-box: fill-box;
+  transform-origin: 85% 15%;
+  animation: trash-lift calc(9s * var(--scene-speed, 1)) ease-in-out infinite;
+}
+@keyframes trash-beacon {
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes trash-lift {
+  0%,
+  12%,
+  92%,
+  100% {
+    transform: none;
+  }
+  28%,
+  78% {
+    transform: translate(17px, 0);
+  }
+  48%,
+  62% {
+    transform: translate(34px, -13px) rotate(118deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trash-scene * {
+    animation: none !important;
+  }
+}
+/*end garbage layout 2*/
 
 /*battery level*/
 
@@ -10868,6 +11349,9 @@ canvas {
   /* No bars: an empty first line, so the status stays on the second line,
      level with the wind. */
   padding-top: 1.3em;
+  /* Without bars the width follows the text, so the full rain text shows
+     (the 17em basis only suits the timeline). */
+  flex: 0 1 auto;
 }
 
 .weatherinfo-dry {

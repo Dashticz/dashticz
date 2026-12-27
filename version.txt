@@ -1,4 +1,4 @@
 {
-    "version": "4.2186",
-    "last_changes": "Tablet widget: sparks that fly to the battery ring replace the green wave while the charger is on. The color is still the CSS variable --tablet-charging-color."
+    "version": "4.2247",
+    "last_changes": "Setpoint devices (Dashticz issue 1442): in a multi-device block the setpoint now opens its own graph on click, and a setpoint device can be added to a temperature cluster and shows its set value."
 }

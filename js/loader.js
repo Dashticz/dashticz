@@ -1,6 +1,6 @@
 /*global loadFiles */
 
-var _DASHTICZ_VERSION = 212;
+var _DASHTICZ_VERSION = 213;
 var head = document.getElementsByTagName('head')[0],
   script = document.createElement('script');
 

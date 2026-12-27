@@ -117,7 +117,8 @@ var DT_cluster = (function () {
         ? 'fas fa-window-maximize'
         : 'fas fa-lightbulb';
     }
-    if (/^Temp/.test(type)) return 'fas fa-thermometer-half';
+    if (/^Temp/.test(type) || subType === 'SetPoint')
+      return 'fas fa-thermometer-half';
     if (/Humidity/.test(type)) return 'fas fa-droplet';
     if (/Wind/.test(type)) return 'fas fa-wind';
     if (/Rain/.test(type)) return 'fas fa-cloud-rain';
@@ -169,9 +170,14 @@ var DT_cluster = (function () {
   }
 
   function temperatureRowHtml(idx, device, title, icon) {
-    var hasTemp = typeof device.Temp === 'number';
-    var reading = hasTemp ? device.Temp.toFixed(1) + _TEMP_SYMBOL : '';
-    var celsius = hasTemp ? tempCelsius(device.Temp) : 0;
+    // A setpoint device has no Temp; its value is in SetPoint (a string).
+    var value =
+      typeof device.Temp === 'number'
+        ? device.Temp
+        : parseFloat(device.SetPoint);
+    var hasTemp = typeof value === 'number' && !isNaN(value);
+    var reading = hasTemp ? value.toFixed(1) + _TEMP_SYMBOL : '';
+    var celsius = hasTemp ? tempCelsius(value) : 0;
     return (
       '<div class="cluster-row" data-idx="' +
       idx +

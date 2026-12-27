@@ -686,6 +686,7 @@
   --sc-btn-bg-on: var(--button-active);
   --sc-btn-border-on: var(--border-color-active);
   --sc-btn-icon-on: #fff;
+  position: relative;
   height: var(--sc-block-h) !important;
   min-height: 0;
   border-radius: var(--sc-block-radius) !important;
@@ -788,4 +789,262 @@
 .transbg.mh.dt-selector-compact .selector-buttons .btn.active > i,
 .transbg.mh.dt-selector-compact .selector-buttons .btn:active > i {
   color: var(--sc-btn-icon-on) !important;
+}
+
+/* The layouts for two to four levels (Device Config -> Layout,
+   js/blocks.js getSelectorSwitch()): .dt-sc-l1 to .dt-sc-l4. */
+.transbg.mh.dt-selector-compact:is(.dt-sc-l1, .dt-sc-l2, .dt-sc-l3, .dt-sc-l4)
+  .selector-buttons
+  .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px !important;
+  overflow: hidden;
+}
+
+.transbg.mh.dt-selector-compact:is(.dt-sc-l1, .dt-sc-l2, .dt-sc-l3, .dt-sc-l4)
+  .selector-buttons
+  .btn.active {
+  color: var(--sc-btn-icon-on);
+  font-weight: 600;
+}
+
+/* Layout 2, 3 and 4: in a block that is high enough the buttons get the full
+   width of the block, at the bottom, below the icon and the title. */
+.transbg.mh.dt-selector-compact .dt-sc-track {
+  --sc-text-size: clamp(11px, 17cqh, 16px);
+  position: relative;
+  box-sizing: border-box;
+  height: var(--sc-btn-h);
+}
+
+@container (min-height: 95px) {
+  .transbg.mh.dt-selector-compact > .col-data:has(> .dt-sc-track) {
+    position: static;
+  }
+
+  .transbg.mh.dt-selector-compact .selector-buttons.dt-sc-track {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    left: 12px;
+    max-width: none;
+    margin: 0;
+    transform: none;
+  }
+}
+
+/* A low block has no room for the state next to the buttons. */
+@container (max-height: 94px) {
+  .transbg.mh.dt-selector-compact .state-pill.dt-sc-live,
+  .transbg.mh.dt-selector-compact .dt-sc-state {
+    display: none;
+  }
+}
+
+/* With room for the names, the standard up/minus/down icons are not needed. */
+@container (min-width: 230px) {
+  .transbg.mh.dt-selector-compact:is(.dt-sc-l2, .dt-sc-l4)
+    .btn.dt-sc-default
+    > i {
+    display: none;
+  }
+}
+
+/* Layout 1: every level is a button with a picture of the roller shutter in
+   that position (shutterPicture()), over the full width below the title. */
+.transbg.mh.dt-selector-compact.dt-sc-l1 > .col-data {
+  position: static;
+}
+
+.transbg.mh.dt-selector-compact.dt-sc-l1 .icon {
+  max-height: 26px;
+  font-size: 22px !important;
+}
+
+.transbg.mh.dt-selector-compact.dt-sc-l1 .selector-buttons {
+  position: absolute;
+  top: 38px;
+  right: 12px;
+  bottom: 10px;
+  left: 12px;
+  max-width: none;
+  margin: 0;
+  gap: 8px;
+  transform: none;
+}
+
+.transbg.mh.dt-selector-compact.dt-sc-l1 .selector-buttons .btn {
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 4px !important;
+  border-radius: 10px !important;
+  font-size: clamp(11px, 13cqh, 15px) !important;
+  line-height: 1.2;
+}
+
+.dt-sc-l1 .dt-shutter {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+  height: calc(100% - 22px);
+  opacity: 0.7;
+}
+
+.dt-sc-l1 .btn.active .dt-shutter {
+  opacity: 1;
+}
+
+/* The same picture as the icon of layout 2, 3 and 4. */
+.col-icon > .dt-shutter {
+  width: 54px;
+  height: 46px;
+  margin: 0;
+}
+
+/* A low block has no room for the name below the picture. */
+@container (max-height: 94px) {
+  .transbg.mh.dt-selector-compact.dt-sc-l1 .selector-buttons {
+    top: 32px;
+    bottom: 6px;
+  }
+
+  .transbg.mh.dt-selector-compact.dt-sc-l1 .selector-buttons .btn {
+    flex-direction: row;
+    padding: 2px 4px !important;
+  }
+
+  .dt-sc-l1 .dt-shutter {
+    height: 100%;
+  }
+}
+
+/* Layout 2: a rounded track with a knob that slides to the chosen level. */
+.transbg.mh.dt-selector-compact.dt-sc-l2 .selector-buttons {
+  --sc-pad: 3px;
+  isolation: isolate;
+  gap: 0;
+  padding: var(--sc-pad);
+  border: 1px solid var(--sc-btn-border);
+  border-radius: calc(var(--sc-btn-h) / 2);
+  background-color: var(--sc-btn-bg);
+}
+
+.transbg.mh.dt-selector-compact.dt-sc-l2 .selector-buttons .btn {
+  height: 100%;
+  border-color: transparent !important;
+  border-radius: calc(var(--sc-btn-h) / 2) !important;
+  background-color: transparent !important;
+}
+
+.dt-sc-knob {
+  position: absolute;
+  z-index: -1;
+  top: var(--sc-pad);
+  bottom: var(--sc-pad);
+  left: var(--sc-pad);
+  box-sizing: border-box;
+  width: calc((100% - 2 * var(--sc-pad)) / var(--sc-n));
+  border: 1px solid var(--sc-btn-border-on);
+  border-radius: calc(var(--sc-btn-h) / 2);
+  background-color: var(--sc-btn-bg-on);
+  transform: translateX(calc(var(--sc-i) * 100%));
+}
+
+.dt-sc-knob.dt-sc-move {
+  animation: dt-sc-slide 0.35s ease-out;
+}
+
+@keyframes dt-sc-slide {
+  from {
+    transform: translateX(calc(var(--sc-from) * 100%));
+  }
+}
+
+/* Layout 3: one bar, and the state as a pill below the title. */
+.transbg.mh.dt-selector-compact.dt-sc-l3 .selector-buttons {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--sc-btn-border);
+  border-radius: 12px;
+  background-color: var(--sc-btn-bg);
+}
+
+.transbg.mh.dt-selector-compact.dt-sc-l3 .selector-buttons .btn {
+  height: 100%;
+  border-width: 0 !important;
+  border-radius: 0 !important;
+}
+
+.transbg.mh.dt-selector-compact.dt-sc-l3 .selector-buttons .btn + .btn {
+  border-left-width: 1px !important;
+}
+
+.transbg.mh.dt-selector-compact.dt-sc-l3 .col-data > br {
+  display: none;
+}
+
+.transbg.mh.dt-selector-compact.dt-sc-l3 .state-pill {
+  margin-top: 3px;
+  text-transform: uppercase;
+}
+
+/* Layout 4: the block is the window, the roller shutter comes down behind the
+   text and the buttons. */
+.transbg.mh.dt-selector-compact.dt-sc-l4 {
+  isolation: isolate;
+}
+
+.transbg.mh.dt-selector-compact.dt-sc-l4 .selector-buttons {
+  gap: 8px;
+}
+
+.transbg.mh.dt-selector-compact.dt-sc-l4 .selector-buttons .btn {
+  height: 100%;
+  border-radius: 10px !important;
+}
+
+.transbg.mh.dt-selector-compact.dt-sc-l4 .title,
+.transbg.mh.dt-selector-compact.dt-sc-l4 .dt-sc-state {
+  text-shadow: 0 1px 3px #000;
+}
+
+.dt-sc-roll {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--sc-block-radius);
+  pointer-events: none;
+}
+
+.dt-sc-roll > span {
+  position: absolute;
+  inset: 0;
+  border-bottom: 3px solid #c4ccd6;
+  background-color: #3a4a5f;
+  opacity: 0.75;
+  transform: translateY(calc((var(--sc-i) - 1) * 93%));
+}
+
+.dt-sc-roll > .dt-sc-move {
+  animation: dt-sc-roll 1s ease;
+}
+
+@keyframes dt-sc-roll {
+  from {
+    transform: translateY(calc((var(--sc-from) - 1) * 93%));
+  }
+}
+
+.dt-sc-state {
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  font-size: 15px;
+}
+
+.col-icon:not(:empty) ~ .col-data .dt-sc-state {
+  left: 58px;
 }

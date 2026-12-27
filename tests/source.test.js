@@ -6207,7 +6207,7 @@ test('Cluster rows can be Switch or Temperature, never mixed', () => {
     /me\.mode =\s*me\.block\.mode === 'temperature' \|\| me\.block\.mode === 'other'\s*\? me\.block\.mode\s*: 'switch';/
   );
   assert.match(cluster, /function temperatureRowHtml\(/);
-  assert.match(cluster, /device\.Temp\.toFixed\(1\) \+ _TEMP_SYMBOL/);
+  assert.match(cluster, /value\.toFixed\(1\) \+ _TEMP_SYMBOL/);
   assert.match(cluster, /if \(me\.mode !== 'switch'\) return;/);
 
   // Other ("Overige") rows show the device's own Data value, for every
@@ -7786,6 +7786,29 @@ test('Trafficinfo road filter: only the selected roads, in their order, per-road
   assert.ok(ctx.rendered.includes('Rustig'));
 });
 
+test('Trafficinfo display options: Data hides the announcements, Update shows the update time', () => {
+  const ctx = loadTrafficInfoWithRender();
+  const part = { A4: ['<div>Melding A4</div>'] };
+  const render = (block) => {
+    ctx.DT_trafficinfo.internals._renderTrafficInfo(
+      { mountPoint: '#test', block },
+      part,
+      false,
+      []
+    );
+    return ctx.rendered;
+  };
+  assert.ok(render({ results: 5 }).includes('Melding A4'));
+  assert.ok(!render({ results: 5, hide_data: true }).includes('Melding A4'));
+  assert.ok(render({ results: 5, last_update: true }).includes('<em>'));
+  // last_update wins over the older show_lastupdate setting.
+  assert.ok(
+    !render({ results: 5, show_lastupdate: true, last_update: false }).includes(
+      '<em>'
+    )
+  );
+});
+
 test('Trafficinfo distance mode: road list ignored, total limit, RWS text escaped (#1321)', () => {
   const ctx = loadTrafficInfoWithRender();
   const me = {
@@ -8888,20 +8911,26 @@ function loadWeatherinfoModule(extra) {
   return context.DT_weatherinfo;
 }
 
-function loadPostnlModule() {
+function loadPostnlModule(settings) {
   const context = {
     language: { misc: { postnl_status_intransit: 'Onderweg' } },
-    settings: { postnl_iconstyle: 'emoji' },
+    settings: settings || { postnl_iconstyle: 'emoji' },
     Dashticz: { register: () => {} },
     $: { extend: (...objects) => Object.assign({}, ...objects) },
     moment: (value) => {
-      const date = new Date(value);
+      const date = value === undefined ? new Date() : new Date(value);
       const two = (n) => String(n).padStart(2, '0');
       return {
         format: (fmt) =>
-          fmt === 'DD/MM'
-            ? two(date.getDate()) + '/' + two(date.getMonth() + 1)
-            : two(date.getHours()) + ':' + two(date.getMinutes()),
+          fmt === 'YYYY-MM-DD'
+            ? [
+                date.getFullYear(),
+                two(date.getMonth() + 1),
+                two(date.getDate()),
+              ].join('-')
+            : fmt === 'DD/MM'
+              ? two(date.getDate()) + '/' + two(date.getMonth() + 1)
+              : two(date.getHours()) + ':' + two(date.getMinutes()),
         valueOf: () => date.getTime(),
       };
     },
@@ -8909,6 +8938,10 @@ function loadPostnlModule() {
   vm.createContext(context);
   vm.runInContext(
     fs.readFileSync(path.join(root, 'js/dt_function.js'), 'utf8'),
+    context
+  );
+  vm.runInContext(
+    fs.readFileSync(path.join(root, 'js/scene.js'), 'utf8'),
     context
   );
   vm.runInContext(
@@ -8959,6 +8992,48 @@ test('Parcel Tracker renders one line per parcel with a cell per column', () => 
     css,
     /grid-template-columns: auto minmax\(0, 1fr\) auto auto auto;/
   );
+});
+
+test('Parcel Tracker delivery scene follows the packages and its settings', () => {
+  const settings = {};
+  const postnl = loadPostnlModule(settings);
+  const hour = 3600 * 1000;
+  const at = (offset) => new Date(Date.now() + offset).toISOString();
+  const state = (...incoming) =>
+    postnl.sceneState([{ res: { incoming, sent: [] } }]);
+  const later = { status: 'Open', from: at(72 * hour) };
+  const today = { status: 'Open', from: at(0) };
+  const delivered = { status: 'Delivered', deliveryDate: at(0) };
+  assert.equal(state(), '');
+  assert.equal(state({ status: 'InTransit' }), 'underway');
+  assert.equal(state(later), 'underway');
+  assert.equal(state(later, today, delivered), 'today');
+  assert.equal(state(later, delivered), 'delivered');
+  assert.equal(
+    state({ status: 'Delivered', deliveryDate: at(-48 * hour) }),
+    ''
+  );
+  assert.equal(state({ status: 'AtPickupPoint', from: at(0) }), '');
+  // A package you send yourself brings no van.
+  assert.equal(
+    postnl.sceneState([{ res: { incoming: [], sent: [today] } }]),
+    ''
+  );
+
+  assert.equal(postnl.sceneHtml('', 'today', 'x'), '');
+  assert.equal(postnl.sceneHtml('street', '', 'x'), '');
+  for (const name of ['street', 'line', 'landscape']) {
+    for (const when of ['today', 'underway', 'delivered']) {
+      const html = postnl.sceneHtml(name, when, 'x');
+      assert.doesNotMatch(html, /undefined|NaN/);
+      assert.equal(html.includes('dt-scene-wheel'), when !== 'delivered');
+    }
+  }
+  settings.postnl_scene_transparency = '60';
+  settings.postnl_van_transparency = 25;
+  const html = postnl.sceneHtml('street', 'today', 'x');
+  assert.match(html, /dt-scene-surroundings" style="opacity:0\.4"/);
+  assert.match(html, /viewBox="0 0 158 100" style="[^"]*opacity:0\.75"/);
 });
 
 test('Weather Info rain status follows the domoticz_weatherinfo plugin', () => {

@@ -288,9 +288,20 @@ var DT_trafficinfo = (function () {
         shown++;
       });
     });
+    // Display option Data (hide_data): hide the announcements themselves.
+    var hideData = trafficobject.hide_data === true;
+    if (hideData) html = '';
+    var fontSize = parseInt(trafficobject.fontsize, 10);
+    if (!hideData && fontSize >= 8 && fontSize <= 60)
+      html =
+        '<div class="dt-traffic-sized" style="font-size:' +
+        fontSize +
+        'px">' +
+        html +
+        '</div>';
     $(me.mountPoint + ' .dt_state').html(html);
 
-    if (noData && me.block.showempty) {
+    if (noData && me.block.showempty && !hideData) {
       var emptyblock =
         typeof me.block.showempty === 'string'
           ? me.block.showempty
@@ -302,10 +313,12 @@ var DT_trafficinfo = (function () {
 
     Dashticz.setEmpty(me, noData);
 
-    if (
-      typeof trafficobject.show_lastupdate !== 'undefined' &&
-      trafficobject.show_lastupdate == true
-    ) {
+    // Display option Update (last_update) wins over the older show_lastupdate.
+    var showUpdate =
+      typeof trafficobject.last_update !== 'undefined'
+        ? trafficobject.last_update === true
+        : trafficobject.show_lastupdate == true;
+    if (showUpdate) {
       var dt = new Date();
       $(me.mountPoint + ' .dt_state').append(
         '<em>' +

@@ -441,7 +441,23 @@ var DashticzWidgetEditor = (function () {
       icons: true,
     },
     calendar: { icalurl: true, calendars: true, maxitems: true },
-    garbage: { maxitems: true, maxdays: true },
+    garbage: {
+      maxitems: true,
+      maxdays: true,
+      glayout: true,
+      switchtime: true,
+      daysahead: true,
+      pickuptime: true,
+      background: true,
+      bgspeed: true,
+      scene: true,
+      scene_transparency: true,
+      truck_transparency: true,
+      hideicon: true,
+      icon_use_colors: true,
+      use_colors: true,
+      use_names: true,
+    },
     clock: {
       scale: true,
       showSeconds: true,
@@ -457,6 +473,7 @@ var DashticzWidgetEditor = (function () {
     },
     publictransport: { station: true, provider: true },
     trafficinfo: {
+      fontsize: true,
       // provider is deliberately unmanaged-but-hidden: no field renders or
       // collects it (see the fields builder and _buildWidgetPayloadEntry
       // below), so a leftover provider from before the RWS-only switch
@@ -477,7 +494,7 @@ var DashticzWidgetEditor = (function () {
       showemptyroads: true,
     },
     camera: { imageUrl: true, videoUrl: true, cameras: true },
-    alarmmeldingen: { rss: true, filter: true },
+    alarmmeldingen: { rss: true, filter: true, fontsize: true },
     iframe: {
       frameurl: true,
       scrollbars: true,
@@ -517,6 +534,56 @@ var DashticzWidgetEditor = (function () {
       values: true,
     },
   };
+
+  // Garbage options that every tile keeps for itself (block property: editor
+  // key). The global garbage_* settings are the start value of a tile that has
+  // none of its own; address and company stay global.
+  var garbageTileOptions = {
+    glayout: 'garbage_layout',
+    switchtime: 'garbage_switchtime',
+    daysahead: 'garbage_daysahead',
+    pickuptime: 'garbage_pickuptime',
+    bgspeed: 'garbage_bgspeed',
+    scene: 'garbage_scene',
+    scene_transparency: 'garbage_scene_transparency',
+    truck_transparency: 'garbage_truck_transparency',
+    hideicon: 'garbage_hideicon',
+    icon_use_colors: 'garbage_icon_use_colors',
+    use_colors: 'garbage_use_colors',
+    use_names: 'garbage_use_names',
+  };
+  var garbageTileSwitches = {
+    hideicon: true,
+    icon_use_colors: true,
+    use_colors: true,
+    use_names: true,
+  };
+
+  function _garbageSwitch(value) {
+    return value === true || Number(value) ? 1 : 0;
+  }
+
+  function _hydrateGarbageTile(definition) {
+    var cfg = widgetConfigs.garbage;
+    if (typeof definition.maxitems !== 'undefined') {
+      cfg.garbage_maxitems = String(definition.maxitems);
+    }
+    if (typeof definition.maxdays !== 'undefined') {
+      cfg.garbage_maxdays = String(definition.maxdays);
+    }
+    Object.keys(garbageTileOptions).forEach(function (property) {
+      if (typeof definition[property] === 'undefined') return;
+      cfg[garbageTileOptions[property]] = garbageTileSwitches[property]
+        ? _garbageSwitch(definition[property])
+        : String(definition[property]);
+    });
+    // Tiles from before the choice of a scene have a switch (background).
+    if (!definition.scene && typeof definition.background !== 'undefined') {
+      cfg.garbage_scene = _garbageSwitch(definition.background)
+        ? 'truck'
+        : 'none';
+    }
+  }
 
   function _isManagedWidgetProperty(item, property) {
     if (commonManagedWidgetProperties[property]) return true;
@@ -695,6 +762,17 @@ var DashticzWidgetEditor = (function () {
       typeof definition.last_update === 'undefined'
         ? undefined
         : !!definition.last_update;
+    if (
+      (item.id === 'alarmmeldingen' || item.id === 'trafficinfo') &&
+      typeof definition.last_update === 'undefined'
+    ) {
+      // These widgets show the update time by default (112) or not (Traffic):
+      // the older show_lastupdate setting decides.
+      options.last_update =
+        typeof definition.show_lastupdate !== 'undefined'
+          ? definition.show_lastupdate == true
+          : item.id === 'alarmmeldingen';
+    }
     options.show_title = definition.hide_title !== true;
     options.customFields = [
       {
@@ -1108,6 +1186,14 @@ var DashticzWidgetEditor = (function () {
         garbage_row2_color: _s('garbage_row2_color'),
         garbage_use_names: _n('garbage_use_names', 1),
         garbage_use_cors_prefix: _n('garbage_use_cors_prefix', 1),
+        garbage_layout: _s('garbage_layout', '1'),
+        garbage_switchtime: _s('garbage_switchtime', '16:00'),
+        garbage_daysahead: _s('garbage_daysahead', '1'),
+        garbage_pickuptime: _s('garbage_pickuptime', '12:00'),
+        garbage_scene: _n('garbage_background', 1) ? 'truck' : 'none',
+        garbage_bgspeed: _s('garbage_bgspeed', '100'),
+        garbage_scene_transparency: '0',
+        garbage_truck_transparency: '0',
       },
       sonarr: {
         sonarr_url: _s('sonarr_url'),
@@ -1127,6 +1213,9 @@ var DashticzWidgetEditor = (function () {
         postnl_showdelivered: _n('postnl_showdelivered', 1),
         postnl_iconstyle: _s('postnl_iconstyle', 'fa'),
         postnl_valign: _s('postnl_valign', 'top'),
+        postnl_scene: _s('postnl_scene', 'none'),
+        postnl_scene_transparency: _s('postnl_scene_transparency', '0'),
+        postnl_van_transparency: _s('postnl_van_transparency', '0'),
         postnl_date_color: _s('postnl_date_color'),
         postnl_time_color: _s('postnl_time_color'),
         postnl_text_color: _s('postnl_text_color'),
@@ -1165,6 +1254,7 @@ var DashticzWidgetEditor = (function () {
       alarmmeldingen: {
         rss: 'https://www.alarmeringen.nl/feeds/all.rss',
         filter: '',
+        fontsize: '',
       },
       camera: {
         cameras: _defaultCameraConfigs(),
@@ -1177,6 +1267,7 @@ var DashticzWidgetEditor = (function () {
         filter: 'distance',
         road: '',
         showemptyroads: 0,
+        fontsize: '',
       },
       map: {
         gm_api: _s('gm_api'),
@@ -1345,16 +1436,7 @@ var DashticzWidgetEditor = (function () {
             definition.maxitems
           );
         }
-        if (item.id === 'garbage') {
-          if (typeof definition.maxitems !== 'undefined') {
-            widgetConfigs.garbage.garbage_maxitems = String(
-              definition.maxitems
-            );
-          }
-          if (typeof definition.maxdays !== 'undefined') {
-            widgetConfigs.garbage.garbage_maxdays = String(definition.maxdays);
-          }
-        }
+        if (item.id === 'garbage') _hydrateGarbageTile(definition);
         if (
           item.id === 'clock' &&
           /^(basicclock|stationclock|flipclock|haymanclock|glassclock|miniclock)$/.test(
@@ -1473,6 +1555,9 @@ var DashticzWidgetEditor = (function () {
           if (typeof definition.maxDistance !== 'undefined') {
             widgetConfigs.trafficinfo.maxDistance = definition.maxDistance;
           }
+          if (definition.fontsize) {
+            widgetConfigs.trafficinfo.fontsize = String(definition.fontsize);
+          }
           if (typeof definition.latitude !== 'undefined') {
             widgetConfigs.trafficinfo.latitude = definition.latitude;
           }
@@ -1523,6 +1608,9 @@ var DashticzWidgetEditor = (function () {
           }
           if (typeof definition.filter === 'string') {
             widgetConfigs.alarmmeldingen.filter = definition.filter;
+          }
+          if (definition.fontsize) {
+            widgetConfigs.alarmmeldingen.fontsize = String(definition.fontsize);
           }
         }
         // Hydrate iframe widget settings from an existing block definition (managed layout)
@@ -1900,12 +1988,7 @@ var DashticzWidgetEditor = (function () {
         widgetConfigs.calendar.calendar_maxitems = String(definition.maxitems);
       }
     } else if (item.id === 'garbage') {
-      if (typeof definition.maxitems !== 'undefined') {
-        widgetConfigs.garbage.garbage_maxitems = String(definition.maxitems);
-      }
-      if (typeof definition.maxdays !== 'undefined') {
-        widgetConfigs.garbage.garbage_maxdays = String(definition.maxdays);
-      }
+      _hydrateGarbageTile(definition);
     } else if (item.id === 'clock') {
       widgetConfigs.clock.clockType = definition.type || 'basicclock';
       [
@@ -1953,6 +2036,9 @@ var DashticzWidgetEditor = (function () {
       if (typeof definition.longitude !== 'undefined') {
         widgetConfigs.trafficinfo.longitude = definition.longitude;
       }
+      widgetConfigs.trafficinfo.fontsize = definition.fontsize
+        ? String(definition.fontsize)
+        : '';
       _hydrateTrafficRoadFilter(definition);
     } else if (item.id === 'camera') {
       if (Array.isArray(definition.cameras) && definition.cameras.length) {
@@ -1970,6 +2056,9 @@ var DashticzWidgetEditor = (function () {
       widgetConfigs.alarmmeldingen.rss =
         definition.rss || widgetConfigs.alarmmeldingen.rss;
       widgetConfigs.alarmmeldingen.filter = definition.filter || '';
+      widgetConfigs.alarmmeldingen.fontsize = definition.fontsize
+        ? String(definition.fontsize)
+        : '';
     } else if (item.id === 'iframe') {
       // Hydrate iframe widget settings from an existing block definition
       if (typeof definition.frameurl === 'string') {
@@ -3475,12 +3564,32 @@ var DashticzWidgetEditor = (function () {
     var blockOptionButtons = [
       ['icon', _t('icon', 'Icon'), 'fas fa-image', options.icon],
     ];
+    // 112 Meldingen and Traffic information also read hide_data (hides the
+    // messages) and last_update (shows the update time).
+    var listWidget = item.id === 'alarmmeldingen' || item.id === 'trafficinfo';
     if (item.id === 'sunrise') {
       blockOptionButtons.push([
         'hide_data',
         _t('data', 'Data'),
         'fas fa-align-left',
         options.hide_data !== true,
+      ]);
+    } else if (listWidget) {
+      blockOptionButtons.push([
+        'hide_data',
+        _t('data', 'Data'),
+        'fas fa-align-left',
+        options.hide_data !== true,
+      ]);
+    }
+    if (listWidget) {
+      blockOptionButtons.push([
+        'last_update',
+        _t('last_update', 'Update'),
+        'fas fa-clock',
+        typeof options.last_update === 'undefined'
+          ? item.id === 'alarmmeldingen'
+          : options.last_update,
       ]);
     }
     blockOptionButtons.push([
@@ -4205,6 +4314,88 @@ var DashticzWidgetEditor = (function () {
           'Maximum number of days ahead to search. Default: 32.'
       );
       fields += '</div>';
+      fields += '<div class="we-cfg-cols">';
+      fields += _cfgField(
+        'garbage_layout',
+        lg.garbage_layout || 'Layout',
+        'select',
+        gcfg.garbage_layout,
+        {
+          1: lg.garbage_layout_1 || '1: Bins side by side',
+          2: lg.garbage_layout_2 || '2: Next container card',
+          3: lg.garbage_layout_3 || '3: Calendar blocks',
+        }
+      );
+      fields += _cfgField(
+        'garbage_switchtime',
+        lg.garbage_switchtime || 'Layout 2: switch time',
+        'text',
+        gcfg.garbage_switchtime,
+        null,
+        lg.garbage_switchtime_help ||
+          'Layout 2 shows the next container from this time the day before until this time on the collection day (HH:MM). Default: 16:00.'
+      );
+      fields += '</div>';
+      fields += '<div class="we-cfg-cols">';
+      fields += _cfgField(
+        'garbage_daysahead',
+        lg.garbage_daysahead || 'Layout 2: days ahead',
+        'number',
+        gcfg.garbage_daysahead,
+        { min: 1, max: 14, step: 1 },
+        lg.garbage_daysahead_help ||
+          'Layout 2 shows the container this many days before the collection day, from the switch time. Default: 1 (tomorrow and today).'
+      );
+      fields += _cfgField(
+        'garbage_pickuptime',
+        lg.garbage_pickuptime || 'Layout 2: collection time',
+        'text',
+        gcfg.garbage_pickuptime,
+        null,
+        lg.garbage_pickuptime_help ||
+          'From this time on the collection day the bin counts as emptied and the card shows a check mark (HH:MM). Default: 12:00.'
+      );
+      fields += '</div>';
+      fields += '<div class="we-cfg-cols">';
+      fields += _cfgField(
+        'garbage_scene',
+        lg.garbage_background || 'Layout 2: moving background',
+        'select',
+        gcfg.garbage_scene,
+        {
+          none: lg.garbage_scene_none || 'None',
+          truck: lg.garbage_scene_truck || 'Silhouette of a truck',
+          street: lg.garbage_scene_street || 'Evening street',
+          lift: lg.garbage_scene_lift || 'Emptying the bin',
+          line: lg.garbage_scene_line || 'Line drawing',
+        }
+      );
+      fields += _cfgField(
+        'garbage_bgspeed',
+        lg.garbage_bgspeed || 'Layout 2: background speed (%)',
+        'number',
+        gcfg.garbage_bgspeed,
+        { min: 20, max: 300, step: 10 }
+      );
+      fields += _cfgField(
+        'garbage_scene_transparency',
+        lg.garbage_scene_transparency ||
+          'Layout 2: background transparency (%)',
+        'number',
+        gcfg.garbage_scene_transparency,
+        { min: 0, max: 100, step: 5 },
+        lg.garbage_scene_transparency_help ||
+          '0 = fully visible, 100 = invisible.'
+      );
+      fields += _cfgField(
+        'garbage_truck_transparency',
+        lg.garbage_truck_transparency ||
+          'Layout 2: transparency of truck and bins (%)',
+        'number',
+        gcfg.garbage_truck_transparency,
+        { min: 0, max: 100, step: 5 }
+      );
+      fields += '</div>';
       fields += _cfgHeading(_t('ical_google', 'iCal / Google'));
       fields += '<div class="we-cfg-cols">';
       fields += _cfgField(
@@ -4276,7 +4467,8 @@ var DashticzWidgetEditor = (function () {
         'garbage_row1_color',
         lg.garbage_row1_color || 'Row 1 color',
         'color',
-        gcfg.garbage_row1_color
+        gcfg.garbage_row1_color,
+        { default: '#ffffff' }
       );
       fields += _cfgField(
         'garbage_row2_fontsize',
@@ -4289,7 +4481,8 @@ var DashticzWidgetEditor = (function () {
         'garbage_row2_color',
         lg.garbage_row2_color || 'Row 2+ color',
         'color',
-        gcfg.garbage_row2_color
+        gcfg.garbage_row2_color,
+        { default: '#cccccc' }
       );
     } else if (item.id === 'postnl') {
       var pncfg = widgetConfigs.postnl || {};
@@ -4432,6 +4625,43 @@ var DashticzWidgetEditor = (function () {
         'color',
         pncfg.postnl_status_color,
         { default: '#2e9e5b' }
+      );
+      fields += '</div>';
+      // The transparencies only count with a background
+      // (togglePostnlScene).
+      fields += _cfgHeading(lp.postnl_section_scene || 'Delivery background');
+      fields += '<div class="we-cfg-inline">';
+      fields += _cfgField(
+        'postnl_scene',
+        lp.postnl_scene || 'Background',
+        'select',
+        pncfg.postnl_scene || 'none',
+        {
+          none: lp.postnl_scene_none || 'None',
+          street: lp.postnl_scene_street || 'Evening street',
+          line: lp.postnl_scene_line || 'Line drawing',
+          landscape: lp.postnl_scene_landscape || 'Landscape',
+        },
+        lp.postnl_scene_help ||
+          'A delivery van drives by while a package is on its way.'
+      );
+      fields += _cfgField(
+        'postnl_scene_transparency',
+        lp.postnl_scene_transparency || 'Background transparency (%)',
+        'number',
+        pncfg.postnl_scene_transparency || '0',
+        { min: 0, max: 100, step: 5 },
+        lp.postnl_scene_transparency_help ||
+          '0 = fully visible, 100 = invisible.'
+      );
+      fields += _cfgField(
+        'postnl_van_transparency',
+        lp.postnl_van_transparency || 'Van transparency (%)',
+        'number',
+        pncfg.postnl_van_transparency || '0',
+        { min: 0, max: 100, step: 5 },
+        lp.postnl_van_transparency_help ||
+          'Also counts for the package after delivery.'
       );
       fields += '</div>';
     } else if (item.id === 'hpilo') {
@@ -4639,6 +4869,17 @@ var DashticzWidgetEditor = (function () {
         lwgt.traffic_location_help || ''
       );
       fields += '</div>';
+      fields += _cfgField(
+        'fontsize',
+        _t('alarm_fontsize', 'Font size (px)'),
+        'number',
+        tcfg.fontsize || '',
+        { min: 8, max: 60, step: 1 },
+        _t(
+          'alarm_fontsize_help',
+          'Font size of the alerts in pixels (8-60). Leave empty for the default size.'
+        )
+      );
     } else if (item.id === 'alarmmeldingen') {
       var acfg = widgetConfigs.alarmmeldingen || {};
       fields +=
@@ -4663,6 +4904,17 @@ var DashticzWidgetEditor = (function () {
           'Comma-separated search terms, for example Amsterdam, Utrecht.'
         ) +
         '</div></div>';
+      fields += _cfgField(
+        'alarm_fontsize',
+        _t('alarm_fontsize', 'Font size (px)'),
+        'number',
+        acfg.fontsize || '',
+        { min: 8, max: 60, step: 1 },
+        _t(
+          'alarm_fontsize_help',
+          'Font size of the alerts in pixels (8-60). Leave empty for the default size.'
+        )
+      );
     } else if (item.id === 'camera') {
       var camcfg = _cameraWidgetConfig();
       fields += '<div id="we-cfg-camera-list">';
@@ -5292,6 +5544,40 @@ var DashticzWidgetEditor = (function () {
       });
     });
 
+    // Parcel Tracker: the transparencies do nothing without a background.
+    var togglePostnlScene = function () {
+      $cfgModal
+        .find(
+          '#we-cfg-postnl-scene-transparency, #we-cfg-postnl-van-transparency'
+        )
+        .closest('.we-cfg-field')
+        .toggle($cfgModal.find('#we-cfg-postnl-scene').val() !== 'none');
+    };
+    $cfgModal.on('change', '#we-cfg-postnl-scene', togglePostnlScene);
+    togglePostnlScene();
+
+    // Garbage: the same, and only layout 2 has a background.
+    var toggleGarbageScene = function () {
+      var isCard = $cfgModal.find('#we-cfg-garbage-layout').val() === '2';
+      var scene = $cfgModal.find('#we-cfg-garbage-scene').val();
+      var show = function (key, visible) {
+        $cfgModal
+          .find('#we-cfg-garbage-' + key)
+          .closest('.we-cfg-field')
+          .toggle(visible);
+      };
+      show('scene', isCard);
+      show('bgspeed', isCard && scene !== 'none');
+      show('scene-transparency', isCard && /^(street|lift|line)$/.test(scene));
+      show('truck-transparency', isCard && /^(street|lift|line)$/.test(scene));
+    };
+    $cfgModal.on(
+      'change',
+      '#we-cfg-garbage-layout, #we-cfg-garbage-scene',
+      toggleGarbageScene
+    );
+    toggleGarbageScene();
+
     $cfgModal.on('change', '#we-cfg-clock-type', function () {
       var type = $(this).val() || 'basicclock';
       $cfgModal.find('.we-clock-group').each(function () {
@@ -5577,6 +5863,10 @@ var DashticzWidgetEditor = (function () {
           existingBlockOptions.preservedFields || {}
         ),
       };
+      // 112 Meldingen and Traffic information have an Update button.
+      var $updateButton = $cfgModal.find('[data-block-option="last_update"]');
+      if ($updateButton.length)
+        pendingBlockOptions.last_update = $updateButton.hasClass('active');
       var customKeys = {};
       $cfgModal.find('.we-custom-field-row').each(function () {
         if (!valid) return;
@@ -5804,9 +6094,12 @@ var DashticzWidgetEditor = (function () {
             .text(_t('invalid_rss_url', 'Enter a valid HTTP(S) RSS URL.'));
           valid = false;
         } else {
+          var alarmSize = parseInt($('#we-cfg-alarm-fontsize').val(), 10);
           widgetConfigs.alarmmeldingen = {
             rss: rss,
             filter: ($('#we-cfg-alarm-filter').val() || '').trim(),
+            fontsize:
+              alarmSize >= 8 && alarmSize <= 60 ? String(alarmSize) : '',
           };
         }
       } else if (widgetId === 'camera') {
@@ -6323,14 +6616,10 @@ var DashticzWidgetEditor = (function () {
         'garbage_maxitems',
         'garbage_maxdays',
         'garbage_width',
-        'garbage_hideicon',
-        'garbage_icon_use_colors',
-        'garbage_use_colors',
         'garbage_row1_fontsize',
         'garbage_row1_color',
         'garbage_row2_fontsize',
         'garbage_row2_color',
-        'garbage_use_names',
         'garbage_use_cors_prefix',
       ],
       sonarr: ['sonarr_url', 'sonarr_apikey', 'sonarr_maxitems'],
@@ -6347,6 +6636,9 @@ var DashticzWidgetEditor = (function () {
         'postnl_showdelivered',
         'postnl_iconstyle',
         'postnl_valign',
+        'postnl_scene',
+        'postnl_scene_transparency',
+        'postnl_van_transparency',
         'postnl_date_color',
         'postnl_time_color',
         'postnl_text_color',
@@ -6456,6 +6748,13 @@ var DashticzWidgetEditor = (function () {
       entry.maxitems =
         parseInt(widgetConfigs.garbage.garbage_maxitems, 10) || 4;
       entry.maxdays = parseInt(widgetConfigs.garbage.garbage_maxdays, 10) || 32;
+      Object.keys(garbageTileOptions).forEach(function (property) {
+        var value = widgetConfigs.garbage[garbageTileOptions[property]];
+        if (typeof value === 'undefined' || value === '') return;
+        entry[property] = garbageTileSwitches[property]
+          ? _garbageSwitch(value)
+          : value;
+      });
     }
     if (item.id === 'weather') entry.provider = widgetConfigs.weather.provider;
     if (item.id === 'weather' && widgetConfigs.weather) {
@@ -6518,6 +6817,8 @@ var DashticzWidgetEditor = (function () {
       entry.rss = widgetConfigs.alarmmeldingen.rss;
       if (widgetConfigs.alarmmeldingen.filter)
         entry.filter = widgetConfigs.alarmmeldingen.filter;
+      if (widgetConfigs.alarmmeldingen.fontsize)
+        entry.fontsize = Number(widgetConfigs.alarmmeldingen.fontsize);
     }
     if (item.id === 'trafficinfo') {
       // Per-instance: different trafficinfo widgets on different screens
@@ -6541,6 +6842,8 @@ var DashticzWidgetEditor = (function () {
         entry.latitude = parseFloat(trcfg.latitude);
       if (trcfg.longitude !== '' && typeof trcfg.longitude !== 'undefined')
         entry.longitude = parseFloat(trcfg.longitude);
+      var trSize = parseInt(trcfg.fontsize, 10);
+      if (trSize >= 8 && trSize <= 60) entry.fontsize = trSize;
       entry.filter = trcfg.filter === 'roads' ? 'roads' : 'distance';
       entry.road = String(trcfg.road || '').trim();
       // A custom "no announcements" text from CONFIG.js is kept as long as
@@ -6683,6 +6986,26 @@ var DashticzWidgetEditor = (function () {
     };
   }
 
+  // The page is not reloaded after a save from the Layout Editor. Without this,
+  // a next save there would send the old options of the Garbage tile again.
+  function _rememberGarbageTile(payload, result) {
+    if (typeof blocks === 'undefined') return;
+    payload.forEach(function (entry, index) {
+      if (entry.id !== 'garbage') return;
+      var key = (result && result.blockKeys && result.blockKeys[index]) || '';
+      if (!key) return;
+      var definition = $.extend({}, blocks[key] || blocks[entry.key]);
+      Object.keys(garbageTileOptions)
+        .concat('maxitems', 'maxdays')
+        .forEach(function (property) {
+          if (typeof entry[property] !== 'undefined') {
+            definition[property] = entry[property];
+          }
+        });
+      blocks[key] = definition;
+    });
+  }
+
   function _saveConfigOnly() {
     var payload = [];
     catalog.forEach(function (item) {
@@ -6701,7 +7024,10 @@ var DashticzWidgetEditor = (function () {
             gridMode: gridMode,
           },
           data.token
-        );
+        ).then(function (result) {
+          _rememberGarbageTile(payload, result);
+          return result;
+        });
       }
     );
   }
