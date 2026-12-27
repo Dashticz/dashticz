@@ -470,6 +470,7 @@ var DashticzWidgetEditor = (function () {
     },
     publictransport: { station: true, provider: true },
     trafficinfo: {
+      fontsize: true,
       // provider is deliberately unmanaged-but-hidden: no field renders or
       // collects it (see the fields builder and _buildWidgetPayloadEntry
       // below), so a leftover provider from before the RWS-only switch
@@ -490,7 +491,7 @@ var DashticzWidgetEditor = (function () {
       showemptyroads: true,
     },
     camera: { imageUrl: true, videoUrl: true, cameras: true },
-    alarmmeldingen: { rss: true, filter: true },
+    alarmmeldingen: { rss: true, filter: true, fontsize: true },
     iframe: {
       frameurl: true,
       scrollbars: true,
@@ -1227,6 +1228,7 @@ var DashticzWidgetEditor = (function () {
       alarmmeldingen: {
         rss: 'https://www.alarmeringen.nl/feeds/all.rss',
         filter: '',
+        fontsize: '',
       },
       camera: {
         cameras: _defaultCameraConfigs(),
@@ -1239,6 +1241,7 @@ var DashticzWidgetEditor = (function () {
         filter: 'distance',
         road: '',
         showemptyroads: 0,
+        fontsize: '',
       },
       map: {
         gm_api: _s('gm_api'),
@@ -1526,6 +1529,9 @@ var DashticzWidgetEditor = (function () {
           if (typeof definition.maxDistance !== 'undefined') {
             widgetConfigs.trafficinfo.maxDistance = definition.maxDistance;
           }
+          if (definition.fontsize) {
+            widgetConfigs.trafficinfo.fontsize = String(definition.fontsize);
+          }
           if (typeof definition.latitude !== 'undefined') {
             widgetConfigs.trafficinfo.latitude = definition.latitude;
           }
@@ -1576,6 +1582,9 @@ var DashticzWidgetEditor = (function () {
           }
           if (typeof definition.filter === 'string') {
             widgetConfigs.alarmmeldingen.filter = definition.filter;
+          }
+          if (definition.fontsize) {
+            widgetConfigs.alarmmeldingen.fontsize = String(definition.fontsize);
           }
         }
         // Hydrate iframe widget settings from an existing block definition (managed layout)
@@ -2001,6 +2010,9 @@ var DashticzWidgetEditor = (function () {
       if (typeof definition.longitude !== 'undefined') {
         widgetConfigs.trafficinfo.longitude = definition.longitude;
       }
+      widgetConfigs.trafficinfo.fontsize = definition.fontsize
+        ? String(definition.fontsize)
+        : '';
       _hydrateTrafficRoadFilter(definition);
     } else if (item.id === 'camera') {
       if (Array.isArray(definition.cameras) && definition.cameras.length) {
@@ -2018,6 +2030,9 @@ var DashticzWidgetEditor = (function () {
       widgetConfigs.alarmmeldingen.rss =
         definition.rss || widgetConfigs.alarmmeldingen.rss;
       widgetConfigs.alarmmeldingen.filter = definition.filter || '';
+      widgetConfigs.alarmmeldingen.fontsize = definition.fontsize
+        ? String(definition.fontsize)
+        : '';
     } else if (item.id === 'iframe') {
       // Hydrate iframe widget settings from an existing block definition
       if (typeof definition.frameurl === 'string') {
@@ -4746,6 +4761,17 @@ var DashticzWidgetEditor = (function () {
         lwgt.traffic_location_help || ''
       );
       fields += '</div>';
+      fields += _cfgField(
+        'fontsize',
+        _t('alarm_fontsize', 'Font size (px)'),
+        'number',
+        tcfg.fontsize || '',
+        { min: 8, max: 60, step: 1 },
+        _t(
+          'alarm_fontsize_help',
+          'Font size of the alerts in pixels (8-60). Leave empty for the default size.'
+        )
+      );
     } else if (item.id === 'alarmmeldingen') {
       var acfg = widgetConfigs.alarmmeldingen || {};
       fields +=
@@ -4770,6 +4796,17 @@ var DashticzWidgetEditor = (function () {
           'Comma-separated search terms, for example Amsterdam, Utrecht.'
         ) +
         '</div></div>';
+      fields += _cfgField(
+        'alarm_fontsize',
+        _t('alarm_fontsize', 'Font size (px)'),
+        'number',
+        acfg.fontsize || '',
+        { min: 8, max: 60, step: 1 },
+        _t(
+          'alarm_fontsize_help',
+          'Font size of the alerts in pixels (8-60). Leave empty for the default size.'
+        )
+      );
     } else if (item.id === 'camera') {
       var camcfg = _cameraWidgetConfig();
       fields += '<div id="we-cfg-camera-list">';
@@ -5911,9 +5948,12 @@ var DashticzWidgetEditor = (function () {
             .text(_t('invalid_rss_url', 'Enter a valid HTTP(S) RSS URL.'));
           valid = false;
         } else {
+          var alarmSize = parseInt($('#we-cfg-alarm-fontsize').val(), 10);
           widgetConfigs.alarmmeldingen = {
             rss: rss,
             filter: ($('#we-cfg-alarm-filter').val() || '').trim(),
+            fontsize:
+              alarmSize >= 8 && alarmSize <= 60 ? String(alarmSize) : '',
           };
         }
       } else if (widgetId === 'camera') {
@@ -6628,6 +6668,8 @@ var DashticzWidgetEditor = (function () {
       entry.rss = widgetConfigs.alarmmeldingen.rss;
       if (widgetConfigs.alarmmeldingen.filter)
         entry.filter = widgetConfigs.alarmmeldingen.filter;
+      if (widgetConfigs.alarmmeldingen.fontsize)
+        entry.fontsize = Number(widgetConfigs.alarmmeldingen.fontsize);
     }
     if (item.id === 'trafficinfo') {
       // Per-instance: different trafficinfo widgets on different screens
@@ -6651,6 +6693,8 @@ var DashticzWidgetEditor = (function () {
         entry.latitude = parseFloat(trcfg.latitude);
       if (trcfg.longitude !== '' && typeof trcfg.longitude !== 'undefined')
         entry.longitude = parseFloat(trcfg.longitude);
+      var trSize = parseInt(trcfg.fontsize, 10);
+      if (trSize >= 8 && trSize <= 60) entry.fontsize = trSize;
       entry.filter = trcfg.filter === 'roads' ? 'roads' : 'distance';
       entry.road = String(trcfg.road || '').trim();
       // A custom "no announcements" text from CONFIG.js is kept as long as

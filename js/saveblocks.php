@@ -184,6 +184,8 @@ if (json_last_error() !== JSON_ERROR_NONE || !is_array($data) || !array_key_exis
     dashticz_json_error(400, 'Invalid request body.');
 }
 
+configwriter_set_log_names(isset($data['logNames']) ? $data['logNames'] : null);
+
 if (!is_array($data['devices'])) {
     dashticz_json_error(400, 'Invalid devices list.');
 }

@@ -967,6 +967,8 @@
       "calendar_duplicate_name": "Les noms des calendriers doivent être uniques.",
       "calendar_needs_source": "Ajoutez au moins un calendrier.",
       "rss_feed": "Flux RSS",
+      "alarm_fontsize": "Taille de police (px)",
+      "alarm_fontsize_help": "Taille de police des alertes en pixels (8-60). Laisser vide pour la taille par défaut.",
       "basic_clock": "Horloge simple",
       "flipclock": "Horloge à volets",
       "hayman_clock": "Horloge Hayman",

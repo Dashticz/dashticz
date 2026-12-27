@@ -94,11 +94,13 @@ if ($updateVars && !empty($sanitized)) {
 }
 
 $output = $themeBlock . ltrim($existing, "\r\n");
+$cssBefore = (string) @file_get_contents($cssPath);
 if (!dashticz_atomic_write_file($cssPath, $output)) {
     dashticz_release_file_update_lock($cssLock);
     dashticz_json_error(500, 'Could not write ' . basename($cssPath) . '.');
 }
 dashticz_release_file_update_lock($cssLock);
+configwriter_log_change(basename($cssPath), $cssBefore, $output);
 
 header('Content-Type: application/json');
 echo json_encode(['success' => true]);

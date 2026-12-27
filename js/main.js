@@ -89,7 +89,11 @@ function loadStyling() {
   // config-typography.css is loaded after creative.css so the config/editor
   // typography rules in it win the cascade for any selector that shares the
   // same specificity, without needing to touch creative.css itself.
-  ['css/creative.css', 'css/config-typography.css'].forEach(function (href) {
+  [
+    'css/creative.css',
+    'css/config-typography.css',
+    'css/config-layout.css',
+  ].forEach(function (href) {
     $(
       '<link href="' +
         href +
@@ -99,6 +103,16 @@ function loadStyling() {
     ).appendTo('head');
   });
 }
+
+/* Every configuration/editor popup gets the class dt-cfg while it opens;
+   css/config-layout.css scopes its uniform look to that class. */
+var DT_CONFIG_POPUP_IDS =
+  /(blockpopup$|^(deviceeditorpopup|de-config-popup|customdevicepopup|multidevicepopup|groupblockpopup|lmsblockpopup|htmlblockpopup|slidebuttonpopup|widgeteditorpopup|we-config-popup|settingspopup|settingsoutput|configmodepopup|configmodewarningpopup|screeneditoraddpopup|dt-setup-permission|dt-setup-wizard|blocksoutput)$)/;
+document.addEventListener('show.bs.modal', function (event) {
+  var modal = event.target;
+  if (modal && modal.id && DT_CONFIG_POPUP_IDS.test(modal.id))
+    modal.classList.add('dt-cfg');
+});
 
 function loadLogRocket() {
   var enable_logrocket = _PARAMS['logrocket'];

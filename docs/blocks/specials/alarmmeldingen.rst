@@ -42,6 +42,7 @@ refresh                   The update interval of this block in seconds
 icon                      The icon to show in the block, if you dont want to show an icon use ''
 image                     The image to use instead of an icon. Location is relative to ``./img``
 results                   The number of most recent results found by using the filter parameter
+fontsize                  The font size of the messages in pixels (8-60). Leave out for the default size.
 timeformat				  Time format template. Default is 'ddd d MMM HH:MM' which will display the time as 'Thu 4 Apr 22:03'.  
 =======================   ===============================
 

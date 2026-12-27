@@ -971,6 +971,8 @@
       "calendar_duplicate_name": "Kalendernamen moeten uniek zijn.",
       "calendar_needs_source": "Voeg minimaal één kalender toe.",
       "rss_feed": "RSS-feed",
+      "alarm_fontsize": "Lettergrootte (px)",
+      "alarm_fontsize_help": "Lettergrootte van de meldingen in pixels (8-60). Leeg laten voor de standaardgrootte.",
       "basic_clock": "Basis klok",
       "flipclock": "Flipklok",
       "hayman_clock": "Hayman-klok",

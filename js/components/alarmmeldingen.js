@@ -41,6 +41,9 @@ var DT_alarmmeldingen = {
     function dataAlarmInfo(me, data) {
       var alarmobject = me.block;
       var $state = $(me.mountPoint + ' .dt_state').empty();
+      var fontSize = parseInt(alarmobject.fontsize, 10);
+      var sizeStyle =
+        fontSize >= 8 && fontSize <= 60 ? 'font-size:' + fontSize + 'px' : '';
       var filterArray = String(alarmobject.filter || '').split(/,\s*/);
 
       function safeExternalUrl(value) {
@@ -87,7 +90,7 @@ var DT_alarmmeldingen = {
             } else {
               $('<span>').text(description).appendTo($strong);
             }
-            $('<li>').append($strong).appendTo($state);
+            $('<li>').attr('style', sizeStyle).append($strong).appendTo($state);
             aantalMeldingen++;
           }
         });
@@ -95,6 +98,7 @@ var DT_alarmmeldingen = {
       Dashticz.setEmpty(me, isEmpty);
       if (isEmpty) {
         $('<li>')
+          .attr('style', sizeStyle)
           .append(
             $('<strong>').text(language.misc.no_alerts || 'No current alerts.')
           )
@@ -107,6 +111,7 @@ var DT_alarmmeldingen = {
       ) {
         var dt = new Date();
         $('<em>')
+          .attr('style', sizeStyle)
           .text(
             language.misc.last_update +
               ': ' +

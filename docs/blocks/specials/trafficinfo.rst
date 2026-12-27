@@ -71,6 +71,8 @@ Parameters
     - Only show items within this distance, in km straight-line, from ``latitude``/``longitude``. Defaults to ``40``. Not used with ``filter: 'roads'``.
   * - latitude, longitude
     - | Reference location for ``maxDistance``. Leave both unset to use Domoticz's own configured system location (Settings > System > Location) - only set these yourself if that isn't configured.
+  * - fontsize
+    - The font size of the announcements in pixels (8-60). Leave out for the default size.
   * - icon
     - | The font-awesome icon (including ``fas fa-``)
       | ``'fas fa-car'``, ...

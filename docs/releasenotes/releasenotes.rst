@@ -1,6 +1,118 @@
 Release Notes
 =============
 
+v4.2241 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Log: a Device Config save names the device and uses the screen labels: Saved Device Config (CONFIG.js) - device "Woonkamer Blok" [492]: Layout was 4, now 2.
+
+v4.2240 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Log: a saved configuration is described in plain words: Saved Device Config (CONFIG.js) - block device_492: compactLayout was 4, now 2. It names the screen that saved it instead of the PHP script.
+
+v4.2239 (27-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Log: the time of every line is shown in the local time of the browser (it was UTC, one hour early in the Netherlands in winter).
+
+v4.2238 (27-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Log: the device-editor comment lines and the block move after a save are no longer logged as changes, so a Device Config save shows only the changed property (blocks['device_492']: compactLayout 4 -> 2).
+
+v4.2237 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Log: a saved configuration now lists each changed setting or block by name with the old and new value (for example blocks['device_492']: width 3 -> 4); passwords, tokens and keys are hidden. Reading data from Domoticz (getdevices, getscenes, ...) is only logged at level debug, so the log is no longer flooded at level action.
+
+v4.2236 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Log: a widget that fetches information (a bridge or another site, also a POST such as LMS) writes one short line at level action (Fetched [name]: address, once per 5 minutes); level debug adds a detail line with method, status, duration and size. No query values, keys or tokens.
+
+v4.2235 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Log: widgets that fetch information (a bridge or another site) are written to the log at level debug, once per address per 5 minutes, without query values, keys or tokens.
+
+v4.2234 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Log: every save of a configuration screen (Settings, Device Config, Widget Config, Layout Editor, custom CSS, Device Rules) is written to the log with the lines that changed. Passwords, tokens and keys stay masked.
+
+v4.2233 (27-12-2026)
+----------------------
+
+* **Fixes**
+
+  * 112 Meldingen and Traffic information: the font size is now saved by the Widget Config and applied to the messages.
+
+v4.2232 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Device Config: the Text options come right under the display options, before the layout settings, and the icon per level of the Selector Switch is shown three per line.
+
+v4.2231 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * 112 Meldingen and Traffic information: a font size (px) setting in the Widget Config, stored as the block parameter fontsize.
+
+v4.2230 (27-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Configuration dialogs stay within the screen: the footer is always visible, only the body scrolls, and there is no empty strip at the bottom. Active tiles use a slightly darker blue.
+
+v4.2229 (27-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Configuration dialogs: the label on an active (blue) icon tile is white and readable.
+
+v4.2228 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Layout Editor toolbar and the Add items tiles use the same light glass look as the other configuration dialogs.
+
+v4.2227 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Configuration dialogs: icon buttons are raised light glass tiles with a dark solid glyph; the active one uses the blue gradient (SOGo look).
+
+v4.2226 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Configuration dialogs: one uniform, compact glass look for Settings, Device Config, Widget Config and all Add dialogs (css/config-layout.css): labels above fields, rounded fields, blue switches, checkboxes and icon buttons, and soft blue/red add/remove buttons.
+
 v4.2225 (27-12-2026)
 ----------------------
 

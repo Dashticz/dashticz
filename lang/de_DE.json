@@ -1085,6 +1085,8 @@
       "calendar_duplicate_name": "Kalendernamen müssen eindeutig sein.",
       "calendar_needs_source": "Fügen Sie mindestens einen Kalender hinzu.",
       "rss_feed": "RSS-Feed",
+      "alarm_fontsize": "Schriftgröße (px)",
+      "alarm_fontsize_help": "Schriftgröße der Meldungen in Pixeln (8-60). Leer lassen für die Standardgröße.",
       "basic_clock": "Einfache Uhr",
       "flipclock": "Flipclock",
       "hayman_clock": "Hayman-Uhr",

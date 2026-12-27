@@ -796,6 +796,15 @@ if (!dashticz_atomic_write_file($customJsPath, rtrim($updatedJs) . "\n", 0664)) 
 
 dashticz_release_file_update_lock($cssLock);
 dashticz_release_file_update_lock($jsLock);
+if (is_file(__DIR__ . '/../vendor/dashticz/log.php')) {
+    require_once __DIR__ . '/../vendor/dashticz/log.php';
+    if ($cssChanged) {
+        dashticz_log_file_change($cssFile, $originalCss, $updatedCss);
+    }
+    if (rtrim($updatedJs) !== rtrim($originalJs)) {
+        dashticz_log_file_change('custom.js (device rules)', $originalJs, $updatedJs);
+    }
+}
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store');

@@ -1,4 +1,4 @@
 {
-    "version": "4.2225",
-    "last_changes": "Compact Selector Switch: a new picture of the roller shutter: a window with a view and a translucent sun screen in front of it. Layout 4 has the same cloth instead of slats."
+    "version": "4.2241",
+    "last_changes": "Log: a Device Config save names the device and uses the screen labels: Saved Device Config (CONFIG.js) - device \"Woonkamer Blok\" [492]: Layout was 4, now 2."
 }

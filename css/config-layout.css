@@ -1,0 +1,814 @@
+/* ==========================================================================
+   Configuration / editor UI layout ("glass" look)
+   ==========================================================================
+   One uniform, compact look for every configuration and editor popup
+   (Settings, Device Config, Widget Config, the Add ... dialogs): soft light
+   glass panels, labels above compact rounded fields, blue accents.
+
+   js/main.js adds the class .dt-cfg to each of those popups when it opens,
+   so every rule here is scoped to .dt-cfg and the dashboard itself is not
+   affected. This file loads after creative.css and config-typography.css.
+   Sizes (font sizes) stay in config-typography.css; this file only decides
+   colors, radii, spacing and the shape of the controls.
+   ========================================================================== */
+
+.dt-cfg {
+  --cl-accent: #4f74c4;
+  --cl-accent-2: #6b8ed6;
+  --cl-accent-soft: rgba(79, 116, 196, 0.12);
+  --cl-text: #1f2933;
+  --cl-muted: #5f6b7a;
+  --cl-line: rgba(31, 41, 51, 0.1);
+  --cl-field-bg: rgba(255, 255, 255, 0.82);
+  --cl-field-border: rgba(31, 41, 51, 0.14);
+  --cl-glass: rgba(255, 255, 255, 0.55);
+  --cl-radius: 10px;
+  --cl-field-h: 32px;
+  --cl-gap: 8px;
+  color: var(--cl-text);
+}
+
+/* ---- Panel ------------------------------------------------------------ */
+.dt-cfg .modal-content {
+  background: linear-gradient(160deg, #f4f6fb 0%, #e6e9f2 100%);
+  color: var(--cl-text);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 18px;
+  box-shadow:
+    0 18px 50px rgba(15, 23, 42, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  overflow: hidden;
+}
+
+.dt-cfg .modal-header {
+  padding: 12px 18px 8px;
+  border-bottom: 1px solid var(--cl-line) !important;
+  background: transparent;
+}
+
+.dt-cfg .modal-body {
+  padding: 12px 18px;
+}
+
+.dt-cfg .modal-footer {
+  padding: 10px 18px;
+  gap: 6px;
+  border-top: 1px solid var(--cl-line);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.dt-cfg .modal-title {
+  color: var(--cl-text);
+}
+
+.dt-cfg .btn-close {
+  opacity: 0.55;
+  border-radius: 50%;
+}
+
+/* ---- Section headings: a quiet title with a hairline, no grey bar ----- */
+.dt-cfg h6.de-section-title,
+.dt-cfg .settings-section-heading,
+.dt-cfg .settings-weather-heading {
+  margin: 16px 0 8px !important;
+  padding: 0 0 4px;
+  background: transparent;
+  color: var(--cl-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 0;
+  border-bottom: 1px solid var(--cl-line);
+  border-radius: 0;
+}
+
+.dt-cfg .modal-body > h6.de-section-title:first-child {
+  margin-top: 0 !important;
+}
+
+/* ---- Labels above fields ---------------------------------------------- */
+.dt-cfg .form-label,
+.dt-cfg label.we-field-label,
+.dt-cfg .we-field-label,
+.dt-cfg .de-device-field label,
+.dt-cfg .settings-label {
+  margin: 0 0 2px;
+  color: var(--cl-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.dt-cfg .form-text,
+.dt-cfg .small,
+.dt-cfg small {
+  color: var(--cl-muted);
+  line-height: 1.3;
+}
+
+.dt-cfg .form-text {
+  margin-top: 2px;
+}
+
+/* ---- Fields ------------------------------------------------------------ */
+.dt-cfg .form-control,
+.dt-cfg .form-select,
+.dt-cfg select,
+.dt-cfg textarea,
+.dt-cfg input[type='text'],
+.dt-cfg input[type='number'],
+.dt-cfg input[type='password'],
+.dt-cfg input[type='url'] {
+  min-height: var(--cl-field-h);
+  padding: 4px 10px;
+  color: var(--cl-text);
+  background-color: var(--cl-field-bg);
+  border: 1px solid var(--cl-field-border);
+  border-radius: var(--cl-radius);
+  box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.dt-cfg .form-select,
+.dt-cfg select {
+  padding-right: 28px;
+  background-position: right 9px center;
+  background-size: 12px 10px;
+}
+
+.dt-cfg textarea.form-control {
+  min-height: 64px;
+}
+
+.dt-cfg .form-control:focus,
+.dt-cfg .form-select:focus,
+.dt-cfg select:focus,
+.dt-cfg textarea:focus {
+  color: var(--cl-text);
+  background-color: #fff;
+  border-color: var(--cl-accent-2);
+  box-shadow: 0 0 0 3px var(--cl-accent-soft);
+  outline: 0;
+}
+
+.dt-cfg .form-control::placeholder {
+  color: #9aa4b2;
+}
+
+.dt-cfg .form-control:disabled,
+.dt-cfg .form-select:disabled {
+  background-color: rgba(255, 255, 255, 0.45);
+  color: #8a94a3;
+}
+
+/* Number / size fields never need the full width of the dialog. */
+.dt-cfg input[type='number'].form-control {
+  max-width: 7.5rem;
+}
+
+.dt-cfg .de-width-input {
+  width: 3.4rem;
+  max-width: 3.4rem;
+  text-align: center;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.dt-cfg .form-control-color {
+  width: 3rem;
+  min-height: var(--cl-field-h);
+  padding: 3px;
+}
+
+.dt-cfg input[type='range'] {
+  accent-color: var(--cl-accent);
+}
+
+/* ---- Checkboxes and switches ------------------------------------------ */
+.dt-cfg .form-check {
+  min-height: 0;
+  margin: 2px 0;
+  padding-left: 1.6em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dt-cfg .form-check .form-check-input:not(.form-switch *) {
+  float: none;
+  margin: 0 0 0 -1.6em;
+}
+
+.dt-cfg
+  .form-check-input[type='checkbox']:not(.de-switch):not(.we-widget-field),
+.dt-cfg .form-check-input[type='radio'] {
+  width: 16px;
+  height: 16px;
+  margin-top: 0;
+  background-color: var(--cl-field-bg);
+  border: 1px solid #aab4c3;
+  border-radius: 5px;
+  flex: 0 0 auto;
+}
+
+.dt-cfg .form-check-input[type='radio'] {
+  border-radius: 50%;
+}
+
+.dt-cfg
+  .form-check-input:checked:not(.de-switch):not(.we-widget-field):not(
+    .settings-switch *
+  ) {
+  background-color: var(--cl-accent);
+  border-color: var(--cl-accent);
+}
+
+.dt-cfg .form-check-label {
+  color: var(--cl-text);
+  font-size: 13px;
+}
+
+/* Every on/off switch: the same blue pill, wherever it appears. */
+.dt-cfg .form-switch .form-check-input,
+.dt-cfg .de-switch,
+.dt-cfg .we-widget-field.form-check-input,
+.dt-cfg .de-lms-switch.form-check-input,
+.dt-cfg .settings-switch .form-check-input {
+  width: 34px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  background-color: #cfd6e2 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.18) !important;
+  background-image: url('data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273.2%27 fill=%27%23ffffff%27/%3e%3c/svg%3e') !important;
+  background-position: left center !important;
+  transition:
+    background-color 0.15s,
+    background-position 0.15s;
+}
+
+.dt-cfg .form-switch .form-check-input:checked,
+.dt-cfg .de-switch:checked,
+.dt-cfg .we-widget-field.form-check-input:checked,
+.dt-cfg .de-lms-switch.form-check-input:checked,
+.dt-cfg .settings-switch .form-check-input:checked {
+  background-color: var(--cl-accent) !important;
+  background-position: right center !important;
+  background-image: url('data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273.2%27 fill=%27%23ffffff%27/%3e%3c/svg%3e') !important;
+}
+
+.dt-cfg .form-switch .form-check-input:focus,
+.dt-cfg .de-switch:focus,
+.dt-cfg .settings-switch .form-check-input:focus {
+  box-shadow: 0 0 0 3px var(--cl-accent-soft) !important;
+}
+
+/* A switch with its text: the text sits next to it, vertically centred. */
+.dt-cfg .form-switch {
+  padding-left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---- Buttons ----------------------------------------------------------- */
+.dt-cfg .btn {
+  border-radius: var(--cl-radius);
+  font-weight: 500;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.dt-cfg .btn-outline-secondary,
+.dt-cfg .btn-light,
+.dt-cfg .btn-secondary {
+  color: var(--cl-text);
+  background: var(--cl-glass);
+  border: 1px solid var(--cl-field-border);
+}
+
+.dt-cfg .btn-outline-secondary:hover,
+.dt-cfg .btn-light:hover,
+.dt-cfg .btn-secondary:hover {
+  color: var(--cl-text);
+  background: #fff;
+  border-color: var(--cl-accent-2);
+}
+
+/* Main action (Save / OK / Add device): solid blue. */
+.dt-cfg .btn-success,
+.dt-cfg .btn-primary,
+.dt-cfg .btn-save {
+  color: #fff !important;
+  background: linear-gradient(
+    180deg,
+    var(--cl-accent-2),
+    var(--cl-accent)
+  ) !important;
+  border: 1px solid var(--cl-accent) !important;
+  box-shadow: 0 1px 3px rgba(79, 116, 196, 0.35);
+  padding: 0.35rem 0.9rem !important;
+}
+
+.dt-cfg .btn-success:hover,
+.dt-cfg .btn-primary:hover,
+.dt-cfg .btn-save:hover {
+  color: #fff !important;
+  background: linear-gradient(180deg, #7a9be0, #5a80d0) !important;
+}
+
+.dt-cfg .btn-success i,
+.dt-cfg .btn-primary i,
+.dt-cfg .btn-save i {
+  color: inherit;
+}
+
+/* Add (+) buttons next to a row or list: soft blue. */
+.dt-cfg .btn-outline-success,
+.dt-cfg .btn-outline-primary,
+.dt-cfg .btn.dt-btn-green {
+  color: var(--cl-accent) !important;
+  background: var(--cl-accent-soft) !important;
+  border: 1px solid rgba(79, 116, 196, 0.45) !important;
+  box-shadow: none;
+}
+
+.dt-cfg .btn-outline-success:hover,
+.dt-cfg .btn-outline-primary:hover,
+.dt-cfg .btn.dt-btn-green:hover {
+  color: #fff !important;
+  background: var(--cl-accent) !important;
+}
+
+/* Remove (-) / delete buttons: soft red. */
+.dt-cfg .btn-danger,
+.dt-cfg .btn-outline-danger {
+  color: #c53a3a !important;
+  background: rgba(214, 69, 69, 0.1) !important;
+  border: 1px solid rgba(214, 69, 69, 0.4) !important;
+  box-shadow: none;
+}
+
+.dt-cfg .btn-danger:hover,
+.dt-cfg .btn-outline-danger:hover {
+  color: #fff !important;
+  background: #d64545 !important;
+}
+
+/* The + and - at the end of a field row are as high as the fields. */
+.dt-cfg .de-custom-field-add,
+.dt-cfg .de-custom-field-remove,
+.dt-cfg .we-custom-field-add,
+.dt-cfg .we-custom-field-remove,
+.dt-cfg .cd-custom-field-add,
+.dt-cfg .cd-custom-field-remove,
+.dt-cfg .md-value-add,
+.dt-cfg .md-value-remove {
+  min-width: var(--cl-field-h);
+  height: var(--cl-field-h);
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dt-cfg .de-custom-field-add .fas,
+.dt-cfg .de-custom-field-remove .fas,
+.dt-cfg .we-custom-field-add .fas,
+.dt-cfg .we-custom-field-remove .fas,
+.dt-cfg .cd-custom-field-add .fas,
+.dt-cfg .cd-custom-field-remove .fas,
+.dt-cfg .md-value-add .fas,
+.dt-cfg .md-value-remove .fas {
+  font-size: 13px !important;
+}
+
+/* Segmented icon buttons (text alignment, vertical alignment). */
+.dt-cfg .de-text-align-group .btn {
+  background: var(--cl-glass);
+  color: var(--cl-muted);
+  border: 1px solid var(--cl-field-border);
+}
+
+.dt-cfg .de-text-align-group .btn.active,
+.dt-cfg .de-text-align-group .btn:active,
+.dt-cfg .btn-check:checked + .btn,
+.dt-cfg .btn-check:active + .btn {
+  background: var(--cl-accent) !important;
+  border-color: var(--cl-accent) !important;
+  color: #fff !important;
+}
+
+.dt-cfg .btn-sm {
+  padding: 3px 9px;
+}
+
+/* Icon toggles (Icon / Data / Updated / Title / Background, alignment, Dial
+   / Bar / Slider): glass squares that turn blue when active. */
+.dt-cfg .de-config-option,
+.dt-cfg .de-visual-mode-button,
+.dt-cfg .we-block-option,
+.dt-cfg .de-seg-btn {
+  background: var(--cl-glass);
+  border: 1px solid var(--cl-field-border);
+  border-radius: var(--cl-radius);
+  color: var(--cl-muted);
+}
+
+.dt-cfg .de-visual-mode-button.active,
+.dt-cfg .de-config-option.active,
+.dt-cfg .we-block-option.active,
+.dt-cfg .de-seg-btn.active {
+  background-color: var(--cl-accent-soft) !important;
+  border-color: var(--cl-accent) !important;
+  color: var(--cl-accent) !important;
+}
+
+.dt-cfg .de-visual-mode-button.active i,
+.dt-cfg .de-config-option.active i,
+.dt-cfg .we-block-option.active i {
+  color: var(--cl-accent);
+}
+
+/* ---- Cards and list rows ----------------------------------------------- */
+.dt-cfg .we-widget-card,
+.dt-cfg .de-device-item,
+.dt-cfg .settings-tile {
+  background: var(--cl-glass);
+  border: 1px solid var(--cl-field-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.dt-cfg .we-widget-card:hover,
+.dt-cfg .settings-tile:hover {
+  background: #fff;
+  border-color: var(--cl-accent-2);
+}
+
+.dt-cfg .we-widget-card.we-selected {
+  background: var(--cl-accent-soft);
+  border-color: var(--cl-accent);
+}
+
+.dt-cfg .de-device-item {
+  margin-bottom: 4px;
+  padding: 4px 8px;
+}
+
+/* ---- Settings dialog -------------------------------------------------- */
+.dt-cfg .settings-row {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--cl-line);
+  align-items: center;
+}
+
+.dt-cfg .settings-header,
+.dt-cfg .settings-brand-row {
+  background: transparent;
+}
+
+/* Category pill in the Settings header (Theme, General, ...). */
+.dt-cfg .settings-header-current {
+  color: #fff;
+  background: linear-gradient(180deg, var(--cl-accent-2), var(--cl-accent));
+  border: 1px solid var(--cl-accent);
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(79, 116, 196, 0.35);
+}
+
+.dt-cfg .settings-header-current i {
+  color: #fff;
+}
+
+/* Compact icon toggles: the icon stays modest so a row of them does not
+   dominate the dialog. */
+.dt-cfg .de-config-option,
+.dt-cfg .de-visual-mode-button,
+.dt-cfg .we-block-option {
+  padding: 3px 8px !important;
+  min-width: 62px;
+}
+
+.dt-cfg .de-config-option .fas,
+.dt-cfg .de-config-option i,
+.dt-cfg .de-visual-mode-button .fas,
+.dt-cfg .de-visual-mode-button i,
+.dt-cfg .we-block-option .fas,
+.dt-cfg .we-block-option i {
+  font-size: 20px !important;
+}
+
+/* ---- Icons -------------------------------------------------------------
+   One icon style across the dialogs: a blue glyph, in a soft rounded tile
+   when it stands for the dialog or a settings category. */
+.dt-cfg .modal-title > .fas,
+.dt-cfg .modal-title > .fab,
+.dt-cfg .modal-title > img {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 10px !important;
+  font-size: 16px !important;
+  color: var(--cl-accent);
+  background: var(--cl-accent-soft);
+  border-radius: 10px;
+}
+
+.dt-cfg .settings-tile i {
+  color: var(--cl-accent);
+}
+
+.dt-cfg .de-config-btn,
+.dt-cfg .we-config-btn {
+  color: var(--cl-accent);
+  background: var(--cl-glass);
+  border: 1px solid var(--cl-field-border);
+  border-radius: var(--cl-radius);
+}
+
+.dt-cfg .de-config-btn .fas,
+.dt-cfg .we-config-btn .fas {
+  font-size: 15px !important;
+  color: var(--cl-accent);
+}
+
+.dt-cfg .we-widget-card .we-config-btn,
+.dt-cfg .we-widget-icon {
+  color: var(--cl-accent);
+}
+
+.dt-cfg .de-drag-handle,
+.dt-cfg .de-drag-handle .fas {
+  color: #9aa6b8;
+}
+
+/* Section heading icons (Automation's bolt, ...) share the heading colour. */
+.dt-cfg h6.de-section-title .fas {
+  color: inherit;
+}
+
+/* Remove / add buttons at the end of a device row and in "Add device". */
+.dt-cfg .de-remove-btn,
+.dt-cfg .de-add-btn {
+  min-width: var(--cl-field-h);
+  height: var(--cl-field-h);
+  padding: 0 !important;
+  border-radius: var(--cl-radius) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dt-cfg .de-remove-btn .fas,
+.dt-cfg .de-add-btn .fas {
+  font-size: 14px !important;
+}
+
+/* ---- SOGo tiles --------------------------------------------------------
+   Icon buttons are raised light-grey glass tiles with a dark, solid glyph;
+   the active one turns into the blue gradient of the SOGo tabs. */
+.dt-cfg {
+  --cl-tile: linear-gradient(180deg, #fafbfd, #e4e7ee);
+  --cl-tile-border: 1px solid rgba(255, 255, 255, 0.9);
+  --cl-tile-shadow: 0 2px 5px rgba(15, 23, 42, 0.18), inset 0 1px 0 #fff;
+  --cl-active: linear-gradient(180deg, #6384d0, #4468b8);
+  --cl-active-shadow: 0 2px 5px rgba(79, 116, 196, 0.45);
+  --cl-icon: #1b2430;
+}
+
+.dt-cfg .de-config-option,
+.dt-cfg .de-visual-mode-button,
+.dt-cfg .we-block-option,
+.dt-cfg .de-text-align-group .btn,
+.dt-cfg .de-config-btn,
+.dt-cfg .we-config-btn,
+.dt-cfg .btn-secondary,
+.dt-cfg .btn-outline-secondary,
+.dt-cfg .btn-outline-success,
+.dt-cfg .btn-outline-primary,
+.dt-cfg .btn-outline-danger,
+.dt-cfg .btn.dt-btn-green,
+.dt-cfg .btn-danger {
+  background: var(--cl-tile) !important;
+  border: var(--cl-tile-border) !important;
+  box-shadow: var(--cl-tile-shadow) !important;
+  color: var(--cl-icon) !important;
+}
+
+.dt-cfg .de-config-option i,
+.dt-cfg .de-visual-mode-button i,
+.dt-cfg .we-block-option i,
+.dt-cfg .de-config-btn .fas,
+.dt-cfg .we-config-btn .fas,
+.dt-cfg .de-text-align-group .btn i {
+  color: var(--cl-icon);
+}
+
+/* Active / selected: the blue tab gradient with a white glyph. */
+.dt-cfg .de-config-option.active,
+.dt-cfg .de-visual-mode-button.active,
+.dt-cfg .we-block-option.active,
+.dt-cfg .de-seg-btn.active,
+.dt-cfg .btn-check:checked + .btn,
+.dt-cfg .btn-check:active + .btn,
+.dt-cfg .de-text-align-group .btn.active {
+  background: var(--cl-active) !important;
+  border-color: var(--cl-accent) !important;
+  box-shadow: var(--cl-active-shadow) !important;
+  color: #fff !important;
+}
+
+.dt-cfg .de-config-option.active i,
+.dt-cfg .de-visual-mode-button.active i,
+.dt-cfg .we-block-option.active i,
+.dt-cfg .btn-check:checked + .btn i {
+  color: #fff;
+}
+
+/* Add / remove keep their accent colour on the tile. */
+.dt-cfg .btn-outline-success,
+.dt-cfg .btn-outline-primary,
+.dt-cfg .btn.dt-btn-green {
+  color: var(--cl-accent) !important;
+}
+
+.dt-cfg .btn-outline-danger,
+.dt-cfg .btn-danger {
+  color: #c53a3a !important;
+}
+
+.dt-cfg .btn-outline-success:hover,
+.dt-cfg .btn-outline-primary:hover,
+.dt-cfg .btn.dt-btn-green:hover {
+  background: var(--cl-active) !important;
+  color: #fff !important;
+}
+
+.dt-cfg .btn-outline-danger:hover,
+.dt-cfg .btn-danger:hover {
+  background: linear-gradient(180deg, #ee6b6b, #d64545) !important;
+  color: #fff !important;
+}
+
+/* Main action: the same blue gradient as the active tiles. */
+.dt-cfg .btn-success,
+.dt-cfg .btn-primary,
+.dt-cfg .btn-save {
+  background: var(--cl-active) !important;
+  box-shadow: var(--cl-active-shadow);
+}
+
+/* Dialog and category icons: dark glyph in a raised tile. */
+.dt-cfg .modal-title > .fas,
+.dt-cfg .modal-title > .fab,
+.dt-cfg .modal-title > img {
+  color: var(--cl-icon);
+  background: var(--cl-tile);
+  box-shadow: var(--cl-tile-shadow);
+  border: var(--cl-tile-border);
+}
+
+.dt-cfg .settings-tile i,
+.dt-cfg .de-config-btn .fas,
+.dt-cfg .we-config-btn .fas,
+.dt-cfg .we-widget-card .we-config-btn,
+.dt-cfg .we-widget-icon {
+  color: var(--cl-icon);
+}
+
+/* Layout Editor toolbar: the same light glass as the dialogs. */
+.dle-toolbar.dt-cfg {
+  background: linear-gradient(160deg, #f4f6fb 0%, #e6e9f2 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 14px;
+  box-shadow:
+    0 12px 36px rgba(15, 23, 42, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: var(--cl-text);
+}
+
+.dle-toolbar.dt-cfg .dle-toolbar-title {
+  color: var(--cl-text);
+}
+
+.dle-toolbar.dt-cfg .dle-toolbar-title i,
+.dle-toolbar.dt-cfg .dle-toolbar-title .fas {
+  color: var(--cl-icon);
+}
+
+.dle-toolbar.dt-cfg .dle-toolbar-help {
+  color: var(--cl-muted);
+}
+
+/* Add items popup: the tiles are the same raised glass tiles. */
+.dt-cfg .dt-screeneditor-add-tile {
+  background: var(--cl-tile);
+  border: var(--cl-tile-border);
+  box-shadow: var(--cl-tile-shadow);
+  border-radius: 12px;
+  color: var(--cl-icon);
+}
+
+.dt-cfg .dt-screeneditor-add-tile:hover {
+  background: #fff;
+}
+
+/* The small label under a tile icon takes the colour of the tile (white on
+   the blue active tile), not the muted help-text colour. */
+.dt-cfg .btn .small,
+.dt-cfg .btn small {
+  color: inherit;
+  font-weight: 500;
+}
+
+.dt-cfg .de-config-option.active .small,
+.dt-cfg .de-visual-mode-button.active .small,
+.dt-cfg .we-block-option.active .small {
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(15, 23, 42, 0.35);
+}
+
+/* ---- Height ------------------------------------------------------------
+   A dialog is only as high as its content and never higher than the
+   screen: the header and footer stay in view and only the body scrolls,
+   when the content really does not fit. creative.css gives .modal-body
+   height: 100% and Bootstrap gives scrollable dialogs a fixed height,
+   which left an empty strip at the bottom and pushed the footer out of
+   sight. */
+.dt-cfg .modal-dialog {
+  margin-top: 12px;
+  margin-bottom: 12px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+}
+
+.dt-cfg .modal-dialog.modal-dialog-scrollable {
+  height: auto;
+}
+
+.dt-cfg .modal-dialog-centered {
+  min-height: 0;
+  height: auto;
+}
+
+.dt-cfg .modal-dialog .modal-content {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+}
+
+.dt-cfg .modal-dialog .modal-body {
+  height: auto;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.dt-cfg .modal-header,
+.dt-cfg .modal-footer {
+  flex: 0 0 auto;
+}
+
+/* Selector Switch: the icon per level, three per line and close together
+   (the level name directly next to its icon button). */
+.dt-cfg .de-compact-icons:not(.d-none) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 14px;
+  row-gap: 2px;
+}
+
+.dt-cfg .de-compact-icon-row {
+  margin-bottom: 4px !important;
+}
+
+.dt-cfg .de-compact-icon-row > .d-flex {
+  justify-content: flex-start;
+  gap: 8px !important;
+}
+
+.dt-cfg .de-compact-icon-row .flex-grow-1 {
+  flex: 0 1 auto !important;
+  min-width: 3.2em;
+}
+
+.dt-cfg .de-compact-icon-toggle {
+  min-width: 3.4em !important;
+  padding: 2px 8px;
+}
+
+@media (max-width: 575px) {
+  .dt-cfg .de-compact-icons:not(.d-none) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

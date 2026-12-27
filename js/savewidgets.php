@@ -654,6 +654,10 @@ foreach ($data['widgets'] as $entry) {
             dashticz_json_error(400, 'The road list is too long.');
         }
         $widget['road'] = $road;
+        if (isset($entry['fontsize']) && is_numeric($entry['fontsize'])
+            && (int)$entry['fontsize'] >= 8 && (int)$entry['fontsize'] <= 60) {
+            $widget['fontsize'] = (int)$entry['fontsize'];
+        }
         // true/false, or a custom "no announcements" text kept from
         // CONFIG.js.
         $showEmptyRoads = isset($entry['showemptyroads'])
@@ -743,6 +747,10 @@ foreach ($data['widgets'] as $entry) {
         $widget['rss'] = $rss;
         if (isset($entry['filter']) && is_string($entry['filter']) && strlen($entry['filter']) <= 256) {
             $widget['filter'] = $entry['filter'];
+        }
+        if (isset($entry['fontsize']) && is_numeric($entry['fontsize'])
+            && (int)$entry['fontsize'] >= 8 && (int)$entry['fontsize'] <= 60) {
+            $widget['fontsize'] = (int)$entry['fontsize'];
         }
     }
 
@@ -1268,6 +1276,9 @@ function _widgetBlockProps($widget)
             if ($widget['road'] !== '') {
                 $props['road'] = $widget['road'];
             }
+            if (isset($widget['fontsize'])) {
+                $props['fontsize'] = $widget['fontsize'];
+            }
             if ($widget['showemptyroads'] !== false) {
                 $props['showemptyroads'] = $widget['showemptyroads'];
             }
@@ -1279,6 +1290,9 @@ function _widgetBlockProps($widget)
             $props['results'] = 5;
             if (!empty($widget['filter'])) {
                 $props['filter'] = $widget['filter'];
+            }
+            if (isset($widget['fontsize'])) {
+                $props['fontsize'] = $widget['fontsize'];
             }
             break;
         case 'camera':
