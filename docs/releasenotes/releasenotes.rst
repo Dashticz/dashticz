@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2249 (27-12-2026)
+----------------------
+
+* **Bug fixes**
+
+  * Multi-device blocks: clicking a block that combines several devices (for example a temperature and its setpoint) now opens one graph with all of those devices, instead of only the graph of the main device (Dashticz issue 1442).
+
 v4.2248 (27-12-2026)
 ----------------------
 
