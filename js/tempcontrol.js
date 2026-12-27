@@ -20,6 +20,16 @@ function addThermostatFunctions(block) {
   var $el = block.$mountPoint.find('.block_' + block.key);
   var clickTimeout;
   var holdIdx = block.idx || (block.device && block.device.idx);
+  // Clicking the icon or the text (not the +/- buttons) opens the graph of
+  // the setpoint, like other sensor tiles.
+  if (block.graph !== false && block.idx) {
+    $el
+      .find('.col-icon, .col-data')
+      .addClass('hover')
+      .on('click', function () {
+        DT_function.clickHandler({ block: block });
+      });
+  }
   $el.find('.btn-number').on('click', function () {
     var type = $(this).attr('data-type');
     var input = titleAndValueSwitch(block)

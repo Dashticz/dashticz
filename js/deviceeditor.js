@@ -4454,7 +4454,11 @@ var DashticzDeviceEditor = (function () {
       var idx = parseInt(key, 10);
       if (!(idx > 0 && String(idx) === key)) return;
       var d = allDevices[key];
-      if (!TEMP_TYPES[d.Type] && d.SubType !== 'SetPoint') return;
+      var isSetpoint =
+        String(d.SubType || '').toLowerCase() === 'setpoint' ||
+        (/^(setpoint|thermostat)$/i.test(String(d.Type || '')) &&
+          d.SetPoint !== undefined);
+      if (!TEMP_TYPES[d.Type] && !isSetpoint) return;
       list.push({ idx: idx, name: d.Name || 'Device ' + idx });
     });
     return list;

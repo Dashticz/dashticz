@@ -117,7 +117,7 @@ var DT_cluster = (function () {
         ? 'fas fa-window-maximize'
         : 'fas fa-lightbulb';
     }
-    if (/^Temp/.test(type) || subType === 'SetPoint')
+    if (/^Temp/.test(type) || subType.toLowerCase() === 'setpoint')
       return 'fas fa-thermometer-half';
     if (/Humidity/.test(type)) return 'fas fa-droplet';
     if (/Wind/.test(type)) return 'fas fa-wind';

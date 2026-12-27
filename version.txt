@@ -1,4 +1,4 @@
 {
-    "version": "4.2247",
-    "last_changes": "Setpoint devices (Dashticz issue 1442): in a multi-device block the setpoint now opens its own graph on click, and a setpoint device can be added to a temperature cluster and shows its set value."
+    "version": "4.2248",
+    "last_changes": "Setpoint devices: recognised case-insensitively and by Type Setpoint/Thermostat, so they can be added to a temperature cluster on more Domoticz versions; a Setpoint tile now opens its graph when you click the icon or the text."
 }

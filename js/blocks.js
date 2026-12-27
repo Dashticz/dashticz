@@ -718,7 +718,9 @@ function getBlockClick(block, selector) {
       device['SubType'] === 'Solar Radiation' ||
       device['SubType'] === 'Barometer' ||
       device['SubType'] === 'Soil Moisture' ||
-      device['SubType'] === 'SetPoint' ||
+      String(device['SubType']).toLowerCase() === 'setpoint' ||
+      (/^(setpoint|thermostat)$/i.test(String(device['Type'])) &&
+        device['SetPoint'] !== undefined) ||
       graph
     ) {
       $div

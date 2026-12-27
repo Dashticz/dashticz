@@ -69,6 +69,7 @@ function loadThermostat(overrides) {
 const element = {
   html: () => {},
   find: () => element,
+  addClass: () => element,
   on: () => element,
 };
 
