@@ -74,6 +74,12 @@ $allowedSettings = [
     'garbage_row2_color'     => 'hex_color',
     'garbage_use_names'      => 'bool',
     'garbage_use_cors_prefix'=> 'bool',
+    'garbage_layout'         => 'number',
+    'garbage_switchtime'     => 'string',
+    'garbage_daysahead'      => 'number',
+    'garbage_pickuptime'     => 'string',
+    'garbage_background'     => 'bool',
+    'garbage_bgspeed'        => 'number',
     // sonarr
     'sonarr_url'             => 'string',
     'sonarr_apikey'          => 'string',
@@ -430,6 +436,31 @@ foreach ($data['widgets'] as $entry) {
             : 32;
         $widget['maxitems'] = max(1, min(500, $maxitems));
         $widget['maxdays'] = max(1, min(3660, $maxdays));
+
+        // Options of this tile only. An option that is left out follows the
+        // global garbage_* setting.
+        $tile = [];
+        if (isset($entry['glayout']) && is_numeric($entry['glayout'])) {
+            $tile['glayout'] = max(1, min(3, (int)$entry['glayout']));
+        }
+        foreach (['switchtime', 'pickuptime'] as $option) {
+            if (isset($entry[$option]) && is_string($entry[$option])
+                && preg_match('/^([01]?\d|2[0-3]):[0-5]\d$/D', $entry[$option])) {
+                $tile[$option] = $entry[$option];
+            }
+        }
+        if (isset($entry['daysahead']) && is_numeric($entry['daysahead'])) {
+            $tile['daysahead'] = max(1, min(14, (int)$entry['daysahead']));
+        }
+        if (isset($entry['bgspeed']) && is_numeric($entry['bgspeed'])) {
+            $tile['bgspeed'] = max(20, min(300, (int)$entry['bgspeed']));
+        }
+        foreach (['background', 'hideicon', 'icon_use_colors', 'use_colors', 'use_names'] as $option) {
+            if (isset($entry[$option]) && is_scalar($entry[$option])) {
+                $tile[$option] = (int)(bool)$entry[$option];
+            }
+        }
+        $widget['garbageTile'] = $tile;
     }
     if (array_key_exists('height', $entry) && $entry['height'] !== null && $entry['height'] !== '') {
         $height = (int)(round(((int)$entry['height']) / 10) * 10);
@@ -1042,12 +1073,23 @@ if (!empty($widgets) || !empty($configSettings) || !empty($clearedSettings)) {
     $owners = configwriter_extract_screen_block_owners($config, $screenNumber);
     $usedKeys = array_keys(configwriter_extract_declared_block_refs($config));
     foreach ($widgets as &$widget) {
+        $sharedKey = $widget['key'];
         $widget['key'] = configwriter_ensure_screen_owned_key(
             $widget['key'],
             $screenNumber,
             $owners,
             $usedKeys
         );
+        if ($gridMode && $widget['key'] !== $sharedKey) {
+            // The grid of this screen has to show the copy, or the saved
+            // options would never be seen.
+            $config = configwriter_rename_grid_ref(
+                $config,
+                $screenNumber,
+                $sharedKey,
+                $widget['key']
+            );
+        }
     }
     unset($widget);
 
@@ -1145,6 +1187,7 @@ function _widgetBlockProps($widget)
             $props['title'] = isset($widget['displayTitle']) ? $widget['displayTitle'] : 'Afval';
             $props['maxitems'] = $widget['maxitems'];
             $props['maxdays'] = $widget['maxdays'];
+            $props = array_merge($props, $widget['garbageTile']);
             break;
         case 'postnl':
             $props['type'] = 'postnl';

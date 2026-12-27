@@ -1829,7 +1829,20 @@ var DashticzLayoutEditor = (function () {
           language.settings.widgeteditor &&
           language.settings.widgeteditor.garbage_title) ||
         'Garbage';
-      _copyDefinedWidgetProperties(entry, definition, ['maxitems', 'maxdays']);
+      _copyDefinedWidgetProperties(entry, definition, [
+        'maxitems',
+        'maxdays',
+        'glayout',
+        'switchtime',
+        'daysahead',
+        'pickuptime',
+        'background',
+        'bgspeed',
+        'hideicon',
+        'icon_use_colors',
+        'use_colors',
+        'use_names',
+      ]);
     }
 
     if (item.widgetId === 'weather') {

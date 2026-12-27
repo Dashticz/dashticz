@@ -124,7 +124,8 @@ function _normalise_custom_device_fields($entry)
         // These are validated for the LMS block itself.
         $protectedFields = array_merge(
             $protectedFields,
-            ['server', 'port', 'username', 'password', 'player', 'refresh', 'layout', 'visualizer']
+            ['server', 'port', 'username', 'password', 'player', 'refresh', 'layout', 'visualizer',
+                'visualizer_speed', 'visualizer_brightness', 'visualizer_bars', 'visualizer_colors']
         );
     }
     $customFields = [];
@@ -767,7 +768,8 @@ foreach ($data['devices'] as $entry) {
         $lmsRefresh = null;
         $lmsHideWhenOff = false;
         $lmsLayout = 1;
-        $lmsVisualizer = false;
+        $lmsVisualizer = null;
+        $lmsVisualizerOptions = [];
         $lmsTitleSize = null;
         $lmsTitleColor = null;
         $lmsArtistSize = null;
@@ -803,7 +805,34 @@ foreach ($data['devices'] as $entry) {
             }
             $lmsHideWhenOff = !empty($entry['hide_when_off']);
             $lmsLayout = isset($entry['layout']) && (int)$entry['layout'] === 2 ? 2 : 1;
-            $lmsVisualizer = !empty($entry['visualizer']);
+            // The moving background: one of the styles of js/components/lms.js,
+            // anything else ('none') is no background.
+            if (isset($entry['visualizer']) && in_array(
+                $entry['visualizer'],
+                ['lines', 'led', 'neon', 'mirror', 'dots', 'caps', 'curve', 'center', 'waves'],
+                true
+            )) {
+                $lmsVisualizer = $entry['visualizer'];
+            }
+            // The options of the moving background: a default or an invalid
+            // value is left out, js/components/lms.js has the same defaults.
+            foreach (
+                [
+                    'visualizer_speed' => [10, 300, 100],
+                    'visualizer_brightness' => [10, 100, 35],
+                    'visualizer_bars' => [12, 48, 28],
+                ] as $option => $range
+            ) {
+                $number = isset($entry[$option]) && is_numeric($entry[$option])
+                    ? (int)$entry[$option]
+                    : $range[2];
+                if ($number >= $range[0] && $number <= $range[1] && $number !== $range[2]) {
+                    $lmsVisualizerOptions[$option] = $number;
+                }
+            }
+            if (!empty($entry['visualizer_colors'])) {
+                $lmsVisualizerOptions['visualizer_colors'] = true;
+            }
             // Title/Artist/Station text style: optional per-block overrides
             // for css/creative.css's .lms-title/.lms-artist/.lms-station
             // (js/components/lms.js applies them as inline CSS custom
@@ -870,6 +899,7 @@ foreach ($data['devices'] as $entry) {
             'lms_hide_when_off' => $lmsHideWhenOff,
             'lms_layout' => $lmsLayout,
             'lms_visualizer' => $lmsVisualizer,
+            'lms_visualizer_options' => $lmsVisualizerOptions,
             'lms_title_size' => $lmsTitleSize,
             'lms_title_color' => $lmsTitleColor,
             'lms_artist_size' => $lmsArtistSize,

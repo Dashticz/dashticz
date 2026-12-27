@@ -70,7 +70,11 @@ password                  Only needed when LMS authentication is enabled
 player                    LMS player id (MAC-style, not the display name)
 refresh                   Poll interval in seconds (2-3600, default: ``5``)
 layout                    ``1`` (default): the now playing layout. ``2``: ON/OFF pill, play, stop and volume buttons, now playing line and a favorites selector
-visualizer                ``true``: glowing lines move behind the tile while music plays (layout 2 only). The movement is simulated, not taken from the sound. Color: CSS variable ``--lms-visualizer-color`` (default green). Default ``false``
+visualizer                Moving background behind the tile while music plays, in both layouts: ``'lines'`` (thin lines), ``'led'``, ``'neon'``, ``'mirror'``, ``'dots'``, ``'caps'`` (jumping dashes), ``'curve'`` (spectrum line), ``'center'`` (bass in the middle) or ``'waves'`` (waving lines). ``true`` is the same as ``'lines'``. The movement is simulated, not taken from the sound. Color: CSS variable ``--lms-visualizer-color`` (default green). Default: no background
+visualizer_speed          Speed of that background in percent, ``10``-``300``. Default ``100``
+visualizer_brightness     Brightness of that background in percent, ``10``-``100``. Default ``35``
+visualizer_bars           Number of bars of the equalizer, ``12``-``48`` (not for ``'waves'``). Default ``28``
+visualizer_colors         ``true``: high bars turn yellow and red. Default ``false``
 hide_when_off             ``true``: show nothing (no icon, no "Player off" text) while the player is off, instead of the usual "Player off" message. Default ``false``
 title                     ``'<string>'``: Custom title for the block
 width                     The block width

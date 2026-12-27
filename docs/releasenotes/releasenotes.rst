@@ -1,6 +1,271 @@
 Release Notes
 =============
 
+v4.2225 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Compact Selector Switch: a new picture of the roller shutter: a window with a view and a translucent sun screen in front of it. Layout 4 has the same cloth instead of slats.
+
+v4.2224 (27-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Compact Selector Switch layouts 2, 3 and 4: a roller shutter without a chosen icon shows a picture that follows its position, instead of a question mark.
+
+v4.2223 (26-12-2026)
+----------------------
+
+* **Code**
+
+  * Merged the dependency updates of master (4.2222) into the artifact branch.
+
+v4.2221 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * LMS widget layout 2: the background of the favorites list is 50% transparent.
+
+v4.2220 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the height of the rain wave is linear in the rain intensity: full height at 20 mm/h, half height at 10 mm/h.
+
+v4.2219 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the rain wave reaches its full height at 20 mm/h (was about 27 mm/h).
+
+v4.2218 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the rain wave is drawn at 60% of its former height.
+
+v4.2217 (26-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Weather Info: the rain wave stays out of sight while it is still dry and only rises from the moment rain is expected, so it no longer looks like it is already raining.
+
+v4.2216 (26-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Weather Info: the full rain text (for example 'rain expected at ...') is no longer cut off with an ellipsis when the tile has room; the rain block now follows the text width when there are no bars.
+
+v4.2215 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Compact Selector Switch (Modern Dark): a Layout setting for two to four levels, replacing Style: 1 = a picture of the roller shutter per level (icon off by default), 2 = sliding switch, 3 = one bar with the state as a pill, 4 = roller shutter as moving background, or separate buttons.
+
+v4.2214 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Compact Selector Switch (Modern Dark): a Style setting for two to four levels: buttons, a sliding switch, or buttons with a picture of the roller shutter in that position.
+
+v4.2213 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Compact Selector Switch (Modern Dark): two to four levels, such as Open/Half/Dicht of a roller shutter, are one switch over the full width of the tile, with a knob that slides to the chosen level.
+
+v4.2212 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * LMS widget layout 2: larger ON/OFF pill, and the title and artist line is 2 px larger.
+
+v4.2211 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget: new layout 3 with one bin and a calendar block (day and month) per pickup.
+
+v4.2210 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget: the layout and the other display options (switch time, days ahead, collection time, background, icon and color switches) are now saved per tile, so a Garbage tile on another screen can look different. Address and company stay shared. A tile without its own options follows the global settings as before. Saving a new tile without choosing row colors no longer makes its text black.
+
+v4.2209 (26-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Garbage widget layout 1: the panels no longer run past the bottom of the tile on screens with the stacked mobile layout, and there is equal space around them and more room around the text.
+
+v4.2208 (26-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Garbage widget: the bin next to the text is visible again for blocks that use the older templates (block option layout 0 or 2).
+
+v4.2207 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 1: the bins and the text scale with the tile, so they also fit a low tile, and each pickup has its own borderless panel. The theme offset and a Bin scale above 100% no longer push the bins over the text.
+
+v4.2206 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 1: the pickups are shown side by side, each with its own 3D bin in the color of the waste type, the type above the bin and the day below it.
+
+v4.2205 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 1: each pickup is a calendar block (day and month in the color of the waste type) with the type and the day to the right, next to the 3D bin.
+
+v4.2204 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 1: the bin icon is now the same 3D bin as in layout 2, in the color of the first pickup (grey when Use icon colors is off). The Bin scale setting still works.
+
+v4.2203 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the pulse of the arrow is twice as slow.
+
+v4.2202 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: a little room at the right edge, so the pulse rings of the arrow are not cut off.
+
+v4.2201 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the pulse of the arrow on the day before is much clearer: two rings and a beating circle.
+
+v4.2200 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the arrow on the day before is an arrow in a circle with a soft ring that pulses.
+
+v4.2199 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the dotted road line now runs right under the wheels of the bin, so the bin and the truck stand on it.
+
+v4.2198 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the check mark and a new still arrow to the right (replacing the Put out text) are aligned to the right of the tile.
+
+v4.2197 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: all text on one line (Tomorrow : GFT and Put out), with a size that follows the room next to the bin.
+
+v4.2196 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: moving background with a garbage truck that slowly drives by (settings: Layout 2: moving background and background speed), the wavy line and the exclamation icon are gone, and the Put out text is aligned to the right.
+
+v4.2195 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the bin uses the full height of the tile, and the moving arrow is replaced by a still exclamation badge next to Put out.
+
+v4.2194 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: bigger bin and text limits, so the card also fills larger tiles such as 8x5.
+
+v4.2193 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the line (Tomorrow : GFT) and the status (Put out or the check mark) now sit next to each other, so the text can be bigger. The status moves below only when the tile is too narrow.
+
+v4.2192 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the tile is filled by the card (bigger bin and text), the bin has exactly the color of the waste type, and the colored glow is gone.
+
+v4.2191 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: new look with a 3D bin in the color of the waste type (leaf for GFT, recycling sign for the rest), an arrow and Put out the day before, and a check mark and Emptied after the collection time. New setting Layout 2: collection time (default 12:00).
+
+v4.2190 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: new setting Days ahead to show the container more than one day before the collection day (default 1). Days further away show the weekday name.
+
+v4.2189 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: outside the window the tile stays empty (no next pickup is shown any more).
+
+v4.2188 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget: new layout 2 shows only the next container as a card with a graphic bin in the color of the waste type. It shows tomorrow's container from 16:00 the day before until 16:00 on the collection day, after that the tile stays empty until the next window opens. The switch time is a setting (Layout and Layout 2: switch time in the Garbage widget settings).
+
+v4.2187 (26-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * LMS widget: choose a moving background for the tile, in both layouts: nine equalizer styles or none. Speed, brightness, number of bars and yellow/red peaks are settings in Device Config. Layout 2 tiles that had the moving background now show the thin lines.
 v4.2222 (26-12-2026)
 ----------------------
 

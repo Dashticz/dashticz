@@ -125,6 +125,20 @@ foreach ($data['items'] as $index => $entry) {
     $forceClone = !configwriter_is_component_dispatched_key($ref)
         && (($screenNumber === 0 && !empty($entry['clone'])) || $ownedByOtherScreen);
 
+    if ($ownedByOtherScreen && $forceClone) {
+        // Widget Config may already have given this screen its own copy
+        // (savewidgets.php); use that one instead of cloning the block again.
+        $ownCopy = configwriter_screen_key_prefix($screenNumber) . $ref;
+        if (isset($declaredRefs[$ownCopy])
+            && !isset($screenOwners[$ownCopy])
+            && !isset($usedRefs[$ownCopy])
+            && !in_array($ownCopy, array_column($data['items'], 'ref'), true)
+        ) {
+            $ref = $ownCopy;
+            $forceClone = false;
+        }
+    }
+
     if ($forceClone
         && $ref !== ''
         && (!isset($entry['create']) || !is_array($entry['create']))

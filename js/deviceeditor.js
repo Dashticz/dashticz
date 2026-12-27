@@ -282,7 +282,24 @@ var DashticzDeviceEditor = (function () {
         lms_player_placeholder: 'Test the connection to list players',
         lms_refresh_interval: 'Refresh interval',
         lms_hide_when_off: 'Hide block when player is off',
-        lms_visualizer: 'Moving background (layout 2)',
+        lms_visualizer: 'Moving background',
+        lms_visualizer_none: 'None',
+        lms_visualizer_lines: 'Thin lines',
+        lms_visualizer_led: 'LED equalizer',
+        lms_visualizer_neon: 'Neon bars',
+        lms_visualizer_mirror: 'Mirrored bars',
+        lms_visualizer_dots: 'Dots',
+        lms_visualizer_caps: 'Jumping dashes',
+        lms_visualizer_curve: 'Spectrum line',
+        lms_visualizer_center: 'Bass in the middle',
+        lms_visualizer_waves: 'Waving lines',
+        lms_visualizer_speed: 'Speed (%)',
+        lms_visualizer_speed_help: '10-300. Default: 100. Lower is slower.',
+        lms_visualizer_brightness: 'Brightness (%)',
+        lms_visualizer_brightness_help: '10-100. Default: 35.',
+        lms_visualizer_bars: 'Number of bars',
+        lms_visualizer_bars_help: '12-48. Default: 28. More is finer.',
+        lms_visualizer_colors: 'Green, yellow and red',
         lms_player_controls: 'Player controls',
         lms_layout: 'Layout',
         lms_layout_1: 'Layout 1 (now playing)',
@@ -1392,7 +1409,11 @@ var DashticzDeviceEditor = (function () {
       lmsHideWhenOff:
         kind === 'lms' ? definition.hide_when_off === true : false,
       lmsLayout: kind === 'lms' && Number(definition.layout) === 2 ? 2 : 1,
-      lmsVisualizer: kind === 'lms' && definition.visualizer === true,
+      lmsVisualizer:
+        kind === 'lms' ? _lmsVisualizer(definition.visualizer) : 'none',
+      lmsVisualizerOptions: _lmsVisualizerOptions(
+        kind === 'lms' ? definition : {}
+      ),
       // Title/Artist/Station text style (size/color) - optional per-block
       // overrides for css/creative.css's .lms-title/.lms-artist/.lms-station
       // rules (js/components/lms.js applies them as inline CSS custom
@@ -1452,6 +1473,7 @@ var DashticzDeviceEditor = (function () {
         needle: definition.needle === true,
         // Selector Switch "Compact" layout (js/blocks.js getSelectorSwitch()).
         compactSelector: definition.compactSelector === true,
+        compactLayout: _compactLayout(definition.compactLayout),
         // Reverse icon dimming (js/blocks.js applyBlockIconStyle()).
         reverseicon: definition.reverseicon === true,
         fontsizeTitle: _parseTextFontSize(definition.fontsize_title, true),
@@ -1713,6 +1735,10 @@ var DashticzDeviceEditor = (function () {
     hide_when_off: true,
     layout: true,
     visualizer: true,
+    visualizer_speed: true,
+    visualizer_brightness: true,
+    visualizer_bars: true,
+    visualizer_colors: true,
     title_size: true,
     title_color: true,
     artist_size: true,
@@ -2006,6 +2032,14 @@ var DashticzDeviceEditor = (function () {
     });
   }
 
+  // How a compact Selector Switch shows two to four levels (js/blocks.js
+  // getSelectorSwitch()): 1 to 4, or 0 for separate buttons.
+  var COMPACT_LAYOUTS = [1, 2, 3, 4, 0];
+  function _compactLayout(value) {
+    var layout = parseInt(value, 10);
+    return COMPACT_LAYOUTS.indexOf(layout) > -1 ? layout : 0;
+  }
+
   // Per-device text style (Device Config -> Text): title/value font size in
   // px and text alignment, applied at runtime by js/blocks.js
   // applyBlockTextStyle(). Stored as fontsize_title/fontsize_value/textalign
@@ -2112,7 +2146,20 @@ var DashticzDeviceEditor = (function () {
     if (widgetTitleVisible[orderKey] === false) entry.hide_title = true;
     if (widget.id === 'garbage') {
       entry.displayTitle = widget.title;
-      _copyDefinedWidgetProperties(entry, definition, ['maxitems', 'maxdays']);
+      _copyDefinedWidgetProperties(entry, definition, [
+        'maxitems',
+        'maxdays',
+        'glayout',
+        'switchtime',
+        'daysahead',
+        'pickuptime',
+        'background',
+        'bgspeed',
+        'hideicon',
+        'icon_use_colors',
+        'use_colors',
+        'use_names',
+      ]);
     }
 
     if (widget.id === 'weather') {
@@ -2692,6 +2739,7 @@ var DashticzDeviceEditor = (function () {
         needle: configured.needle === true,
         // Selector Switch "Compact" layout (js/blocks.js getSelectorSwitch()).
         compactSelector: configured.compactSelector === true,
+        compactLayout: _compactLayout(configured.compactLayout),
         reverseicon: configured.reverseicon === true,
         fontsizeTitle: _parseTextFontSize(configured.fontsize_title, true),
         fontsizeValue: _parseTextFontSize(configured.fontsize_value, true),
@@ -4990,6 +5038,37 @@ var DashticzDeviceEditor = (function () {
 
   var LMS_REFRESH_OPTIONS = [2, 5, 10, 20, 30, 60];
 
+  // The choices of the moving background, none first (the styles of
+  // js/components/lms.js).
+  var LMS_VISUALIZERS =
+    'none lines led neon mirror dots caps curve center waves'.split(' ');
+
+  // The stored visualizer -> a choice; true is the first version of the
+  // option, which had one style only.
+  function _lmsVisualizer(value) {
+    if (value === true) return 'lines';
+    return LMS_VISUALIZERS.indexOf(value) > 0 ? value : 'none';
+  }
+
+  // The numbers of the moving background: field, block property,
+  // range and default (js/components/lms.js, saveblocks.php).
+  var LMS_VISUALIZER_NUMBERS = [
+    { key: 'speed', min: 10, max: 300, step: 10, def: 100 },
+    { key: 'brightness', min: 10, max: 100, step: 5, def: 35 },
+    { key: 'bars', min: 12, max: 48, step: 1, def: 28 },
+  ];
+
+  // The stored block (or {}) -> the options of the moving background.
+  function _lmsVisualizerOptions(definition) {
+    var options = { colors: definition.visualizer_colors === true };
+    LMS_VISUALIZER_NUMBERS.forEach(function (number) {
+      var value = parseInt(definition['visualizer_' + number.key], 10);
+      options[number.key] =
+        value >= number.min && value <= number.max ? value : number.def;
+    });
+    return options;
+  }
+
   /* Server/Port/Username/Password/Test connection/Player/Refresh interval -
    * shared between the Lyrion Music Server quick-add popup (_showLmsPopup)
    * and the normal Device Config popup's own edit view for an already-saved
@@ -5185,15 +5264,8 @@ var DashticzDeviceEditor = (function () {
       '>' +
       '<span class="form-check-label">' +
       _esc(t.lms_hide_when_off) +
-      '</span></label>' +
-      '<label class="form-check form-switch"><input class="form-check-input de-lms-switch" type="checkbox" id="' +
-      prefix +
-      '-lms-visualizer"' +
-      (values.visualizer ? ' checked' : '') +
-      '>' +
-      '<span class="form-check-label">' +
-      _esc(t.lms_visualizer) +
       '</span></label></div>';
+    html += _lmsVisualizerHtml(prefix, values, t);
     html += '<h6 class="de-section-title">' + _esc(t.lms_text_style) + '</h6>';
     html += '<div class="row g-2 mb-3">';
     [
@@ -5272,9 +5344,97 @@ var DashticzDeviceEditor = (function () {
     return html;
   }
 
+  // The moving background: the choice, and the options that belong to it.
+  function _lmsVisualizerHtml(prefix, values, t) {
+    var options = values.visualizerOptions || _lmsVisualizerOptions({});
+    var html =
+      '<div class="mb-3"><label class="form-label" for="' +
+      prefix +
+      '-lms-visualizer">' +
+      _esc(t.lms_visualizer) +
+      '</label><select class="form-select" id="' +
+      prefix +
+      '-lms-visualizer">';
+    LMS_VISUALIZERS.forEach(function (key) {
+      html +=
+        '<option value="' +
+        key +
+        '"' +
+        (key === _lmsVisualizer(values.visualizer) ? ' selected' : '') +
+        '>' +
+        _esc(t['lms_visualizer_' + key]) +
+        '</option>';
+    });
+    html +=
+      '</select></div><div class="de-lms-visualizer-options">' +
+      '<div class="de-lms-pair mb-3">';
+    LMS_VISUALIZER_NUMBERS.forEach(function (number) {
+      var id = prefix + '-lms-visualizer-' + number.key;
+      html +=
+        '<div><label class="form-label" for="' +
+        id +
+        '">' +
+        _esc(t['lms_visualizer_' + number.key]) +
+        '</label><input type="number" class="form-control" id="' +
+        id +
+        '" min="' +
+        number.min +
+        '" max="' +
+        number.max +
+        '" step="' +
+        number.step +
+        '" value="' +
+        _esc(options[number.key]) +
+        '"><div class="form-text">' +
+        _esc(t['lms_visualizer_' + number.key + '_help']) +
+        '</div></div>';
+    });
+    return (
+      html +
+      '</div><div class="de-lms-switches mb-3"><label class="form-check form-switch">' +
+      '<input class="form-check-input de-lms-switch" type="checkbox" id="' +
+      prefix +
+      '-lms-visualizer-colors"' +
+      (options.colors ? ' checked' : '') +
+      '><span class="form-check-label">' +
+      _esc(t.lms_visualizer_colors) +
+      '</span></label></div></div>'
+    );
+  }
+
+  // The options only matter with a background, the number of bars not for the
+  // waving lines. Hidden fields keep their value.
+  function _toggleLmsVisualizer(prefix, $popup) {
+    var style = $popup.find('#' + prefix + '-lms-visualizer').val();
+    $popup
+      .find('.de-lms-visualizer-options')
+      .toggleClass('d-none', style === 'none');
+    $popup
+      .find('#' + prefix + '-lms-visualizer-bars')
+      .parent()
+      .toggleClass('d-none', style === 'waves');
+  }
+
+  // An empty number is the default, one out of range the nearest allowed.
+  function _readLmsVisualizerOptions(prefix, $popup) {
+    var id = '#' + prefix + '-lms-visualizer-';
+    var options = { colors: $popup.find(id + 'colors').is(':checked') };
+    LMS_VISUALIZER_NUMBERS.forEach(function (number) {
+      var value = parseInt($popup.find(id + number.key).val(), 10);
+      options[number.key] = isNaN(value)
+        ? number.def
+        : Math.max(number.min, Math.min(number.max, value));
+    });
+    return options;
+  }
+
   /* Call once after appending markup built with _lmsFieldsHtml() above. */
   function _wireLmsFields(prefix, $popup) {
     var t = _translations();
+    $popup.on('change', '#' + prefix + '-lms-visualizer', function () {
+      _toggleLmsVisualizer(prefix, $popup);
+    });
+    _toggleLmsVisualizer(prefix, $popup);
     $popup.on('input change', 'input[data-lms-unset]', function () {
       $(this).removeAttr('data-lms-unset');
     });
@@ -5402,7 +5562,10 @@ var DashticzDeviceEditor = (function () {
         parseInt($popup.find('#' + prefix + '-lms-layout').val(), 10) === 2
           ? 2
           : 1,
-      visualizer: $popup.find('#' + prefix + '-lms-visualizer').is(':checked'),
+      visualizer: _lmsVisualizer(
+        $popup.find('#' + prefix + '-lms-visualizer').val()
+      ),
+      visualizerOptions: _readLmsVisualizerOptions(prefix, $popup),
       hideWhenOff: $popup
         .find('#' + prefix + '-lms-hide-when-off')
         .is(':checked'),
@@ -5544,6 +5707,7 @@ var DashticzDeviceEditor = (function () {
         lmsHideWhenOff: lms.hideWhenOff,
         lmsLayout: lms.layout,
         lmsVisualizer: lms.visualizer,
+        lmsVisualizerOptions: lms.visualizerOptions,
         lmsTitleSize: lms.titleSize,
         lmsTitleColor: lms.titleColor,
         lmsArtistSize: lms.artistSize,
@@ -11902,6 +12066,9 @@ var DashticzDeviceEditor = (function () {
         return String(row.field || '').toLowerCase() === 'compacticons';
       });
       if (compactIconsRowIndex > -1) customRows.splice(compactIconsRowIndex, 1);
+      customRows = customRows.filter(function (row) {
+        return String(row.field || '').toLowerCase() !== 'compactlayout';
+      });
     }
 
     var visualMode =
@@ -12117,10 +12284,41 @@ var DashticzDeviceEditor = (function () {
       html +=
         '<div class="form-text">' + _esc(t.compact_selector_help) + '</div>';
       var compactLevels = _selectorLevels(barLiveDevice);
+      // The styles are for two to four levels; keep a saved one editable when
+      // the live device is not available.
+      if (
+        (compactLevels.length >= 2 && compactLevels.length <= 4) ||
+        (!compactLevels.length && options.compactLayout)
+      ) {
+        html +=
+          '<div class="mt-2 de-compact-layout' +
+          (options.compactSelector === true ? '' : ' d-none') +
+          '"><label class="form-label small" for="de-config-compact-layout">' +
+          _esc(t.compact_layout) +
+          '</label><select class="form-select" id="de-config-compact-layout">' +
+          COMPACT_LAYOUTS.map(function (layout) {
+            return (
+              '<option value="' +
+              layout +
+              '"' +
+              (layout === _compactLayout(options.compactLayout)
+                ? ' selected'
+                : '') +
+              '>' +
+              _esc(t['compact_layout_' + layout]) +
+              '</option>'
+            );
+          }).join('') +
+          '</select></div>';
+      }
       if (compactLevels.length) {
+        // The shutter pictures take the place of the icons.
         html +=
           '<div class="mt-2 de-compact-icons' +
-          (options.compactSelector === true ? '' : ' d-none') +
+          (options.compactSelector === true &&
+          _compactLayout(options.compactLayout) !== 1
+            ? ''
+            : ' d-none') +
           '"><div class="form-label small">' +
           _esc(t.compact_icons) +
           '</div>' +
@@ -12218,6 +12416,7 @@ var DashticzDeviceEditor = (function () {
         hideWhenOff: special.lmsHideWhenOff,
         layout: special.lmsLayout,
         visualizer: special.lmsVisualizer,
+        visualizerOptions: special.lmsVisualizerOptions,
         titleSize: special.lmsTitleSize,
         titleColor: special.lmsTitleColor,
         artistSize: special.lmsArtistSize,
@@ -12650,10 +12849,29 @@ var DashticzDeviceEditor = (function () {
         return;
       closeCustomImagePickers();
     });
-    $popup.on('change', '#de-config-compact-selector', function () {
-      $popup
-        .find('.de-compact-icons')
-        .toggleClass('d-none', !$(this).prop('checked'));
+    $popup.on(
+      'change',
+      '#de-config-compact-selector, #de-config-compact-layout',
+      function () {
+        var on = $('#de-config-compact-selector').prop('checked');
+        $popup.find('.de-compact-layout').toggleClass('d-none', !on);
+        $popup
+          .find('.de-compact-icons')
+          .toggleClass(
+            'd-none',
+            !on || $('#de-config-compact-layout').val() === '1'
+          );
+      }
+    );
+    // Layout 1 shows the shutter in the buttons, so its icon is off by default;
+    // the other layouts have it on. The Icon option can still be changed after.
+    var hadCompactPictures = _compactLayout(options.compactLayout) === 1;
+    $popup.on('change', '#de-config-compact-layout', function () {
+      var pictures = $(this).val() === '1';
+      if (pictures === hadCompactPictures) return;
+      hadCompactPictures = pictures;
+      var $icon = $popup.find('.de-config-option[data-option="icon"]');
+      if ($icon.hasClass('active') === pictures) $icon.trigger('click');
     });
     $popup.on('click', '.de-compact-icon-toggle', function () {
       var $panel = $(this)
@@ -13015,6 +13233,10 @@ var DashticzDeviceEditor = (function () {
         updated.compactSelector = $('#de-config-compact-selector').prop(
           'checked'
         );
+        if ($('#de-config-compact-layout').length)
+          updated.compactLayout = _compactLayout(
+            $('#de-config-compact-layout').val()
+          );
         if ($popup.find('.de-compact-icon-row').length) {
           var pendingCompactIcons = {};
           $popup.find('.de-compact-icon-row').each(function () {
@@ -13547,6 +13769,7 @@ var DashticzDeviceEditor = (function () {
           special.lmsHideWhenOff = pendingLms.hideWhenOff;
           special.lmsLayout = pendingLms.layout;
           special.lmsVisualizer = pendingLms.visualizer;
+          special.lmsVisualizerOptions = pendingLms.visualizerOptions;
           special.lmsTitleSize = pendingLms.titleSize;
           special.lmsTitleColor = pendingLms.titleColor;
           special.lmsArtistSize = pendingLms.artistSize;
@@ -14627,8 +14850,11 @@ var DashticzDeviceEditor = (function () {
           // Selector Switch Compact layout, same as for a plain device below.
           delete specialCustomFields.compactSelector;
           delete specialCustomFields.compactIcons;
+          delete specialCustomFields.compactLayout;
           if (specialOptions.compactSelector === true) {
             specialCustomFields.compactSelector = true;
+            if (specialOptions.compactLayout)
+              specialCustomFields.compactLayout = specialOptions.compactLayout;
             if (
               specialOptions.compactIcons &&
               Object.keys(specialOptions.compactIcons).length
@@ -14744,7 +14970,12 @@ var DashticzDeviceEditor = (function () {
           specialEntry.refresh = special.lmsRefresh;
           specialEntry.hide_when_off = special.lmsHideWhenOff === true;
           specialEntry.layout = special.lmsLayout === 2 ? 2 : 1;
-          specialEntry.visualizer = special.lmsVisualizer === true;
+          specialEntry.visualizer = _lmsVisualizer(special.lmsVisualizer);
+          var visualizerOptions = special.lmsVisualizerOptions || {};
+          specialEntry.visualizer_speed = visualizerOptions.speed;
+          specialEntry.visualizer_brightness = visualizerOptions.brightness;
+          specialEntry.visualizer_bars = visualizerOptions.bars;
+          specialEntry.visualizer_colors = visualizerOptions.colors === true;
           specialEntry.title_size = special.lmsTitleSize;
           specialEntry.title_color = special.lmsTitleColor;
           specialEntry.artist_size = special.lmsArtistSize;
@@ -14827,8 +15058,11 @@ var DashticzDeviceEditor = (function () {
       // props). Written only when on; unchecking removes it.
       delete customFields.compactSelector;
       delete customFields.compactIcons;
+      delete customFields.compactLayout;
       if (options.compactSelector === true) {
         customFields.compactSelector = true;
+        if (options.compactLayout)
+          customFields.compactLayout = options.compactLayout;
         if (options.compactIcons && Object.keys(options.compactIcons).length)
           customFields.compactIcons = options.compactIcons;
       }

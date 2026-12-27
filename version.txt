@@ -1,4 +1,4 @@
 {
-    "version": "4.2222",
-    "last_changes": "Dependencies: updated @babel/core, @playwright/test, globals, sass-loader and webpack (minor and patch updates)."
+    "version": "4.2225",
+    "last_changes": "Compact Selector Switch: a new picture of the roller shutter: a window with a view and a translucent sun screen in front of it. Layout 4 has the same cloth instead of slats."
 }
