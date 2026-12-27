@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2248 (27-12-2026)
+----------------------
+
+* **Bug fixes**
+
+  * Setpoint devices: recognised case-insensitively and by Type Setpoint/Thermostat, so they can be added to a temperature cluster on more Domoticz versions; a Setpoint tile now opens its graph when you click the icon or the text.
+
 v4.2247 (27-12-2026)
 ----------------------
 
