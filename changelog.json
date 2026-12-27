@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2249": "Multi-device blocks: clicking a block that combines several devices (for example a temperature and its setpoint) now opens one graph with all of those devices, instead of only the graph of the main device (Dashticz issue 1442).",
     "4.2248": "Setpoint devices: recognised case-insensitively and by Type Setpoint/Thermostat, so they can be added to a temperature cluster on more Domoticz versions; a Setpoint tile now opens its graph when you click the icon or the text.",
     "4.2247": "Setpoint devices (Dashticz issue 1442): in a multi-device block the setpoint now opens its own graph on click, and a setpoint device can be added to a temperature cluster and shows its set value.",
     "4.2246": "Garbage widget layout 2: three new moving backgrounds in the Widget Config, next to None and the silhouette of a truck: an evening street, a garbage truck that empties the bin, and a line drawing. The bins have the color of the waste type. The transparency of the background and of the truck with the bins can be set separately.",

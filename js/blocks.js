@@ -1246,6 +1246,31 @@ function selectBlockValues(parentBlock) {
   return filteredBlockValues;
 }
 
+/**
+ * A block with values from several devices shows one graph with all of them
+ * when clicked (for instance a temperature and its setpoint), instead of only
+ * the graph of the main device. A popup that was configured explicitly wins.
+ */
+function setMultiDevicePopup(block) {
+  if (!block.values || block.popup || block.url || block.graph === false)
+    return;
+  var allDevices = Domoticz.getAllDevices();
+  var idxs = [];
+  [block.idx]
+    .concat(
+      block.values.map(function (value) {
+        return value.idx;
+      })
+    )
+    .forEach(function (idx) {
+      var device = idx && allDevices[idx];
+      if (device && !device.SwitchType && idxs.indexOf(idx) === -1)
+        idxs.push(idx);
+    });
+  if (idxs.length > 1)
+    block.popup = { devices: idxs, key: block.key + '_popup' };
+}
+
 function createBlocks(origBlock) {
   /* I assume this function gets called once per block
   // That means we first have to remove the previous content
@@ -1313,6 +1338,7 @@ function createBlocks(origBlock) {
   if (block.title)
     block.title = formatTemplateString(block, device, block.title, true);
   block.values = formatBlockValues(block);
+  setMultiDevicePopup(block);
   block.values = selectBlockValues(block);
   block.$mountPoint.html(''); //it would be better for performance to add all changes at once.
 
