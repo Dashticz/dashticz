@@ -712,63 +712,343 @@ var DT_lms_scheduler = {
     });
   }
 
-  // ---- Moving background of layout 2 (block option visualizer): glowing
-  // lines behind the tile. LMS gives no audio data, so the movement is
-  // simulated: it runs while the player plays and fades out otherwise.
+  // ---- Moving background (block option visualizer): an equalizer behind the
+  // tile. LMS gives no audio data, so the movement is simulated: it runs while
+  // the player plays and sinks down otherwise.
 
-  // Height (part of the tile), waves over the width, speed (lower is faster)
-  // and opacity of each line.
-  var VIZ_LINES = [
-    [0.42, 7, 420, 1],
-    [0.3, 10, 330, 0.7],
-    [0.16, 13, 260, 0.45],
-  ];
+  // The style of the block, or '' for none. true is the first version of the
+  // option, which had one style only.
+  function _vizStyle(block) {
+    var style = block.visualizer === true ? 'lines' : block.visualizer;
+    return typeof style === 'string' &&
+      Object.prototype.hasOwnProperty.call(VIZ_STYLES, style)
+      ? style
+      : '';
+  }
 
-  function _vizDraw(ctx, w, h, time, level) {
-    var beat = Math.pow(Math.max(0, Math.sin(time / 160)), 3);
-    ctx.lineJoin = 'round';
-    VIZ_LINES.forEach(function (line, k) {
-      ctx.beginPath();
-      for (var x = 0; x <= w + 3; x += 3) {
-        var p = Math.min(1, x / w);
-        var y =
-          h / 2 +
-          Math.sin(p * line[1] + time / line[2] + k) *
-            Math.sin(p * 5 - time / 900) *
-            Math.sin(Math.PI * p) * // flat at both ends
-            h *
-            line[0] *
-            (0.75 + beat * 0.35) *
-            level;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+  // The options of the block, with their defaults.
+  function _vizOptions(block) {
+    return {
+      speed:
+        (0.7 * DT_function.clampNumber(block.visualizer_speed, 100, 10, 300)) /
+        100,
+      opacity:
+        DT_function.clampNumber(block.visualizer_brightness, 35, 10, 100) / 100,
+      bars: Math.round(
+        DT_function.clampNumber(block.visualizer_bars, 28, 12, 48)
+      ),
+      colors: block.visualizer_colors === true,
+    };
+  }
+
+  // A fixed pseudo random number (0-1) for bar a at step b.
+  function _vizNoise(a, b) {
+    var x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  // The height (0-1) bar i wants to have: the bass at the left jumps on the
+  // beat, the middle on every second beat, all of them move on their own too.
+  function _vizTarget(i, count, time) {
+    var q = i / (count - 1);
+    var step = time / (150 - 50 * q);
+    var from = Math.floor(step);
+    var f = step - from;
+    var ease = f * f * (3 - 2 * f);
+    var noise = _vizNoise(i, from) * (1 - ease) + _vizNoise(i, from + 1) * ease;
+    var beat = time / 500;
+    var phase = beat % 1;
+    var kick = Math.exp(-phase * 5) * Math.exp(-q * 6) * 0.6;
+    var snare =
+      Math.floor(beat) % 2
+        ? Math.exp(-phase * 7) * Math.exp(-Math.pow(q - 0.45, 2) * 14) * 0.3
+        : 0;
+    var swell = 0.05 + 0.12 * Math.pow(Math.sin(time / 2600 + q * 5), 2);
+    return Math.min(1, noise * (0.62 - 0.28 * q) * 0.85 + kick + snare + swell);
+  }
+
+  // The bars go quickly up and slowly down; a peak stays behind and then falls
+  // faster and faster.
+  function _vizStep(view, elapsed) {
+    view.bars.forEach(function (now, i) {
+      var target = _vizTarget(i, view.bars.length, view.time) * view.level;
+      var bar =
+        now + (target - now) * Math.min(1, elapsed / (target > now ? 45 : 170));
+      view.bars[i] = bar;
+      if (view.peaks[i] > bar) {
+        view.falls[i] += elapsed * 0.0000022;
+        view.peaks[i] = Math.max(bar, view.peaks[i] - view.falls[i] * elapsed);
+      } else {
+        view.peaks[i] = bar;
+        view.falls[i] = 0;
       }
-      // Wide and faint under thin and bright: a glow without canvas shadows,
-      // which are slow on a wall tablet.
-      [
-        [10, 0.15],
-        [5, 0.3],
-        [2, 1],
-      ].forEach(function (stroke) {
-        ctx.lineWidth = stroke[0];
-        ctx.globalAlpha = stroke[1] * line[3] * level;
+    });
+  }
+
+  // The color of the tile; or, as on a real equalizer, yellow and red for the
+  // high bars. The mirrored bars start in the middle.
+  function _vizPaint(ctx, view, colors, mirrored) {
+    if (!colors) return view.color;
+    var paint = ctx.createLinearGradient(0, view.h, 0, 0);
+    [
+      [0, view.color],
+      [0.4, view.color],
+      [0.62, '#f1c40f'],
+      [0.85, '#e74c3c'],
+    ].forEach(function (stop) {
+      paint.addColorStop(mirrored ? 0.5 + stop[0] / 2 : stop[0], stop[1]);
+      if (mirrored) paint.addColorStop(0.5 - stop[0] / 2, stop[1]);
+    });
+    return paint;
+  }
+
+  // Make everything drawn so far fainter towards the bottom of the tile.
+  function _vizFade(ctx, view, bottom) {
+    var fade = ctx.createLinearGradient(0, view.h, 0, 0);
+    fade.addColorStop(0, 'rgba(0,0,0,' + bottom + ')');
+    fade.addColorStop(1, 'rgba(0,0,0,1)');
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 0, view.w, view.h);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = view.paint;
+  }
+
+  function _vizDot(ctx, x, y, radius) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Adds a bar with round ends to the path.
+  function _vizBar(ctx, x, y, w, h, radius) {
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, radius);
+    else ctx.rect(x, y, w, h);
+  }
+
+  // The styles. Each gets the bars and peaks (0-1) and the size of the tile.
+  var VIZ_STYLES = {
+    // Thin lines with a dot on top; an extra line between every two bars.
+    lines: function (ctx, view) {
+      var count = view.bars.length * 2 - 1;
+      var tops = [];
+      for (var i = 0; i < count; i++) {
+        var a = view.bars[i >> 1];
+        var height = i % 2 ? ((a + view.bars[(i >> 1) + 1]) / 2) * 0.86 : a;
+        tops.push([((i + 0.5) * view.w) / count, view.h * (1 - height * 0.94)]);
+      }
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      tops.forEach(function (top) {
+        ctx.moveTo(top[0], view.h);
+        ctx.lineTo(top[0], top[1]);
+      });
+      ctx.stroke();
+      _vizFade(ctx, view, 0.12);
+      tops.forEach(function (top) {
+        _vizDot(ctx, top[0], top[1], 2);
+      });
+    },
+    // Segments with a peak that falls slowly.
+    led: function (ctx, view) {
+      var rows = 20;
+      var w = view.w / view.bars.length;
+      var h = view.h / rows;
+      view.bars.forEach(function (bar, i) {
+        var lit = Math.round(bar * rows * 0.95);
+        var peak = Math.min(rows - 1, Math.round(view.peaks[i] * rows * 0.95));
+        for (var row = 0; row < rows; row++) {
+          ctx.globalAlpha =
+            row < lit ? 0.85 : row === peak && peak ? 1 : 0.05 * view.level;
+          ctx.fillRect(
+            (i + 0.12) * w,
+            view.h - (row + 0.82) * h,
+            w * 0.76,
+            h * 0.64
+          );
+        }
+      });
+    },
+    // Wide bars with a bright edge.
+    neon: function (ctx, view) {
+      var w = view.w / view.bars.length;
+      ctx.beginPath();
+      view.bars.forEach(function (bar, i) {
+        var h = bar * view.h * 0.94;
+        _vizBar(ctx, (i + 0.16) * w, view.h - h, w * 0.68, h + 9, w * 0.25);
+      });
+      ctx.globalAlpha = 0.4;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.globalAlpha = 0.25;
+      ctx.stroke();
+      ctx.lineWidth = 1.3;
+      ctx.globalAlpha = 1;
+      ctx.stroke();
+      _vizFade(ctx, view, 0.3);
+    },
+    // Bars that go up and down from the middle.
+    mirror: function (ctx, view) {
+      var w = view.w / view.bars.length;
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      view.bars.forEach(function (bar, i) {
+        var h = Math.max(1.5 * view.level, bar * view.h * 0.48);
+        _vizBar(
+          ctx,
+          (i + 0.25) * w,
+          view.h / 2 - h,
+          w * 0.5,
+          h * 2,
+          Math.min(h, w * 0.25)
+        );
+      });
+      ctx.fill();
+    },
+    // A grid of dots that grow where the sound is.
+    dots: function (ctx, view) {
+      var w = view.w / view.bars.length;
+      var rows = Math.max(6, Math.round(view.h / w));
+      var h = view.h / rows;
+      view.bars.forEach(function (bar, i) {
+        for (var row = 0; row < rows; row++) {
+          var on = Math.max(0, Math.min(1, bar * rows - row));
+          ctx.globalAlpha = on ? 0.25 + 0.65 * on : 0.12 * view.level;
+          _vizDot(
+            ctx,
+            (i + 0.5) * w,
+            view.h - (row + 0.5) * h,
+            Math.min(w, h) * (0.13 + 0.24 * on)
+          );
+        }
+      });
+    },
+    // Dashes that jump up and fall back, above faint bars.
+    caps: function (ctx, view) {
+      var w = view.w / view.bars.length;
+      ctx.globalAlpha = 0.4;
+      view.bars.forEach(function (bar, i) {
+        var h = bar * view.h * 0.94;
+        ctx.fillRect((i + 0.14) * w, view.h - h, w * 0.72, h);
+      });
+      _vizFade(ctx, view, 0);
+      view.peaks.forEach(function (peak, i) {
+        var y = view.h * (1 - peak * 0.94) - 4;
+        ctx.globalAlpha = 0.25;
+        ctx.fillRect((i + 0.04) * w, y - 2, w * 0.92, 7);
+        ctx.globalAlpha = 1;
+        ctx.fillRect((i + 0.1) * w, y, w * 0.8, 3);
+      });
+    },
+    // A smooth line over the tops, with two lower ones behind it.
+    curve: function (ctx, view) {
+      var last = view.bars.length - 1;
+      [1, 0.73, 0.46].forEach(function (scale, k) {
+        var x0 = 0;
+        var y0 = view.h * (1 - view.bars[0] * 0.95 * scale) - 2;
+        ctx.beginPath();
+        ctx.moveTo(-4, view.h + 4);
+        ctx.lineTo(-4, y0);
+        ctx.lineTo(x0, y0);
+        for (var i = 1; i <= last; i++) {
+          var x = (i / last) * view.w;
+          var y = view.h * (1 - view.bars[i] * 0.95 * scale) - 2;
+          ctx.bezierCurveTo((x0 + x) / 2, y0, (x0 + x) / 2, y, x, y);
+          x0 = x;
+          y0 = y;
+        }
+        ctx.lineTo(view.w + 4, y0);
+        ctx.lineTo(view.w + 4, view.h + 4);
+        ctx.globalAlpha = 0.2;
+        ctx.fill();
+        ctx.lineWidth = k ? 1 : 2;
+        ctx.globalAlpha = k ? 0.5 : 1;
         ctx.stroke();
       });
-    });
-    ctx.globalAlpha = 1;
-  }
+      _vizFade(ctx, view, 0.25);
+    },
+    // The bass in the middle, the treble at both sides.
+    center: function (ctx, view) {
+      var w = view.w / (view.bars.length * 2);
+      ctx.beginPath();
+      view.bars.forEach(function (bar, i) {
+        var h = bar * view.h * 0.95;
+        [i, -i - 1].forEach(function (place) {
+          _vizBar(
+            ctx,
+            view.w / 2 + (place + 0.16) * w,
+            view.h - h,
+            w * 0.68,
+            h + 4,
+            2
+          );
+        });
+      });
+      ctx.fill();
+      _vizFade(ctx, view, 0.25);
+    },
+    // Glowing lines that wave over the width of the tile.
+    waves: function (ctx, view) {
+      var time = view.time;
+      var beat = Math.pow(Math.max(0, Math.sin(time / 160)), 3);
+      ctx.lineJoin = 'round';
+      // Height (part of the tile), waves over the width, speed (lower is
+      // faster) and opacity of each line.
+      [
+        [0.42, 7, 420, 1],
+        [0.3, 10, 330, 0.7],
+        [0.16, 13, 260, 0.45],
+      ].forEach(function (line, k) {
+        ctx.beginPath();
+        for (var x = 0; x <= view.w + 3; x += 3) {
+          var p = Math.min(1, x / view.w);
+          ctx.lineTo(
+            x,
+            view.h / 2 +
+              Math.sin(p * line[1] + time / line[2] + k) *
+                Math.sin(p * 5 - time / 900) *
+                Math.sin(Math.PI * p) * // flat at both ends
+                view.h *
+                line[0] *
+                (0.75 + beat * 0.35) *
+                view.level
+          );
+        }
+        // Wide and faint under thin and bright: a glow without canvas
+        // shadows, which are slow on a wall tablet.
+        [
+          [10, 0.15],
+          [5, 0.3],
+          [2, 1],
+        ].forEach(function (stroke) {
+          ctx.lineWidth = stroke[0];
+          ctx.globalAlpha = stroke[1] * line[3] * view.level;
+          ctx.stroke();
+        });
+      });
+    },
+  };
 
   function _vizStart(me, canvas) {
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
-    var level = 0;
+    var style = _vizStyle(me.block);
+    var options = _vizOptions(me.block);
     var last = 0;
+    var view = { time: 0, level: 0, bars: [], peaks: [], falls: [] };
+    for (var i = 0; i < options.bars; i++) {
+      view.bars.push(0);
+      view.peaks.push(0);
+      view.falls.push(0);
+    }
+    canvas.style.opacity = options.opacity;
     me.lmsVizCanvas = canvas; // the canvas with a running loop
     function frame(time) {
       if (me.lmsVizCanvas !== canvas) return;
       if (
         !document.body.contains(canvas) ||
-        (!me.lmsVizPlaying && level < 0.02)
+        (!me.lmsVizPlaying && view.level < 0.02)
       ) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         me.lmsVizCanvas = null; // the next status that plays starts it again
@@ -776,22 +1056,35 @@ var DT_lms_scheduler = {
       }
       window.requestAnimationFrame(frame);
       if (time - last < 38) return; // about 25 frames a second is enough
+      // Not one big jump after the page was hidden.
+      var elapsed = Math.min(time - last, 80) * options.speed;
       last = time;
-      var w = canvas.clientWidth;
-      var h = canvas.clientHeight;
-      if (!w || !h) return; // hidden
-      if (canvas.width !== w) canvas.width = w;
-      if (canvas.height !== h) canvas.height = h;
-      level += ((me.lmsVizPlaying ? 1 : 0) - level) * 0.1;
-      ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = window.getComputedStyle(canvas).color;
-      _vizDraw(ctx, w, h, time, level);
+      view.w = canvas.clientWidth;
+      view.h = canvas.clientHeight;
+      if (!view.w || !view.h) return; // hidden
+      if (canvas.width !== view.w) canvas.width = view.w;
+      if (canvas.height !== view.h) canvas.height = view.h;
+      view.level += ((me.lmsVizPlaying ? 1 : 0) - view.level) * 0.1;
+      view.time += elapsed;
+      _vizStep(view, elapsed);
+      ctx.clearRect(0, 0, view.w, view.h);
+      view.color = window.getComputedStyle(canvas).color;
+      view.paint = _vizPaint(
+        ctx,
+        view,
+        options.colors,
+        style === 'mirror' || style === 'waves'
+      );
+      ctx.fillStyle = view.paint;
+      ctx.strokeStyle = view.paint;
+      VIZ_STYLES[style](ctx, view);
+      ctx.globalAlpha = 1;
     }
     window.requestAnimationFrame(frame);
   }
 
-  function _l2Visualizer(me, playing) {
-    if (me.block.visualizer !== true) return;
+  function _visualizer(me, playing) {
+    if (!_vizStyle(me.block)) return;
     var $block = me.$mountPoint
       .find('.lms-block')
       .addBack('.lms-block')
@@ -824,7 +1117,7 @@ var DT_lms_scheduler = {
       me.block.hide_when_off === true && meta.known && !meta.power;
     _setHiddenOff(me, hideWhenOff);
     $inner.toggleClass('lms-l2-hidden', hideWhenOff);
-    _l2Visualizer(me, !!meta.power && meta.state === 'play');
+    _visualizer(me, !!meta.power && meta.state === 'play');
     if (hideWhenOff) return;
 
     var usable = meta.known && meta.state !== 'disconnected';
@@ -888,6 +1181,7 @@ var DT_lms_scheduler = {
     var hideWhenOff =
       me.block.hide_when_off === true && meta.known && !meta.power;
     _setHiddenOff(me, hideWhenOff);
+    _visualizer(me, !!meta.power && meta.state === 'play');
 
     var $info = $existing.find('.lms-info');
     var $controls = $existing.find('.lms-controls');

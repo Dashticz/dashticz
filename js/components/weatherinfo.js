@@ -653,11 +653,19 @@ var DT_weatherinfo = (function () {
     snow: drawSnow,
   };
 
-  // Height of the wave (0-1) for a raw Buienradar value: light rain (0.1 mm/h)
-  // stays at the bottom of the tile, 10 mm/h and more runs behind the text.
+  // The wave is full height at this rain intensity in mm/h; below that the
+  // height grows linearly with the rain intensity.
+  var WAVE_FULL_MM = 20;
+
+  // Height of the wave (0-1) for a raw Buienradar value (mm/h = 10^((raw -
+  // 109) / 32)). Light rain stays a low wave at the bottom of the tile.
   function waveHeight(raw) {
-    return raw > 0 ? Math.max(0.05, Math.min(1, (raw - 60) / 95)) : 0;
+    var mm = raw > 0 ? Math.pow(10, (raw - 109) / 32) : 0;
+    return raw > 0 ? Math.max(0.05, Math.min(1, mm / WAVE_FULL_MM)) : 0;
   }
+
+  // The wave is drawn at 60% of its full height.
+  var WAVE_SCALE = 0.6;
 
   // The rain forecast from now (left) to the last value (right).
   function drawWave(ctx, w, h, time, scene) {
@@ -680,12 +688,16 @@ var DT_weatherinfo = (function () {
       ctx.moveTo(0, h);
       for (var x = 0; x <= w + 4; x += 4) {
         var rain = rainAt(x);
+        // While it is still dry the wave sinks out of sight and only rises
+        // from the moment rain is expected (0.05 is the lowest wet value).
+        var wet = Math.min(1, rain / 0.05);
         ctx.lineTo(
           x,
           h -
-            13 -
-            (h - 13) * 0.74 * rain * layer[0] -
-            Math.sin(x / 38 + time / layer[2] + layer[1]) *
+            wet * 13 -
+            (h - 13) * 0.74 * WAVE_SCALE * rain * layer[0] -
+            wet *
+              Math.sin(x / 38 + time / layer[2] + layer[1]) *
               (2 + 2.5 * Math.min(1, rain * 3))
         );
       }

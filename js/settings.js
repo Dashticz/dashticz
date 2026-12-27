@@ -2484,9 +2484,10 @@ function bindLogPanel() {
 
   function lineText(entry) {
     return (
-      String(entry.t || '')
-        .replace('T', ' ')
-        .replace(/\.\d+Z$|Z$/, '') +
+      // The log stores UTC; show the local time of the browser.
+      (entry.t && moment(entry.t).isValid()
+        ? moment(entry.t).format('YYYY-MM-DD HH:mm:ss')
+        : String(entry.t || '')) +
       ' [' +
       entry.l +
       '/' +

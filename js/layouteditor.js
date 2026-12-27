@@ -1829,7 +1829,23 @@ var DashticzLayoutEditor = (function () {
           language.settings.widgeteditor &&
           language.settings.widgeteditor.garbage_title) ||
         'Garbage';
-      _copyDefinedWidgetProperties(entry, definition, ['maxitems', 'maxdays']);
+      _copyDefinedWidgetProperties(entry, definition, [
+        'maxitems',
+        'maxdays',
+        'glayout',
+        'switchtime',
+        'daysahead',
+        'pickuptime',
+        'background',
+        'bgspeed',
+        'scene',
+        'scene_transparency',
+        'truck_transparency',
+        'hideicon',
+        'icon_use_colors',
+        'use_colors',
+        'use_names',
+      ]);
     }
 
     if (item.widgetId === 'weather') {
@@ -2075,7 +2091,7 @@ var DashticzLayoutEditor = (function () {
   function _buildToolbar() {
     var help = gridMode ? _t('help_grid') : _t('help_columns');
     $toolbar = $(
-      '<div class="dle-toolbar" role="toolbar" aria-label="' +
+      '<div class="dle-toolbar dt-cfg" role="toolbar" aria-label="' +
         _escapeHtml(_t('toolbar_aria')) +
         '">' +
         '<span class="dle-toolbar-title"><i class="fas fa-arrows-alt" aria-hidden="true"></i> ' +

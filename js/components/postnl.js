@@ -1,4 +1,4 @@
-/* global Dashticz DT_function settings language moment Debug */
+/* global Dashticz DT_function DT_scene settings language moment Debug */
 //# sourceURL=js/components/postnl.js
 /* Parcel Tracker widget (block type 'postnl', alias 'parcels'; the name
  * PostNL is kept for existing configs and settings): shows incoming and sent PostNL shipments (Track & Trace),
@@ -31,10 +31,18 @@
  * it has no consumer account feed that can be read without a browser login.
  */
 var DT_postnl = (function () {
+  // Used by the delivery scene below; set before the return, or they stay
+  // undefined.
+  var VAN_WHEELS = [42, 158];
+  var VAN_LOGO =
+    '<path d="m24 24 11-5 11 5v13l-11 5-11-5zM24 24l11 5 11-5M35 29v13" fill="none" stroke-width="1.8" stroke-linejoin="round" ';
+
   return {
     name: 'postnl',
     init: function () {
-      return DT_function.loadCSS('./js/components/postnl.css');
+      DT_function.loadCSS('./js/components/postnl.css');
+      DT_function.loadCSS('./css/scene.css');
+      return DT_function.loadDTScript('js/scene.js');
     },
     canHandle: function (block) {
       return !!(block && (block.type === 'postnl' || block.type === 'parcels'));
@@ -52,6 +60,8 @@ var DT_postnl = (function () {
     refresh: refresh,
     // Exposed for the tests.
     listHtml: listHtml,
+    sceneState: sceneState,
+    sceneHtml: sceneHtml,
   };
 
   function fontSize() {
@@ -274,11 +284,220 @@ var DT_postnl = (function () {
     return done.promise();
   }
 
+  // --- Delivery scene (postnl_scene) ---------------------------------------
+  // A moving background while a package is on its way: a delivery van in an
+  // evening street, in the hills, or as a line drawing (js/scene.js).
+
+  function sceneName() {
+    var name = String(settings['postnl_scene'] || '');
+    return /^(street|line|landscape)$/.test(name) ? name : '';
+  }
+
+  // '' = no scene. 'today' and 'underway' show the van (the surroundings are
+  // dimmed when it does not come today), 'delivered' shows the package for the
+  // rest of the day, also when delivered packages are hidden in the list.
+  function sceneState(results) {
+    var now = moment().format('YYYY-MM-DD');
+    var isToday = function (date) {
+      return !!date && moment(date).format('YYYY-MM-DD') === now;
+    };
+    var state = '';
+    var rank = { '': 0, underway: 1, delivered: 2, today: 3 };
+    results.forEach(function (result) {
+      ((result.res && result.res.incoming) || []).forEach(function (entry) {
+        var next = '';
+        if (entry.status === 'Delivered') {
+          if (isToday(entry.deliveryDate)) next = 'delivered';
+        } else if (/^(Open|InTransit|Problem)$/.test(entry.status)) {
+          next = isToday(entry.from) ? 'today' : 'underway';
+        }
+        if (rank[next] > rank[state]) state = next;
+      });
+    });
+    return state;
+  }
+
+  // The van, drawn on 200 x 90 units.
+  function vanDrawing(id) {
+    var body =
+      'M6 70V15q0-7 7-7H118q10 0 17 6l25 21q20 3 28 10 6 5 6 13v12q0 4-4 4H10q-4 0-4-4z';
+    var wheels = VAN_WHEELS.map(function (x) {
+      return (
+        '<circle cx="' +
+        x +
+        '" cy="74" r="13.5" fill="#07080b"/>' +
+        '<circle cx="' +
+        x +
+        '" cy="74" r="11.5" fill="#15171c" stroke="#3a3f48"/>' +
+        '<g class="dt-scene-wheel"><circle cx="' +
+        x +
+        '" cy="74" r="7" fill="#7d8590"/>' +
+        [0, 72, 144, 216, 288]
+          .map(function (angle) {
+            return (
+              '<path d="M' +
+              x +
+              ' 74v-6" stroke="#23272e" stroke-width="2.4" transform="rotate(' +
+              angle +
+              ' ' +
+              x +
+              ' 74)"/>'
+            );
+          })
+          .join('') +
+        '</g>'
+      );
+    }).join('');
+    return (
+      '<defs>' +
+      DT_scene.gradient(id + 'b', [
+        [0, '#e2a12a'],
+        [0.45, '#a8700f'],
+        [1, '#4a3005'],
+      ]) +
+      DT_scene.gradient(
+        id + 'g',
+        [
+          [0, '#5c7590'],
+          [0.5, '#1b2836'],
+          [1, '#0c131b'],
+        ],
+        'x2="1" y2="1"'
+      ) +
+      DT_scene.gradient(
+        id + 'l',
+        [
+          [0, '#ffe9b0', 0.6],
+          [1, '#ffe9b0', 0],
+        ],
+        'x2="1" y2="0"'
+      ) +
+      '</defs>' +
+      '<path class="dt-scene-beam" d="M190 50 262 34V92L190 62z" fill="url(#' +
+      id +
+      'l)"/><g class="dt-scene-bob">' +
+      '<path d="' +
+      body +
+      '" fill="url(#' +
+      id +
+      'b)"/>' +
+      '<path d="M8 13q1-4 6-4H118q9 0 16 6l24 20" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.3"/>' +
+      '<path d="M6 62H194v8q0 4-4 4H10q-4 0-4-4z" fill="#0b0c10" opacity=".55"/>' +
+      '<path d="M112 17h7q7 0 12 5l17 15h-36zM137 20h5l20 17h-9z" fill="url(#' +
+      id +
+      'g)"/><path d="M117 18h6l12 18h-7z" fill="#fff" opacity=".13"/>' +
+      '<path d="M107 12v50M151 40q2 10 1 22M60 11v50" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.2"/>' +
+      '<path d="M62 38h6M112 44h7" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>' +
+      VAN_LOGO +
+      'stroke="#fff" stroke-opacity=".75"/>' +
+      '<path d="M146 34h6v8h-5z" fill="#101318"/>' +
+      '<path d="M181 47q9 3 11 11h-9q-4-4-2-11z" fill="#fff4cf"/>' +
+      '<path d="M6 38h4v14H6z" fill="#ff3b30"/>' +
+      wheels +
+      '</g>'
+    );
+  }
+
+  // The van as a line drawing: a light runs slowly along the outline.
+  function vanLines() {
+    var outline =
+      'M10 74H29A13 13 0 0 1 55 74H145A13 13 0 0 1 171 74H190q4 0 4-4V58q0-8-6-13-8-7-28-10L135 14q-7-6-17-6H13q-7 0-7 7V70q0 4 4 4z';
+    return (
+      '<g class="dt-scene-bob" fill="none" stroke="#ffb300" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path stroke-opacity=".5" d="' +
+      outline +
+      'M112 17h7q7 0 12 5l17 15h-36zM107 12v62M151 40q2 10 1 22M60 11v63M62 38h6M112 44h7M181 47q9 3 11 11h-9q-4-4-2-11zM6 62h31M47 62h106M163 62h31"/>' +
+      '<path class="dt-scene-run" stroke="#ffe0a0" stroke-width="2.2" pathLength="100" d="' +
+      outline +
+      '"/>' +
+      VAN_LOGO +
+      'stroke-opacity=".75"/>' +
+      VAN_WHEELS.map(function (x) {
+        return (
+          '<circle cx="' +
+          x +
+          '" cy="74" r="11"/><g class="dt-scene-wheel"><circle cx="' +
+          x +
+          '" cy="74" r="6"/><path d="M' +
+          (x - 6) +
+          ' 74h12M' +
+          x +
+          ' 68v12"/></g>'
+        );
+      }).join('') +
+      '</g>'
+    );
+  }
+
+  function packageDrawing(id) {
+    return (
+      '<defs>' +
+      DT_scene.gradient(
+        id + 'c',
+        [
+          [0, '#d9a567'],
+          [1, '#8a5a27'],
+        ],
+        'x2="1" y2="1"'
+      ) +
+      '<radialGradient id="' +
+      id +
+      'd"><stop offset="0" stop-color="#3ddc97" stop-opacity=".45"/>' +
+      '<stop offset="1" stop-color="#3ddc97" stop-opacity="0"/></radialGradient></defs>' +
+      '<ellipse cx="80" cy="84" rx="66" ry="17" fill="url(#' +
+      id +
+      'd)"/><g transform="translate(52 46)">' +
+      '<path d="M0 10 34 14V48L0 42z" fill="url(#' +
+      id +
+      'c)"/><path d="M34 14 58 8V40L34 48z" fill="#6e4519"/>' +
+      '<path d="M0 10 25 5l33 3-24 6z" fill="#e9bd84"/>' +
+      '<path d="m13 7.5 6-1.3 29 4.3-7 1.8zM14 11.6l7 .9v11l-7-1z" fill="#f6deb6" opacity=".75"/>' +
+      '<path d="M4 30l9 1.6v7L4 37z" fill="#fff" opacity=".8"/>' +
+      '<circle cx="58" cy="10" r="8.5" fill="#3ddc97"/>' +
+      '<path d="m54 10 3 3 5-6" fill="none" stroke="#05291a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>'
+    );
+  }
+
+  // id: prefix of the gradient ids, unique per tile.
+  function sceneHtml(name, state, id) {
+    if (!name || !state) return '';
+    var surroundings =
+      name === 'street'
+        ? DT_scene.street()
+        : name === 'landscape'
+          ? DT_scene.landscape()
+          : '';
+    var subject =
+      state === 'delivered'
+        ? packageDrawing(id)
+        : '<g transform="translate(0 38) scale(.66)">' +
+          (name === 'line' ? vanLines() : vanDrawing(id)) +
+          '</g>';
+    return DT_scene.html({
+      cls: 'postnl-scene postnl-scene-' + state,
+      surroundings: surroundings,
+      subject: subject,
+      width: 158,
+      sceneTransparency: settings['postnl_scene_transparency'],
+      subjectTransparency: settings['postnl_van_transparency'],
+      dim: state === 'underway' ? 0.55 : 1,
+    });
+  }
+
+  function showScene(me, results) {
+    if (!me.postnlSceneId) me.postnlSceneId = DT_scene.newId();
+    DT_scene.show(
+      me.$mountPoint.find('.postnl-block').first(),
+      sceneHtml(sceneName(), sceneState(results), me.postnlSceneId)
+    );
+  }
+
   function refresh(me) {
     var misc = (typeof language !== 'undefined' && language.misc) || {};
     me.$mountPoint.find('.dt_state').css('font-size', fontSize() + 'px');
     var active = carriers();
     if (!active.length) {
+      showScene(me, []);
       me.$mountPoint
         .find('.dt_state')
         .html(
@@ -325,6 +544,7 @@ var DT_postnl = (function () {
           '</div>'
         : '';
       me.$mountPoint.find('.dt_state').html(html + errors);
+      showScene(me, ok);
     });
   }
 })();

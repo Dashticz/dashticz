@@ -1,9 +1,9 @@
-<table>
+<div class="trashcols">
 	{{#each items as | item |}}
-		  <tr class="{{item.rowClass}}" {{{item.color}}}>
-              <td class="trashtype">{{item.trashType}}</td>
-              <td class="trashsep">{{../trashSep}}</td>
-              <td class="trashdate">{{item.trashDate}}</td>
-          </tr>
+		<div class="{{item.rowClass}} trashcol">
+			<span class="trashtype" style="color:{{item.accent}}">{{item.trashType}}</span>
+			{{#if item.binUri}}<img class="trashcan" src="{{item.binUri}}" alt="" />{{/if}}
+			<span class="trashdate"{{#if item.dateColor}} style="color:{{item.dateColor}}"{{/if}}>{{item.trashDate}}</span>
+		</div>
 	{{/each}}
-</table>
+</div>

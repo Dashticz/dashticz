@@ -84,6 +84,12 @@ Settings
     - ``1``/``0``: Show delivered packages (on) or hide them (off). Default: 1
   * - postnl_valign
     - Vertical position of the list in the tile: ``top`` (default), ``middle`` or ``bottom``
+  * - postnl_scene
+    - A moving background while a package is on its way: ``none`` (default), ``street`` (a delivery van in an evening street), ``line`` (the van as a line drawing) or ``landscape`` (the van between hills and trees). The surroundings are dimmed when the package does not come today. After delivery a package with a check mark is shown for the rest of the day. Without a package there is no background
+  * - postnl_scene_transparency
+    - ``0..100``: Transparency of the surroundings in percent, 0 is fully visible. Default: 0
+  * - postnl_van_transparency
+    - ``0..100``: Transparency of the van, and of the package after delivery. Default: 0
   * - postnl_iconstyle
     - ``fa``/``emoji``: Show Font Awesome icons or colorful emoji icons. Default: fa
   * - postnl_date_color, postnl_time_color, postnl_text_color, postnl_carrier_color, postnl_status_color

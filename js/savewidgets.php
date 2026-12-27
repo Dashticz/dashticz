@@ -74,6 +74,12 @@ $allowedSettings = [
     'garbage_row2_color'     => 'hex_color',
     'garbage_use_names'      => 'bool',
     'garbage_use_cors_prefix'=> 'bool',
+    'garbage_layout'         => 'number',
+    'garbage_switchtime'     => 'string',
+    'garbage_daysahead'      => 'number',
+    'garbage_pickuptime'     => 'string',
+    'garbage_background'     => 'bool',
+    'garbage_bgspeed'        => 'number',
     // sonarr
     'sonarr_url'             => 'string',
     'sonarr_apikey'          => 'string',
@@ -91,6 +97,9 @@ $allowedSettings = [
     'postnl_showdelivered'   => 'bool',
     'postnl_iconstyle'       => 'string',
     'postnl_valign'          => 'string',
+    'postnl_scene'           => 'string',
+    'postnl_scene_transparency' => 'number',
+    'postnl_van_transparency' => 'number',
     'postnl_date_color'      => 'hex_color',
     'postnl_time_color'      => 'hex_color',
     'postnl_text_color'      => 'hex_color',
@@ -430,6 +439,40 @@ foreach ($data['widgets'] as $entry) {
             : 32;
         $widget['maxitems'] = max(1, min(500, $maxitems));
         $widget['maxdays'] = max(1, min(3660, $maxdays));
+
+        // Options of this tile only. An option that is left out follows the
+        // global garbage_* setting.
+        $tile = [];
+        if (isset($entry['glayout']) && is_numeric($entry['glayout'])) {
+            $tile['glayout'] = max(1, min(3, (int)$entry['glayout']));
+        }
+        foreach (['switchtime', 'pickuptime'] as $option) {
+            if (isset($entry[$option]) && is_string($entry[$option])
+                && preg_match('/^([01]?\d|2[0-3]):[0-5]\d$/D', $entry[$option])) {
+                $tile[$option] = $entry[$option];
+            }
+        }
+        if (isset($entry['daysahead']) && is_numeric($entry['daysahead'])) {
+            $tile['daysahead'] = max(1, min(14, (int)$entry['daysahead']));
+        }
+        if (isset($entry['bgspeed']) && is_numeric($entry['bgspeed'])) {
+            $tile['bgspeed'] = max(20, min(300, (int)$entry['bgspeed']));
+        }
+        if (isset($entry['scene'])
+            && in_array($entry['scene'], ['none', 'truck', 'street', 'lift', 'line'], true)) {
+            $tile['scene'] = $entry['scene'];
+        }
+        foreach (['scene_transparency', 'truck_transparency'] as $option) {
+            if (isset($entry[$option]) && is_numeric($entry[$option])) {
+                $tile[$option] = max(0, min(100, (int)$entry[$option]));
+            }
+        }
+        foreach (['background', 'hideicon', 'icon_use_colors', 'use_colors', 'use_names'] as $option) {
+            if (isset($entry[$option]) && is_scalar($entry[$option])) {
+                $tile[$option] = (int)(bool)$entry[$option];
+            }
+        }
+        $widget['garbageTile'] = $tile;
     }
     if (array_key_exists('height', $entry) && $entry['height'] !== null && $entry['height'] !== '') {
         $height = (int)(round(((int)$entry['height']) / 10) * 10);
@@ -623,6 +666,10 @@ foreach ($data['widgets'] as $entry) {
             dashticz_json_error(400, 'The road list is too long.');
         }
         $widget['road'] = $road;
+        if (isset($entry['fontsize']) && is_numeric($entry['fontsize'])
+            && (int)$entry['fontsize'] >= 8 && (int)$entry['fontsize'] <= 60) {
+            $widget['fontsize'] = (int)$entry['fontsize'];
+        }
         // true/false, or a custom "no announcements" text kept from
         // CONFIG.js.
         $showEmptyRoads = isset($entry['showemptyroads'])
@@ -712,6 +759,10 @@ foreach ($data['widgets'] as $entry) {
         $widget['rss'] = $rss;
         if (isset($entry['filter']) && is_string($entry['filter']) && strlen($entry['filter']) <= 256) {
             $widget['filter'] = $entry['filter'];
+        }
+        if (isset($entry['fontsize']) && is_numeric($entry['fontsize'])
+            && (int)$entry['fontsize'] >= 8 && (int)$entry['fontsize'] <= 60) {
+            $widget['fontsize'] = (int)$entry['fontsize'];
         }
     }
 
@@ -1042,12 +1093,23 @@ if (!empty($widgets) || !empty($configSettings) || !empty($clearedSettings)) {
     $owners = configwriter_extract_screen_block_owners($config, $screenNumber);
     $usedKeys = array_keys(configwriter_extract_declared_block_refs($config));
     foreach ($widgets as &$widget) {
+        $sharedKey = $widget['key'];
         $widget['key'] = configwriter_ensure_screen_owned_key(
             $widget['key'],
             $screenNumber,
             $owners,
             $usedKeys
         );
+        if ($gridMode && $widget['key'] !== $sharedKey) {
+            // The grid of this screen has to show the copy, or the saved
+            // options would never be seen.
+            $config = configwriter_rename_grid_ref(
+                $config,
+                $screenNumber,
+                $sharedKey,
+                $widget['key']
+            );
+        }
     }
     unset($widget);
 
@@ -1145,6 +1207,7 @@ function _widgetBlockProps($widget)
             $props['title'] = isset($widget['displayTitle']) ? $widget['displayTitle'] : 'Afval';
             $props['maxitems'] = $widget['maxitems'];
             $props['maxdays'] = $widget['maxdays'];
+            $props = array_merge($props, $widget['garbageTile']);
             break;
         case 'postnl':
             $props['type'] = 'postnl';
@@ -1225,6 +1288,9 @@ function _widgetBlockProps($widget)
             if ($widget['road'] !== '') {
                 $props['road'] = $widget['road'];
             }
+            if (isset($widget['fontsize'])) {
+                $props['fontsize'] = $widget['fontsize'];
+            }
             if ($widget['showemptyroads'] !== false) {
                 $props['showemptyroads'] = $widget['showemptyroads'];
             }
@@ -1236,6 +1302,9 @@ function _widgetBlockProps($widget)
             $props['results'] = 5;
             if (!empty($widget['filter'])) {
                 $props['filter'] = $widget['filter'];
+            }
+            if (isset($widget['fontsize'])) {
+                $props['fontsize'] = $widget['fontsize'];
             }
             break;
         case 'camera':

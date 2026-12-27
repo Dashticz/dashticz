@@ -78,6 +78,31 @@ function configwriter_css_name($cfgFile)
     return 'custom' . preg_replace('/\.js$/i', '', preg_replace('/^CONFIG/i', '', $cfgFile)) . '.css';
 }
 
+/* Device names sent by the editor (logNames: {"492": "Woonkamer Blok"}), for
+   the log line of a save. */
+function configwriter_set_log_names($names)
+{
+    $clean = array();
+    if (is_array($names)) {
+        foreach (array_slice($names, 0, 500, true) as $key => $name) {
+            if (is_string($name) && preg_match('/^[A-Za-z0-9_.-]{1,40}$/', (string) $key)) {
+                $clean[(string) $key] = mb_substr($name, 0, 80);
+            }
+        }
+    }
+    $GLOBALS['dashticz_log_names'] = $clean;
+}
+
+/* Writes the changed lines of a saved file to the Dashticz log. */
+function configwriter_log_change($label, $old, $new)
+{
+    if (!is_file(__DIR__ . '/../vendor/dashticz/log.php')) {
+        return;
+    }
+    require_once __DIR__ . '/../vendor/dashticz/log.php';
+    dashticz_log_file_change($label, $old, $new);
+}
+
 function configwriter_write_config($configPath, $customDir, $config)
 {
     if (!isset($GLOBALS['dashticz_configwriter_locks'][$configPath])) {
@@ -109,12 +134,14 @@ function configwriter_write_config($configPath, $customDir, $config)
         }
     }
 
+    $oldConfig = file_exists($configPath) ? (string) @file_get_contents($configPath) : '';
     if (!dashticz_atomic_write_file($configPath, rtrim($config) . "\n")) {
         return configwriter_write_result(
             $configPath,
             'Unable to write CONFIG.js.'
         );
     }
+    configwriter_log_change(basename($configPath), $oldConfig, $config);
 
     return configwriter_write_result($configPath, null);
 }
@@ -2032,7 +2059,14 @@ function configwriter_special_block_props($block)
             $props['layout'] = 2;
         }
         if (!empty($block['lms_visualizer'])) {
-            $props['visualizer'] = true;
+            $props['visualizer'] = $block['lms_visualizer'];
+        }
+        // Only the values that differ from the default (see saveblocks.php).
+        foreach (
+            isset($block['lms_visualizer_options']) ? $block['lms_visualizer_options'] : []
+            as $option => $value
+        ) {
+            $props[$option] = $value;
         }
         // Title/Artist/Station text style: optional overrides, omitted when
         // never set (js/deviceeditor.js's saveblocks.php validation already
@@ -2143,6 +2177,22 @@ function configwriter_extract_screen_block_owners($config, $excludeScreenNumber 
     }
 
     return $owners;
+}
+
+/** Point the grid of one screen at another block key. */
+function configwriter_rename_grid_ref($config, $screenNumber, $from, $to)
+{
+    list($start, $end) = configwriter_editor_markers('grid-layout', $screenNumber);
+    $section = configwriter_extract_wrapped_section($config, $start, $end);
+    if ($section === '') {
+        return $config;
+    }
+    $renamed = preg_replace(
+        '/(\{\s*[\'"]?key[\'"]?\s*:\s*)([\'"])' . preg_quote($from, '/') . '\2/',
+        '${1}${2}' . $to . '${2}',
+        $section
+    );
+    return $renamed === null ? $config : str_replace($section, $renamed, $config);
 }
 
 /** Stable, readable prefix used when a key must be cloned for a screen. */

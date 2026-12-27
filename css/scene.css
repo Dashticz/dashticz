@@ -1,0 +1,134 @@
+/* Moving background behind the content of a whole tile (js/scene.js). The
+   drawing stands at the bottom and is as high as the tile, up to
+   --scene-height. The subject stands right, the surroundings pass by. */
+.dt-has-scene {
+  isolation: isolate;
+}
+
+.dt-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.dt-scene-in {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: min(100%, var(--scene-height, 110px));
+}
+
+.dt-scene-surroundings {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: var(
+    --scene-fade,
+    linear-gradient(90deg, rgb(0 0 0 / 25%), #000 60%)
+  );
+  mask-image: var(
+    --scene-fade,
+    linear-gradient(90deg, rgb(0 0 0 / 25%), #000 60%)
+  );
+}
+
+.dt-scene-ground {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgb(90 100 114 / 60%);
+}
+
+.dt-scene-layer,
+.dt-scene-moon,
+.dt-scene-subject {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+
+/* One drawing of 240 units is a ninth of the layer. */
+.dt-scene-layer {
+  left: 0;
+  max-width: none;
+  animation: dt-scene-pass calc(26s * var(--scene-speed, 1)) linear infinite;
+  will-change: transform;
+}
+
+.dt-scene-layer-far {
+  animation-duration: calc(60s * var(--scene-speed, 1));
+}
+
+.dt-scene-layer-road {
+  animation-duration: calc(11s * var(--scene-speed, 1));
+}
+
+.dt-scene-moon {
+  right: 36%;
+  aspect-ratio: 44 / 100;
+}
+
+.dt-scene-subject {
+  right: 0;
+  overflow: visible;
+}
+
+.dt-scene-bob {
+  animation: dt-scene-bob 1.7s ease-in-out infinite;
+}
+
+.dt-scene-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dt-scene-wheel 2.4s linear infinite;
+}
+
+.dt-scene-beam {
+  animation: dt-scene-beam 4s ease-in-out infinite;
+}
+
+.dt-scene-run {
+  stroke-dasharray: 14 86;
+  animation: dt-scene-run 6s linear infinite;
+}
+
+@keyframes dt-scene-pass {
+  to {
+    transform: translateX(-11.1111%);
+  }
+}
+
+@keyframes dt-scene-bob {
+  50% {
+    transform: translateY(-0.8px);
+  }
+}
+
+@keyframes dt-scene-wheel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dt-scene-beam {
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes dt-scene-run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-scene * {
+    animation: none !important;
+  }
+}
