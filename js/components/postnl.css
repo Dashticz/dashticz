@@ -124,3 +124,19 @@
     display: none;
   }
 }
+
+/* Delivery scene (postnl_scene, css/scene.css): the van is gone, the
+   surroundings stand still. */
+.postnl-scene-delivered .dt-scene-layer {
+  animation-play-state: paused;
+}
+
+/* Text over the scene stays readable. */
+.postnl-block.dt-has-scene .postnl-carrier,
+.postnl-block.dt-has-scene .postnl-status {
+  background: rgb(0 0 0 / 70%);
+}
+
+.postnl-block.dt-has-scene .postnl-when {
+  background: color-mix(in srgb, var(--postnl-tone) 16%, rgb(0 0 0 / 85%));
+}

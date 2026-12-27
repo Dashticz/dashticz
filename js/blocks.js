@@ -718,6 +718,7 @@ function getBlockClick(block, selector) {
       device['SubType'] === 'Solar Radiation' ||
       device['SubType'] === 'Barometer' ||
       device['SubType'] === 'Soil Moisture' ||
+      device['SubType'] === 'SetPoint' ||
       graph
     ) {
       $div

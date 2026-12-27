@@ -139,3 +139,87 @@ for (const [name, second, saveLayout] of [
     }
   });
 }
+
+test('the scene of layout 2 and its transparency are kept', async ({
+  page,
+  request,
+}, testInfo) => {
+  test.setTimeout(90000);
+  const cfgName = `CONFIGBIN${process.pid}${testInfo.workerIndex}${Date.now()}.js`;
+  const cfgPath = path.join(root, 'custom', cfgName);
+  files.push(cfgPath);
+  fs.writeFileSync(
+    cfgPath,
+    fs.readFileSync(path.join(root, 'tests', 'CONFIG.pw.js'), 'utf8') +
+      GLOBALS +
+      // The switch of a tile from before the choice of a scene.
+      screens('screen2_widget_garbage').replace(
+        "title: 'Bins',",
+        "title: 'Bins', glayout: 2, background: 1, daysahead: 7, switchtime: '00:00',"
+      ) +
+      `// ${cfgName}\n`
+  );
+  const served = await request
+    .get(`${baseUrl}/custom/${cfgName}`)
+    .then((response) => response.text())
+    .catch(() => '');
+  test.skip(
+    !served.includes(`// ${cfgName}`),
+    'dashboard is not served from this checkout'
+  );
+  const date = new Date();
+  date.setDate(date.getDate() + 3);
+  const pad = (value) => String(value).padStart(2, '0');
+  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  await page.route('**/ical/index.php*', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        1: { date: day, title: 'GFT' },
+        2: { date: day, title: 'Papier' },
+      }),
+    })
+  );
+  page.on('dialog', (dialog) => dialog.accept().catch(() => {}));
+  const open = async () => {
+    await page.goto(`${baseUrl}/?cfg=${cfgName}`);
+    await page
+      .locator('#loaderHolder')
+      .waitFor({ state: 'hidden', timeout: 30000 });
+  };
+  const tile = page.locator('.screen1 .trash');
+  const scene = tile.locator('> .trash-scene');
+
+  await open();
+  await expect(tile.locator('.trashcard-kliko')).toHaveCount(2);
+  await expect(scene).toHaveCount(0);
+
+  await page.locator('.screen1 .layouteditoricon').click();
+  await expect(page.locator('body')).toHaveClass(/dle-active/);
+  await page.locator('.screen1 .dle-config-button').first().click();
+  const field = (key) => page.locator(`[data-cfg-key="garbage_${key}"]`);
+  await expect(field('scene')).toHaveValue('truck');
+  await expect(field('scene_transparency')).toBeHidden();
+  await field('layout').selectOption('1');
+  await expect(field('scene')).toBeHidden();
+  await field('layout').selectOption('2');
+  await field('scene').selectOption('street');
+  await field('scene_transparency').fill('40');
+  await field('truck_transparency').fill('20');
+  if (process.env.GARBAGE_SHOT) {
+    await field('scene').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: process.env.GARBAGE_SHOT + '-config.png' });
+  }
+  await page.locator('#we-cfg-ok-btn').click();
+  await expect(page.locator('#we-config-popup')).toHaveCount(0);
+
+  await open();
+  await expect(scene).toHaveClass(/trash-scene-street/);
+  await expect(scene.locator('.dt-scene-surroundings')).toHaveCSS(
+    'opacity',
+    '0.6'
+  );
+  await expect(scene.locator('.dt-scene-subject')).toHaveCSS('opacity', '0.8');
+  // The scene brings its own bins.
+  await expect(tile.locator('.trashcard-kliko')).toHaveCount(0);
+});

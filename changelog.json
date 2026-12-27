@@ -1,5 +1,10 @@
 {
   "changelog": {
+    "4.2247": "Setpoint devices (Dashticz issue 1442): in a multi-device block the setpoint now opens its own graph on click, and a setpoint device can be added to a temperature cluster and shows its set value.",
+    "4.2246": "Garbage widget layout 2: three new moving backgrounds in the Widget Config, next to None and the silhouette of a truck: an evening street, a garbage truck that empties the bin, and a line drawing. The bins have the color of the waste type. The transparency of the background and of the truck with the bins can be set separately.",
+    "4.2245": "Parcel Tracker: a moving background while a package is on its way, chosen in the Widget Config: a delivery van in an evening street, as a line drawing, or in a landscape. The transparency of the background and of the van can be set separately. After delivery the tile shows a package with a check mark for the rest of the day.",
+    "4.2244": "Traffic information: the font size setting now also applies to the road number (it stayed at 12px).",
+    "4.2243": "112 Meldingen and Traffic information: the Widget Config now has the display options Data (hide the messages) and Update (show the update time) next to Icon, Title and Background. Reverse is not offered because these widgets have no on/off state to reverse.",
     "4.2241": "Log: a Device Config save names the device and uses the screen labels: Saved Device Config (CONFIG.js) - device \"Woonkamer Blok\" [492]: Layout was 4, now 2.",
     "4.2240": "Log: a saved configuration is described in plain words: Saved Device Config (CONFIG.js) - block device_492: compactLayout was 4, now 2. It names the screen that saved it instead of the PHP script.",
     "4.2239": "Log: the time of every line is shown in the local time of the browser (it was UTC, one hour early in the Netherlands in winter).",

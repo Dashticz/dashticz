@@ -4133,6 +4133,12 @@ select option {
   font-size: 12px;
 }
 
+/* Traffic information with a font size setting: the road number scales with
+   it too (1.1em = 12px at the default text size). */
+.dt-traffic-sized .title {
+  font-size: 1.1em !important;
+}
+
 .state,
 .value {
   color: #ffffff !important;
@@ -8753,6 +8759,67 @@ canvas {
 }
 .trash.trash-card .trashcard-right {
   margin-right: calc(var(--tc-font) * 0.6);
+}
+/* Layout 2 with a scene (js/scene.js): the text stands left, the bins and
+   the truck right. The tile is low, so the drawing is cropped at the top. */
+.trash-scene {
+  --scene-height: 90px;
+  --scene-fade: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 7%),
+    rgb(0 0 0 / 12%) 40%,
+    #000 62%
+  );
+}
+/* The arrow and the check mark stand right of the bins. */
+.trash.trash-card.dt-has-scene .state {
+  width: 100% !important;
+  max-width: none !important;
+}
+.trash.trash-card.dt-has-scene .trashcard-right {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: auto;
+  transform: translateY(-50%);
+}
+.trash-scene-still .dt-scene-layer,
+.trash-scene-still .dt-scene-wheel {
+  animation-play-state: paused;
+}
+.trash-beacon {
+  animation: trash-beacon 1.3s steps(1) infinite;
+}
+.trash-lift {
+  transform-box: fill-box;
+  transform-origin: 85% 15%;
+  animation: trash-lift calc(9s * var(--scene-speed, 1)) ease-in-out infinite;
+}
+@keyframes trash-beacon {
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes trash-lift {
+  0%,
+  12%,
+  92%,
+  100% {
+    transform: none;
+  }
+  28%,
+  78% {
+    transform: translate(17px, 0);
+  }
+  48%,
+  62% {
+    transform: translate(34px, -13px) rotate(118deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trash-scene * {
+    animation: none !important;
+  }
 }
 /*end garbage layout 2*/
 

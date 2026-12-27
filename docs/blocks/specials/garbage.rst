@@ -57,6 +57,9 @@ garbage                   Settings for different garbage types. See :ref:`par_ga
 date_separator            Text to place between the garbage type and date (default ': ')
 layout                    Layout of the garbage rows: ``0`` for plain text layout, ``1`` for table layout, ``2`` for text layou with line break between garbage type and date.
 ignoressl                 ``false (default)/ true``: Set to true to disable https SSL checks
+scene                     Moving background of layout 2 (Widget Config): ``none``, ``truck`` (silhouette of a passing truck), ``street`` (evening street), ``lift`` (the truck empties the bin) or ``line`` (line drawing)
+scene_transparency        ``0..100``: transparency in percent of the background of ``street``, ``lift`` and ``line``. ``0`` (default) is fully visible.
+truck_transparency        ``0..100``: transparency in percent of the garbage truck and the bins. ``0`` (default) is fully visible.
 defaultGarbage            Garbage type to use in case garbage type is unknown. (default: 'kerstboom') 
 =======================   ===============================
 

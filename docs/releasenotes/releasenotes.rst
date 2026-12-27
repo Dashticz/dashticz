@@ -1,6 +1,41 @@
 Release Notes
 =============
 
+v4.2247 (27-12-2026)
+----------------------
+
+* **Bug fixes**
+
+  * Setpoint devices (Dashticz issue 1442): in a multi-device block the setpoint now opens its own graph on click, and a setpoint device can be added to a temperature cluster and shows its set value.
+
+v4.2246 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: three new moving backgrounds in the Widget Config, next to None and the silhouette of a truck: an evening street, a garbage truck that empties the bin, and a line drawing. The bins have the color of the waste type. The transparency of the background and of the truck with the bins can be set separately.
+
+v4.2245 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Parcel Tracker: a moving background while a package is on its way, chosen in the Widget Config: a delivery van in an evening street, as a line drawing, or in a landscape. The transparency of the background and of the van can be set separately. After delivery the tile shows a package with a check mark for the rest of the day.
+
+v4.2244 (27-12-2026)
+----------------------
+
+* **Bug fixes**
+
+  * Traffic information: the font size setting now also applies to the road number (it stayed at 12px).
+
+v4.2243 (27-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * 112 Meldingen and Traffic information: the Widget Config now has the display options Data (hide the messages) and Update (show the update time) next to Icon, Title and Background. Reverse is not offered because these widgets have no on/off state to reverse.
+
 v4.2241 (27-12-2026)
 ----------------------
 

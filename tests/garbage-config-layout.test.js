@@ -50,3 +50,47 @@ test('Garbage layout 2 setting is saved and rendered as a card', () => {
   assert.match(garbage, /function renderCard\(me\)/);
   assert.match(css + read('css/creative.css'), /\.trashcard-kliko/);
 });
+
+test('Garbage layout 2 scenes draw the bins in the color of the waste', () => {
+  const vm = require('node:vm');
+  const DT_function = {
+    clampNumber: (value, fallback, min, max) =>
+      Math.min(max, Math.max(min, Number(value) || fallback)),
+  };
+  const context = vm.createContext({
+    Dashticz: { register() {} },
+    DT_function,
+    settings: {},
+    language: {},
+    console,
+  });
+  for (const file of ['js/scene.js', 'js/components/garbage.js']) {
+    vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context);
+  }
+  const garbage = vm.runInContext('DT_garbage', context);
+  const bins = [
+    { rgb: [1, 2, 3], type: 'gft' },
+    { rgb: [4, 5, 6], type: 'papier' },
+  ];
+  for (const name of ['street', 'lift', 'line']) {
+    for (const state of ['tomorrow', 'today', 'emptied']) {
+      const html = garbage.sceneHtml(
+        name,
+        state,
+        bins,
+        { scene_transparency: 60, truck_transparency: 25, bgspeed: 50 },
+        'x'
+      );
+      assert.doesNotMatch(html, /undefined|NaN/);
+      assert.match(html, /--scene-speed:2"/);
+      assert.match(html, /surroundings" style="opacity:0\.4"/);
+      assert.match(html, /;opacity:0\.75"/);
+      // The truck is only there on the day of the collection.
+      assert.equal(html.includes('dt-scene-wheel'), state === 'today');
+      assert.equal(
+        html.includes('trash-lift'),
+        name === 'lift' && state === 'today'
+      );
+    }
+  }
+});

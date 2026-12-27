@@ -105,10 +105,16 @@ var DT_alarmmeldingen = {
           .appendTo($state);
       }
 
-      if (
-        typeof alarmobject.show_lastupdate !== 'undefined' &&
-        alarmobject.show_lastupdate == true
-      ) {
+      // Display option Data (hide_data): hide the alerts themselves.
+      if (alarmobject.hide_data === true) $state.find('li').remove();
+
+      // Display option Update (last_update) wins over the older
+      // show_lastupdate setting.
+      var showUpdate =
+        typeof alarmobject.last_update !== 'undefined'
+          ? alarmobject.last_update === true
+          : alarmobject.show_lastupdate == true;
+      if (showUpdate) {
         var dt = new Date();
         $('<em>')
           .attr('style', sizeStyle)

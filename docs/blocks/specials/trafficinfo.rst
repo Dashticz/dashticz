@@ -73,6 +73,10 @@ Parameters
     - | Reference location for ``maxDistance``. Leave both unset to use Domoticz's own configured system location (Settings > System > Location) - only set these yourself if that isn't configured.
   * - fontsize
     - The font size of the announcements in pixels (8-60). Leave out for the default size.
+  * - hide_data
+    - Set to ``true`` to hide the announcements (only title and icon remain).
+  * - last_update
+    - Set to ``true`` to show the time of the last update, ``false`` to hide it. Replaces ``show_lastupdate``.
   * - icon
     - | The font-awesome icon (including ``fas fa-``)
       | ``'fas fa-car'``, ...
