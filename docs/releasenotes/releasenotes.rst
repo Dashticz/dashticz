@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2252 (28-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Weather Info: the weather icon in the line of text is centered vertically in that line.
+
 v4.2251 (28-12-2026)
 ----------------------
 

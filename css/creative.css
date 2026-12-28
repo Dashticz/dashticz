@@ -11167,6 +11167,15 @@ canvas {
   padding: 2px 0;
 }
 
+/* The classic row: the icon sits exactly in the vertical middle of the line
+   of text (vertical-align: middle only approximates it). */
+.weatherinfo-weather {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
 .weatherinfo-hl {
   color: var(--dt-warn);
   font-weight: bold;
