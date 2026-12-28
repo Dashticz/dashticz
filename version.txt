@@ -1,4 +1,4 @@
 {
-    "version": "4.2249",
-    "last_changes": "Multi-device blocks: clicking a block that combines several devices (for example a temperature and its setpoint) now opens one graph with all of those devices, instead of only the graph of the main device (Dashticz issue 1442)."
+    "version": "4.2251",
+    "last_changes": "Weather Info tile: the weather description and icon now come from Open-Meteo, a model for your exact location, instead of the nearest Buienradar station (which could report \"Zwaar bewolkt\" while the sky was partly sunny). Temperature, wind and the rain forecast stay with Buienradar, and the station's own description is used when Open-Meteo cannot be reached."
 }

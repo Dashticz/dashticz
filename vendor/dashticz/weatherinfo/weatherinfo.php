@@ -7,6 +7,9 @@
  * from one source. */
 
 define('DASHTICZ_WEATHERINFO_RAIN_URL', 'https://gpsgadget.buienradar.nl/data/raintext?lat=%s&lon=%s');
+define('DASHTICZ_WEATHERINFO_OPENMETEO_URL', 'https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&current=cloud_cover,weather_code,is_day&timezone=UTC');
+// Open-Meteo updates its current weather every 15 minutes.
+define('DASHTICZ_WEATHERINFO_OPENMETEO_TTL', 900);
 define('DASHTICZ_WEATHERINFO_FEED_URL', 'https://data.buienradar.nl/2.0/feed/json');
 // The Buienradar weather stations report every 10 minutes; the feed is shared
 // by all locations and widgets, so it is cached for that long.
@@ -191,5 +194,90 @@ function dashticz_weatherinfo_stations()
 
 function dashticz_weatherinfo_current($lat, $lon)
 {
-    return dashticz_weatherinfo_pick(dashticz_weatherinfo_stations(), $lat, $lon);
+    $weather = dashticz_weatherinfo_pick(dashticz_weatherinfo_stations(), $lat, $lon);
+    try {
+        $weather = dashticz_weatherinfo_merge_openmeteo($weather, dashticz_weatherinfo_openmeteo($lat, $lon));
+    } catch (RuntimeException $error) {
+        // Keep the description and icon of the station.
+    }
+    return $weather;
+}
+
+/* Open-Meteo WMO weather code -> [Buienradar icon letter, Dutch description].
+ * The letters are the ones of the Buienradar icons, so the widget draws the
+ * same icons and backgrounds whatever the source. */
+function dashticz_weatherinfo_wmo($code)
+{
+    static $map = array(
+        0 => array('a', 'Onbewolkt'),
+        1 => array('a', 'Overwegend helder'),
+        2 => array('j', 'Half bewolkt'),
+        3 => array('c', 'Bewolkt'),
+        45 => array('d', 'Mist'),
+        48 => array('d', 'Rijpmist'),
+        51 => array('f', 'Lichte motregen'),
+        53 => array('f', 'Motregen'),
+        55 => array('f', 'Zware motregen'),
+        56 => array('f', 'Ijzelmotregen'),
+        57 => array('f', 'Zware ijzelmotregen'),
+        61 => array('f', 'Lichte regen'),
+        63 => array('q', 'Regen'),
+        65 => array('w', 'Zware regen'),
+        66 => array('q', 'Ijzel'),
+        67 => array('w', 'Zware ijzel'),
+        71 => array('u', 'Lichte sneeuw'),
+        73 => array('t', 'Sneeuw'),
+        75 => array('t', 'Zware sneeuw'),
+        77 => array('u', 'Sneeuwkorrels'),
+        80 => array('f', 'Lichte buien'),
+        81 => array('q', 'Buien'),
+        82 => array('w', 'Zware buien'),
+        85 => array('u', 'Lichte sneeuwbuien'),
+        86 => array('t', 'Zware sneeuwbuien'),
+        95 => array('g', 'Onweer'),
+        96 => array('g', 'Onweer met hagel'),
+        99 => array('g', 'Zwaar onweer met hagel'),
+    );
+    return isset($map[$code]) ? $map[$code] : null;
+}
+
+/* Open-Meteo response -> icon ("c", or "cc" at night), description (Dutch)
+ * and isDay of the current weather. */
+function dashticz_weatherinfo_parse_openmeteo($json)
+{
+    $data = is_string($json) ? json_decode($json, true) : $json;
+    $current = is_array($data) && isset($data['current']) && is_array($data['current']) ? $data['current'] : null;
+    if ($current === null || !isset($current['weather_code']) || !is_numeric($current['weather_code'])) {
+        throw new RuntimeException('Unexpected format in the Open-Meteo response.');
+    }
+    $entry = dashticz_weatherinfo_wmo((int) $current['weather_code']);
+    if ($entry === null) {
+        throw new RuntimeException('Unknown weather code in the Open-Meteo response.');
+    }
+    $isDay = !isset($current['is_day']) || (int) $current['is_day'] !== 0;
+    return array(
+        'icon' => $isDay ? $entry[0] : $entry[0] . $entry[0],
+        'description' => $entry[1],
+        'isDay' => $isDay,
+    );
+}
+
+// The current weather of Open-Meteo for a position, cached for 15 minutes.
+function dashticz_weatherinfo_openmeteo($lat, $lon)
+{
+    return dashticz_cached_json(dashticz_weatherinfo_cache_file('openmeteo', $lat, $lon), DASHTICZ_WEATHERINFO_OPENMETEO_TTL, function () use ($lat, $lon) {
+        $url = sprintf(DASHTICZ_WEATHERINFO_OPENMETEO_URL, rawurlencode($lat), rawurlencode($lon));
+        return dashticz_weatherinfo_parse_openmeteo(dashticz_weatherinfo_download($url, 'the Open-Meteo weather'));
+    }, '', 60, 3600);
+}
+
+/* The Buienradar weather with the description and icon of Open-Meteo; when
+ * Open-Meteo is unavailable the weather stays the station's own. */
+function dashticz_weatherinfo_merge_openmeteo($weather, $openMeteo)
+{
+    $weather['icon'] = $openMeteo['icon'];
+    $weather['description'] = $openMeteo['description'];
+    $weather['isDay'] = $openMeteo['isDay'];
+    $weather['source'] = 'open-meteo';
+    return $weather;
 }

@@ -1155,7 +1155,7 @@
       "carstatus_title": "Car status",
       "carstatus_description": "Status of a car (BMW, MINI, ...) from Domoticz devices: battery, mileage, charging, doors and windows.",
       "weatherinfo_title": "Weather info",
-      "weatherinfo_description": "Rain forecast and current weather (Buienradar, domoticz_weatherinfo plugin).",
+      "weatherinfo_description": "Rain forecast and current weather (Buienradar and Open-Meteo, domoticz_weatherinfo plugin).",
       "car_title": "Car info",
       "car_description": "Tyre pressures, battery and doors of one car. Add a tile per car.",
       "toon_title": "Thermostat",

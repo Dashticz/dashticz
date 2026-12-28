@@ -1150,7 +1150,7 @@
       "carstatus_title": "Autostatus",
       "carstatus_description": "Status van een auto (BMW, MINI, ...) uit Domoticz-devices: batterij, kilometerstand, laden, deuren en ramen.",
       "weatherinfo_title": "Weerinfo",
-      "weatherinfo_description": "Regenverwachting en actueel weer (Buienradar, domoticz_weatherinfo plugin).",
+      "weatherinfo_description": "Regenverwachting en actueel weer (Buienradar and Open-Meteo, domoticz_weatherinfo plugin).",
       "car_title": "Auto-info",
       "car_description": "Bandenspanning, accu en deuren van één auto. Voeg een tegel per auto toe.",
       "toon_title": "Thermostaat",
