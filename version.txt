@@ -1,4 +1,4 @@
 {
-    "version": "4.2253",
-    "last_changes": "Weather Info: choose a weather station from a list of the stations near the location; a chosen station gives its own temperature, wind, description and icon."
+    "version": "4.2256",
+    "last_changes": "Weather Info: the chosen weather station is kept after saving and reopening the settings (a saved station was reset because it was not in the station list yet)."
 }

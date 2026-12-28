@@ -11089,6 +11089,15 @@ canvas {
   grid-column-start: 1;
 }
 
+.de-weatherinfo-grid > .de-weatherinfo-section {
+  grid-column: 1 / -1;
+  margin-top: 14px;
+}
+
+.de-weatherinfo-grid > .de-weatherinfo-section:first-child {
+  margin-top: 0;
+}
+
 .de-weatherinfo-grid .form-select {
   width: 100%;
   max-width: none;

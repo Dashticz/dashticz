@@ -1,5 +1,8 @@
 {
   "changelog": {
+    "4.2256": "Weather Info: the chosen weather station is kept after saving and reopening the settings (a saved station was reset because it was not in the station list yet).",
+    "4.2255": "Weather Info: the sun in the moving background fades smoothly to black at the right edge of the tile.",
+    "4.2254": "Weather Info: three more suns for the moving background (many sparks, ring of rays and soft beams on the horizon), chosen in Device Config, and the settings of the weather tile are grouped under headings (location, text, display, moving background, refresh).",
     "4.2253": "Weather Info: choose a weather station from a list of the stations near the location; a chosen station gives its own temperature, wind, description and icon.",
     "4.2252": "Weather Info: the weather icon in the line of text is centered vertically in that line.",
     "4.2251": "Weather Info tile: the weather description and icon now come from Open-Meteo, a model for your exact location, instead of the nearest Buienradar station (which could report \"Zwaar bewolkt\" while the sky was partly sunny). Temperature, wind and the rain forecast stay with Buienradar, and the station's own description is used when Open-Meteo cannot be reached.",

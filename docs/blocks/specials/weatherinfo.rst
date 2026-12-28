@@ -66,6 +66,12 @@ from the default. The first column shows the matching option of the plugin.
       the settings). That station gives the temperature, wind, description and
       icon. Default: empty, the nearest station with the description and icon
       of Open-Meteo
+  * - wisun
+    - The sun in the background of a tile without the weather icon (layout
+      ``'card'`` with ``wibackground``). Empty (default): the sun with thin
+      rays and sparks. ``'sparks'``: the sun with many sparks. ``'crown'``: the
+      sun on the horizon with a slowly turning ring of rays. ``'beams'``: the
+      sun on the horizon with soft, slowly swaying beams, weaker to the right
   * - wipollminutes
     - Plugin option *Poll-interval (min)*. How often the rain forecast is
       downloaded, ``1``-``60`` minutes. Default: 5. Like in the plugin, the

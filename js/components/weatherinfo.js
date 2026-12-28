@@ -31,6 +31,10 @@
  *   wibackground   true: a moving background that follows the weather and the
  *                  rain forecast as a wave instead of the bars (layout 'card')
  *   wishowicon     false: no weather icon in layout 'card' (default true)
+ *   wisun          the sun in the background of a tile without icon: empty =
+ *                  thin rays with sparks, 'sparks' = more sparks, 'crown' = a
+ *                  ring of rays on the horizon, 'beams' = soft beams on the
+ *                  horizon
  *   wispeed        speed of the moving background in percent (10-300,
  *                  default 100)
  *   wishowrainfall an extra row with the current rain intensity in mm/h, the
@@ -383,7 +387,30 @@ var DT_weatherinfo = (function () {
 
   // The sun or the moon at the right of the tile, for a tile without the
   // weather icon.
-  function drawSun(ctx, w, h, time) {
+  function drawSun(ctx, w, h, time, scene) {
+    var style = scene && scene.sunStyle;
+    if (style && SUN_STYLES[style]) {
+      SUN_STYLES[style](ctx, w, h, time);
+    } else {
+      drawClassicSun(ctx, w, h, time);
+    }
+    fadeRightEdge(ctx, w, h);
+  }
+
+  // The light fades smoothly to black at the right edge of the tile.
+  function fadeRightEdge(ctx, w, h) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = gradient(ctx, w * 0.9, 0, w, 0, [
+      'rgba(0,0,0,0)',
+      'rgba(0,0,0,1)',
+    ]);
+    ctx.fillRect(w * 0.9, 0, w * 0.1 + 1, h);
+    ctx.restore();
+  }
+
+  // The sun style 'classic': the sun with thin rays and sparks of light.
+  function drawClassicSun(ctx, w, h, time) {
     var x = w * 0.88;
     var y = h * 0.45;
     var radius = Math.min(h * 0.17, w * 0.05);
@@ -437,6 +464,187 @@ var DT_weatherinfo = (function () {
     ctx.fill();
     ctx.globalAlpha = 1;
   }
+
+  // The sun styles 'sparks', 'crown' and 'beams': the sun low on the horizon
+  // (crown, beams) or free in the tile (sparks). Positions follow the size of
+  // the tile.
+  function rayLine(ctx, angle, from, to, alpha, width) {
+    var cos = Math.cos(angle);
+    var sin = Math.sin(angle);
+    ctx.strokeStyle = gradient(
+      ctx,
+      cos * from,
+      sin * from,
+      cos * to,
+      sin * to,
+      ['rgba(255,208,125,' + alpha + ')', 'rgba(255,180,90,0)']
+    );
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cos * from, sin * from);
+    ctx.lineTo(cos * to, sin * to);
+    ctx.stroke();
+  }
+
+  // A soft beam of light of the sun; to the right it is weaker.
+  function lightBeam(ctx, angle, width, length, alpha) {
+    var cos = Math.cos(angle);
+    var level = alpha * (cos > 0 ? 1 - 0.82 * cos : 1);
+    ctx.fillStyle = gradient(
+      ctx,
+      0,
+      0,
+      cos * length,
+      Math.sin(angle) * length,
+      [
+        'rgba(255,205,120,' + level + ')',
+        'rgba(255,185,95,' + level * 0.35 + ')',
+        'rgba(255,170,80,0)',
+      ]
+    );
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(
+      Math.cos(angle - width) * length,
+      Math.sin(angle - width) * length
+    );
+    ctx.lineTo(
+      Math.cos(angle + width) * length,
+      Math.sin(angle + width) * length
+    );
+    ctx.fill();
+  }
+
+  // The sun on the horizon: a glow, the sun itself (half hidden) and a thin
+  // horizon line. draw(ctx, x, y, radius) paints the rays above the horizon.
+  function drawHorizonSun(ctx, w, h, time, drawRays) {
+    var horizon = h * 0.78;
+    var x = w * 0.86;
+    var radius = Math.min(h * 0.17, w * 0.05);
+    var y = horizon - h * 0.09;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, w, horizon);
+    ctx.clip();
+    ctx.save();
+    ctx.translate(x, horizon);
+    ctx.scale(3.2, 0.55);
+    softDot(ctx, 0, 0, h * 0.9, '255,140,50', 0.34);
+    ctx.restore();
+    softDot(ctx, x, y, h * 1.2, '255,150,50', 0.22);
+    ctx.save();
+    ctx.translate(x, y);
+    drawRays(ctx, radius);
+    ctx.restore();
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = gradient(
+      ctx,
+      x - radius,
+      y - radius,
+      x + radius,
+      y + radius,
+      ['#ffe08a', '#ffb45c', '#f58a5a']
+    );
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = gradient(ctx, w * 0.3, 0, w, 0, [
+      'rgba(255,190,100,0)',
+      'rgba(255,190,100,.55)',
+      'rgba(255,190,100,.2)',
+    ]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.3, horizon);
+    ctx.lineTo(w, horizon);
+    ctx.stroke();
+    // A faint glow in the water under the sun.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, horizon, w, h - horizon);
+    ctx.clip();
+    ctx.translate(x, horizon);
+    ctx.scale(0.6, 1);
+    softDot(ctx, 0, 0, 60, '255,170,70', 0.2);
+    ctx.restore();
+  }
+
+  // Eight wide beams over the upper half that sway slowly.
+  function drawSunBeams(ctx, w, h, time) {
+    drawHorizonSun(ctx, w, h, time, function (c) {
+      for (var k = 0; k < 9; k++) {
+        var angle =
+          -Math.PI + (k / 8) * Math.PI + Math.sin(time / 3200 + k * 1.2) * 0.04;
+        lightBeam(
+          c,
+          angle,
+          0.075 + 0.015 * Math.sin(time / 2300 + k),
+          w * 0.85,
+          0.26
+        );
+      }
+    });
+  }
+
+  // A ring of thin rays that turns very slowly.
+  function drawSunCrown(ctx, w, h, time) {
+    drawHorizonSun(ctx, w, h, time, function (c, radius) {
+      c.rotate(time / 7000);
+      for (var k = 0; k < 36; k++) {
+        c.rotate(TAU / 36);
+        rayLine(c, 0, radius * 1.4, h * (k % 2 ? 0.6 : 1.05), 0.3, 1);
+      }
+    });
+  }
+
+  // The sun with thin rays and many sparks of light drifting to the left.
+  function drawSunSparks(ctx, w, h, time) {
+    var x = w * 0.88;
+    var y = h * 0.46;
+    var radius = Math.min(h * 0.15, w * 0.05);
+    softDot(ctx, x, y, h * 0.8, '255,165,70', 0.22);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(time / 6400);
+    for (var n = 0; n < 36; n++) {
+      ctx.rotate(TAU / 36);
+      rayLine(ctx, 0, radius * 1.4, h * 0.9, 0.24, 0.9);
+    }
+    ctx.restore();
+    PARTICLES.forEach(function (p) {
+      var way = mod(time / (5200 + p.p * 600) + p.x, 1);
+      var distance = radius * 1.3 + way * w * 0.85 * p.z;
+      softDot(
+        ctx,
+        x - Math.abs(Math.cos(p.p)) * distance,
+        y + Math.sin(p.p) * distance * 0.45 + Math.sin(time / 400 + p.p) * 3,
+        1.5 + 4 * p.z,
+        '255,210,130',
+        0.85 * Math.sin(Math.PI * way)
+      );
+    });
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = gradient(
+      ctx,
+      x - radius,
+      y - radius,
+      x + radius,
+      y + radius,
+      ['#ffe08a', '#ffb45c', '#f58a5a']
+    );
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, TAU);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  var SUN_STYLES = {
+    sparks: drawSunSparks,
+    crown: drawSunCrown,
+    beams: drawSunBeams,
+  };
 
   function drawMoon(ctx, w, h, time) {
     var x = w * 0.88;
@@ -535,7 +743,9 @@ var DT_weatherinfo = (function () {
   function drawClouds(ctx, w, h, time, scene) {
     var images = getClouds();
     var overcast = scene.shape === 'cloud';
-    if (!scene.icon && scene.shape === 'sun_cloud') drawSun(ctx, w, h, time);
+    if (!scene.icon && scene.shape === 'sun_cloud') {
+      drawSun(ctx, w, h, time, scene);
+    }
     if (!scene.icon && scene.shape === 'moon_cloud') {
       drawMoon(ctx, w, h, time);
     }
@@ -768,6 +978,7 @@ var DT_weatherinfo = (function () {
       draw:
         icon && (shape === 'sun' || shape === 'moon') ? null : SCENES[shape],
       wind: Math.max(0, Number(res.weather.windBft) || 0),
+      sunStyle: sunStyle(block),
       mm: rain ? rain.mmNow : 0,
       rain: null,
     };
@@ -784,6 +995,12 @@ var DT_weatherinfo = (function () {
           : [texts.now, '', rows.length > 1 ? rows[rows.length - 1][1] : ''];
     }
     return scene.draw || scene.rain ? scene : null;
+  }
+
+  // The style of the sun in the background: classic, sparks, crown or beams.
+  function sunStyle(block) {
+    var style = String(block.wisun || '');
+    return SUN_STYLES[style] ? style : '';
   }
 
   function backgroundSpeed(block) {

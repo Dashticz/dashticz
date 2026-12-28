@@ -1,6 +1,27 @@
 Release Notes
 =============
 
+v4.2256 (28-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Weather Info: the chosen weather station is kept after saving and reopening the settings (a saved station was reset because it was not in the station list yet).
+
+v4.2255 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the sun in the moving background fades smoothly to black at the right edge of the tile.
+
+v4.2254 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: three more suns for the moving background (many sparks, ring of rays and soft beams on the horizon), chosen in Device Config, and the settings of the weather tile are grouped under headings (location, text, display, moving background, refresh).
+
 v4.2253 (28-12-2026)
 ----------------------
 

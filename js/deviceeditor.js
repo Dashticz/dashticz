@@ -8323,6 +8323,11 @@ var DashticzDeviceEditor = (function () {
 
   // A select value if it is one of its options, else the default.
   function _settingOption(setting, value) {
+    // A list that is downloaded (the weather stations) keeps any saved name.
+    if (setting.dynamic) {
+      var name = typeof value === 'string' ? value.trim().slice(0, 80) : '';
+      return name !== '' ? name : setting.def;
+    }
     var allowed = setting.options({}).map(function (option) {
       return option[0];
     });
@@ -10031,9 +10036,10 @@ var DashticzDeviceEditor = (function () {
     labelPrefix: 'weatherinfo_block_',
     fieldClass: 'de-weatherinfo-field',
     saveOrder:
-      'lat lon station pollminutes language layout showicon icons background speed parts showrainfall fontsize',
+      'lat lon station language layout parts showicon icons showrainfall background sun speed pollminutes fontsize',
+    // The settings in groups (section = the heading), in the order shown.
     settings: [
-      { key: 'lat', type: 'text', def: '', max: 12 },
+      { key: 'lat', type: 'text', def: '', max: 12, section: 'location' },
       { key: 'lon', type: 'text', def: '', max: 12 },
       // The weather station for the temperature, wind, description and icon;
       // the list is downloaded for the location (_loadWeatherinfoStations).
@@ -10041,6 +10047,7 @@ var DashticzDeviceEditor = (function () {
         key: 'station',
         type: 'select',
         def: '',
+        dynamic: true,
         full: 1,
         options: function (t) {
           return [['', (t && t.weatherinfo_block_station_auto) || '']].concat(
@@ -10048,11 +10055,11 @@ var DashticzDeviceEditor = (function () {
           );
         },
       },
-      { key: 'pollminutes', type: 'number', def: 5, range: [1, 60, 1] },
       {
         key: 'language',
         type: 'select',
         def: 'nl',
+        section: 'text',
         options: function () {
           return [
             ['nl', 'Nederlands'],
@@ -10064,7 +10071,6 @@ var DashticzDeviceEditor = (function () {
         key: 'layout',
         type: 'select',
         def: 'card',
-        full: 1,
         options: function (t) {
           return [
             ['card', t.weatherinfo_block_layout_card],
@@ -10091,7 +10097,13 @@ var DashticzDeviceEditor = (function () {
       },
       // Each switch starts a row, with the setting that belongs to it at its
       // right.
-      { key: 'showicon', type: 'switch', def: true, rowstart: 1 },
+      {
+        key: 'showicon',
+        type: 'switch',
+        def: true,
+        rowstart: 1,
+        section: 'display',
+      },
       {
         key: 'icons',
         type: 'select',
@@ -10104,12 +10116,40 @@ var DashticzDeviceEditor = (function () {
           ];
         },
       },
+      { key: 'showrainfall', type: 'switch', def: false, rowstart: 1 },
       // Layout card only: a moving background per weather type, with the rain
       // forecast as a wave.
-      { key: 'background', type: 'switch', def: false, rowstart: 1 },
+      {
+        key: 'background',
+        type: 'switch',
+        def: false,
+        rowstart: 1,
+        full: 1,
+        section: 'background',
+      },
+      // The sun of the background (a tile without the weather icon).
+      {
+        key: 'sun',
+        type: 'select',
+        def: '',
+        options: function (t) {
+          return [
+            ['', t.weatherinfo_block_sun_classic],
+            ['sparks', t.weatherinfo_block_sun_sparks],
+            ['crown', t.weatherinfo_block_sun_crown],
+            ['beams', t.weatherinfo_block_sun_beams],
+          ];
+        },
+      },
       // Speed of that background in percent.
       { key: 'speed', type: 'number', def: 100, range: [10, 300, 10] },
-      { key: 'showrainfall', type: 'switch', def: false, rowstart: 1 },
+      {
+        key: 'pollminutes',
+        type: 'number',
+        def: 5,
+        range: [1, 60, 1],
+        section: 'update',
+      },
       { key: 'fontsize', type: 'number', def: null, range: [8, 60, 1] },
     ],
   };
@@ -10154,6 +10194,14 @@ var DashticzDeviceEditor = (function () {
     html += '<div class="de-weatherinfo-grid">';
     WEATHERINFO_SETTINGS.forEach(function (setting) {
       if (setting.key === 'fontsize') return;
+      if (setting.section) {
+        html +=
+          '<h6 class="de-section-title de-weatherinfo-section" data-section="' +
+          setting.section +
+          '">' +
+          _esc(t['weatherinfo_block_section_' + setting.section]) +
+          '</h6>';
+      }
       html += _settingHtml(
         WEATHERINFO_SECTION,
         prefix,
@@ -10179,8 +10227,15 @@ var DashticzDeviceEditor = (function () {
       showicon: card,
       icons: !card || control('showicon').is(':checked'),
       background: card,
+      sun:
+        card &&
+        control('background').is(':checked') &&
+        !control('showicon').is(':checked'),
       speed: card && control('background').is(':checked'),
     };
+    $fields
+      .find('.de-weatherinfo-section[data-section="background"]')
+      .toggleClass('d-none', !card);
     Object.keys(show).forEach(function (key) {
       control(key)
         .closest('.de-weatherinfo-field')
