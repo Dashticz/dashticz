@@ -1,4 +1,4 @@
 {
-    "version": "4.2264",
-    "last_changes": "Weather Info: at night a few random stars sparkle, each on its own rhythm."
+    "version": "4.2265",
+    "last_changes": "Garbage widget layout 2: the street in the moving background follows the sun. By day, from sunrise to sunset, the houses have bright colors and the lamps are off; at night the street is dark as before, now with stars. The background of the tile stays black."
 }

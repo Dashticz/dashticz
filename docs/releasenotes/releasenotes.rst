@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2265 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the street in the moving background follows the sun. By day, from sunrise to sunset, the houses have bright colors and the lamps are off; at night the street is dark as before, now with stars. The background of the tile stays black.
+
 v4.2264 (28-12-2026)
 ----------------------
 

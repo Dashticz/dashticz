@@ -1242,7 +1242,7 @@
       "garbage_bgspeed": "Disposition 2 : vitesse de l'arrière-plan (%)",
       "garbage_scene_none": "Aucun",
       "garbage_scene_truck": "Silhouette d'un camion",
-      "garbage_scene_street": "Rue le soir",
+      "garbage_scene_street": "Rue (jour et nuit)",
       "garbage_scene_lift": "Vidage du bac",
       "garbage_scene_line": "Dessin au trait",
       "garbage_scene_transparency": "Disposition 2 : transparence de l'arrière-plan (%)",

@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2265": "Garbage widget layout 2: the street in the moving background follows the sun. By day, from sunrise to sunset, the houses have bright colors and the lamps are off; at night the street is dark as before, now with stars. The background of the tile stays black.",
     "4.2264": "Weather Info: at night a few random stars sparkle, each on its own rhythm.",
     "4.2263": "Weather Info: the stars at night sparkle more often (two stars take turns, each every three seconds).",
     "4.2262": "Weather Info: the half sun on a partly cloudy day is more transparent (70% of the first design).",

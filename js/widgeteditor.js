@@ -4365,7 +4365,7 @@ var DashticzWidgetEditor = (function () {
         {
           none: lg.garbage_scene_none || 'None',
           truck: lg.garbage_scene_truck || 'Silhouette of a truck',
-          street: lg.garbage_scene_street || 'Evening street',
+          street: lg.garbage_scene_street || 'Street (day and night)',
           lift: lg.garbage_scene_lift || 'Emptying the bin',
           line: lg.garbage_scene_line || 'Line drawing',
         }

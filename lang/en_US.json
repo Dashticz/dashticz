@@ -1246,7 +1246,7 @@
       "garbage_bgspeed": "Layout 2: background speed (%)",
       "garbage_scene_none": "None",
       "garbage_scene_truck": "Silhouette of a truck",
-      "garbage_scene_street": "Evening street",
+      "garbage_scene_street": "Street (day and night)",
       "garbage_scene_lift": "Emptying the bin",
       "garbage_scene_line": "Line drawing",
       "garbage_scene_transparency": "Layout 2: background transparency (%)",

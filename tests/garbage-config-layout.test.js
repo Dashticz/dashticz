@@ -91,6 +91,11 @@ test('Garbage layout 2 scenes draw the bins in the color of the waste', () => {
         html.includes('trash-lift'),
         name === 'lift' && state === 'today'
       );
+      // By day the street is light and the stars and the lamps are gone.
+      const day = garbage.sceneHtml(name, state, bins, {}, 'x', true);
+      assert.doesNotMatch(day, /undefined|NaN|dt-scene-stars|dt-scene-beam/);
+      assert.equal(html.includes('dt-scene-stars'), name !== 'line');
+      assert.equal(day.includes('#6fa3c4'), name !== 'line');
     }
   }
 });
