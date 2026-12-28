@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2257": "Weather Info: after sunset the sun becomes a crescent moon with stars that drift slowly by; with an overcast sky the stars stand still behind the drifting clouds; now and then one star sparkles. Day and night of a chosen station follow the position of the sun.",
     "4.2256": "Weather Info: the chosen weather station is kept after saving and reopening the settings (a saved station was reset because it was not in the station list yet).",
     "4.2255": "Weather Info: the sun in the moving background fades smoothly to black at the right edge of the tile.",
     "4.2254": "Weather Info: three more suns for the moving background (many sparks, ring of rays and soft beams on the horizon), chosen in Device Config, and the settings of the weather tile are grouped under headings (location, text, display, moving background, refresh).",

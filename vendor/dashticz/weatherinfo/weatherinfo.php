@@ -215,19 +215,46 @@ function dashticz_weatherinfo_stations()
     }, '', 60, 6 * 3600);
 }
 
+/* Is the sun up at this position? Calculated, so a station whose icon still
+ * shows the day after sunset does not keep the sun in the tile. */
+function dashticz_weatherinfo_is_day($lat, $lon, $time = null)
+{
+    $time = $time === null ? time() : $time;
+    $info = date_sun_info($time, (float) $lat, (float) $lon);
+    if (!is_array($info) || !isset($info['sunrise'], $info['sunset'])) {
+        return null;
+    }
+    if (is_bool($info['sunrise']) || is_bool($info['sunset'])) {
+        // Polar day (true) or polar night (false).
+        return $info['sunrise'] === true;
+    }
+    return $time >= $info['sunrise'] && $time < $info['sunset'];
+}
+
 function dashticz_weatherinfo_current($lat, $lon, $station = '')
 {
     $weather = dashticz_weatherinfo_pick(dashticz_weatherinfo_stations(), $lat, $lon, DASHTICZ_WEATHERINFO_MAX_KM, $station);
     if (!empty($weather['selected'])) {
         // A chosen station gives its own description and icon.
         unset($weather['selected']);
-        return $weather;
+        return dashticz_weatherinfo_station_day($weather, $lat, $lon);
     }
     unset($weather['selected']);
     try {
         $weather = dashticz_weatherinfo_merge_openmeteo($weather, dashticz_weatherinfo_openmeteo($lat, $lon));
     } catch (RuntimeException $error) {
         // Keep the description and icon of the station.
+        $weather = dashticz_weatherinfo_station_day($weather, $lat, $lon);
+    }
+    return $weather;
+}
+
+// The description of a station: day or night from the position of the sun.
+function dashticz_weatherinfo_station_day($weather, $lat, $lon)
+{
+    $day = dashticz_weatherinfo_is_day($lat, $lon);
+    if ($day !== null) {
+        $weather['isDay'] = $day;
     }
     return $weather;
 }

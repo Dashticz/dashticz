@@ -2171,6 +2171,22 @@ test('Weather Info picks a chosen station and lists the stations in range', () =
   ]);
 });
 
+test('Weather Info calculates day and night from the position of the sun', () => {
+  const dir = path.join(root, 'vendor/dashticz').replace(/\\/g, '/');
+  const noon = Date.UTC(2026, 11, 28, 12, 0) / 1000;
+  const evening = Date.UTC(2026, 11, 28, 17, 30) / 1000;
+  const script =
+    `require '${dir}/weatherinfo/weatherinfo.php';` +
+    ` echo json_encode(array(` +
+    `dashticz_weatherinfo_is_day(52.37, 4.9, ${noon}),` +
+    `dashticz_weatherinfo_is_day(52.37, 4.9, ${evening}),` +
+    `dashticz_weatherinfo_is_day(80, 20, ${noon})));`;
+  const result = spawnSync('php', ['-r', script], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  // Day at noon, night at 18:30 local time, polar night in December.
+  assert.deepEqual(JSON.parse(result.stdout), [true, false, false]);
+});
+
 test('Weather Info takes description and icon from Open-Meteo', () => {
   const dir = path.join(root, 'vendor/dashticz').replace(/\\/g, '/');
   const script =

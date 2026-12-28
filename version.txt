@@ -1,4 +1,4 @@
 {
-    "version": "4.2256",
-    "last_changes": "Weather Info: the chosen weather station is kept after saving and reopening the settings (a saved station was reset because it was not in the station list yet)."
+    "version": "4.2257",
+    "last_changes": "Weather Info: after sunset the sun becomes a crescent moon with stars that drift slowly by; with an overcast sky the stars stand still behind the drifting clouds; now and then one star sparkles. Day and night of a chosen station follow the position of the sun."
 }

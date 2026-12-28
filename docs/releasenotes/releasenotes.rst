@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2257 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: after sunset the sun becomes a crescent moon with stars that drift slowly by; with an overcast sky the stars stand still behind the drifting clouds; now and then one star sparkles. Day and night of a chosen station follow the position of the sun.
+
 v4.2256 (28-12-2026)
 ----------------------
 

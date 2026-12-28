@@ -646,19 +646,60 @@ var DT_weatherinfo = (function () {
     beams: drawSunBeams,
   };
 
-  function drawMoon(ctx, w, h, time) {
-    var x = w * 0.88;
-    var y = h * 0.45;
-    var radius = Math.min(h * 0.17, w * 0.05);
-    PARTICLES.slice(0, 45).forEach(function (p) {
+  // The stars of the night sky. With drift they float slowly to the left (a
+  // clear sky); without, they stay where they are (an overcast sky, where the
+  // clouds are the ones that move). Now and then one star sparkles.
+  var STAR_COUNT = 45;
+  function starPosition(p, w, h, time, drift) {
+    var x = p.x * w;
+    if (drift) x -= (time / 1000) * (1.2 + 2 * p.z);
+    return [mod(x, w), p.y * h];
+  }
+
+  function drawStars(ctx, w, h, time, drift) {
+    PARTICLES.slice(0, STAR_COUNT).forEach(function (p) {
+      var at = starPosition(p, w, h, time, drift);
       ctx.fillStyle =
         'rgba(255,255,255,' +
         (0.2 + 0.6 * Math.abs(Math.sin((time / 1300) * p.z + p.p))) +
         ')';
       ctx.beginPath();
-      ctx.arc(p.x * w, p.y * h, 1.4 * p.z, 0, TAU);
+      ctx.arc(at[0], at[1], 1.4 * p.z, 0, TAU);
       ctx.fill();
     });
+    // One star at a time sparkles for about two seconds, every eight.
+    var round = Math.floor(time / 8000);
+    var phase = (time % 8000) / 2000;
+    if (phase < 1) {
+      var star = PARTICLES[(round * 7 + 3) % STAR_COUNT];
+      var spot = starPosition(star, w, h, time, drift);
+      var level = Math.sin(Math.PI * phase);
+      var size = 6 + 9 * level;
+      softDot(
+        ctx,
+        spot[0],
+        spot[1],
+        10 + 8 * level,
+        '210,225,255',
+        0.5 * level
+      );
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255,255,255,' + 0.9 * level + ')';
+      ctx.beginPath();
+      ctx.moveTo(spot[0] - size, spot[1]);
+      ctx.lineTo(spot[0] + size, spot[1]);
+      ctx.moveTo(spot[0], spot[1] - size);
+      ctx.lineTo(spot[0], spot[1] + size);
+      ctx.stroke();
+    }
+  }
+
+  function drawMoon(ctx, w, h, time, scene) {
+    var x = w * 0.88;
+    var y = h * 0.45;
+    var radius = Math.min(h * 0.17, w * 0.05);
+    // The stars float by in a clear sky and stand still behind the clouds.
+    drawStars(ctx, w, h, time, !(scene && scene.shape === 'moon_cloud'));
     softDot(ctx, x, y, h * 0.55, '120,130,255', 0.26);
     ctx.fillStyle = gradient(
       ctx,
@@ -680,6 +721,7 @@ var DT_weatherinfo = (function () {
       true
     );
     ctx.fill();
+    fadeRightEdge(ctx, w, h);
   }
 
   // Two soft clouds, drawn once: round puffs on a flat base, light at the top
@@ -747,8 +789,9 @@ var DT_weatherinfo = (function () {
       drawSun(ctx, w, h, time, scene);
     }
     if (!scene.icon && scene.shape === 'moon_cloud') {
-      drawMoon(ctx, w, h, time);
+      drawMoon(ctx, w, h, time, scene);
     }
+    if (scene.night && overcast) drawStars(ctx, w, h, time, false);
     var size = h * (overcast ? 2.1 : 1.7);
     var count = overcast
       ? Math.max(6, Math.round((w / size) * 3))
@@ -979,6 +1022,7 @@ var DT_weatherinfo = (function () {
         icon && (shape === 'sun' || shape === 'moon') ? null : SCENES[shape],
       wind: Math.max(0, Number(res.weather.windBft) || 0),
       sunStyle: sunStyle(block),
+      night: res.weather.isDay === false,
       mm: rain ? rain.mmNow : 0,
       rain: null,
     };
