@@ -10031,10 +10031,23 @@ var DashticzDeviceEditor = (function () {
     labelPrefix: 'weatherinfo_block_',
     fieldClass: 'de-weatherinfo-field',
     saveOrder:
-      'lat lon pollminutes language layout showicon icons background speed parts showrainfall fontsize',
+      'lat lon station pollminutes language layout showicon icons background speed parts showrainfall fontsize',
     settings: [
       { key: 'lat', type: 'text', def: '', max: 12 },
       { key: 'lon', type: 'text', def: '', max: 12 },
+      // The weather station for the temperature, wind, description and icon;
+      // the list is downloaded for the location (_loadWeatherinfoStations).
+      {
+        key: 'station',
+        type: 'select',
+        def: '',
+        full: 1,
+        options: function (t) {
+          return [['', (t && t.weatherinfo_block_station_auto) || '']].concat(
+            _weatherinfoStations
+          );
+        },
+      },
       { key: 'pollminutes', type: 'number', def: 5, range: [1, 60, 1] },
       {
         key: 'language',
@@ -10101,6 +10114,8 @@ var DashticzDeviceEditor = (function () {
     ],
   };
   var WEATHERINFO_SETTINGS = WEATHERINFO_SECTION.settings;
+  // The stations of the station list: [name, 'name (12 km)'], nearest first.
+  var _weatherinfoStations = [];
   var WEATHERINFO_FIELDS = _settingFieldNames(WEATHERINFO_SECTION, 'wimode');
 
   // Stored custom-field rows -> the Weather Info values (every setting key).
@@ -10119,6 +10134,17 @@ var DashticzDeviceEditor = (function () {
   function _weatherinfoFieldsHtml(prefix, values) {
     var t = _translations();
     var v = $.extend(_weatherinfoValuesFromRows([]), values || {});
+    // The saved station stays selectable until the list has been downloaded.
+    if (
+      v.station &&
+      !_weatherinfoStations.some(function (item) {
+        return item[0] === v.station;
+      })
+    ) {
+      _weatherinfoStations = _weatherinfoStations.concat([
+        [v.station, v.station],
+      ]);
+    }
     var html =
       '<div class="de-weatherinfo-fields" data-weatherinfo-prefix="' +
       _esc(prefix) +
@@ -10162,8 +10188,99 @@ var DashticzDeviceEditor = (function () {
     });
   }
 
+  // The location of the fields, else the one of Domoticz: {lat, lon} or null.
+  function _weatherinfoFieldLocation($popup) {
+    var lat = parseFloat(
+      String($popup.find('[id$="-weatherinfo-lat"]').val() || '').replace(
+        ',',
+        '.'
+      )
+    );
+    var lon = parseFloat(
+      String($popup.find('[id$="-weatherinfo-lon"]').val() || '').replace(
+        ',',
+        '.'
+      )
+    );
+    if (isFinite(lat) && isFinite(lon)) return { lat: lat, lon: lon };
+    try {
+      var where = Domoticz.getAllDevices()['_settings'].Location || {};
+      lat = parseFloat(where.Latitude);
+      lon = parseFloat(where.Longitude);
+      if (isFinite(lat) && isFinite(lon)) return { lat: lat, lon: lon };
+    } catch (e) {
+      // No location known.
+    }
+    return null;
+  }
+
+  // The station list of the fields: the stations within range of the
+  // location, nearest first; the chosen station stays in the list when it is
+  // out of range or the download fails.
+  function _loadWeatherinfoStations($popup) {
+    var $select = $popup.find('[id$="-weatherinfo-station"]');
+    if (!$select.length) return;
+    var where = _weatherinfoFieldLocation($popup);
+    var t = _translations();
+    function fill(list) {
+      var chosen = String($select.val() || '');
+      _weatherinfoStations = list;
+      if (
+        chosen &&
+        !list.some(function (item) {
+          return item[0] === chosen;
+        })
+      ) {
+        _weatherinfoStations = list.concat([[chosen, chosen]]);
+      }
+      var html =
+        '<option value="">' +
+        _esc(t.weatherinfo_block_station_auto) +
+        '</option>';
+      _weatherinfoStations.forEach(function (item) {
+        html +=
+          '<option value="' +
+          _esc(item[0]) +
+          '">' +
+          _esc(item[1]) +
+          '</option>';
+      });
+      $select.html(html);
+      $select.val(chosen);
+    }
+    if (!where) {
+      fill(_weatherinfoStations);
+      return;
+    }
+    DT_function.bridge('weatherinfo/index.php', {
+      lat: where.lat,
+      lon: where.lon,
+      stations: true,
+    }).then(
+      function (res) {
+        fill(
+          ((res && res.stations) || []).map(function (station) {
+            return [
+              String(station.name),
+              station.name + ' (' + station.distance + ' km)',
+            ];
+          })
+        );
+      },
+      function () {
+        fill(_weatherinfoStations);
+      }
+    );
+  }
+
   // Drag the parts of the text into the order they are shown in.
   function _wireWeatherinfoFields($popup) {
+    $popup
+      .find('[id$="-weatherinfo-lat"], [id$="-weatherinfo-lon"]')
+      .on('change', function () {
+        _loadWeatherinfoStations($popup);
+      });
+    _loadWeatherinfoStations($popup);
     $popup.find('.de-weatherinfo-fields').on('change', function () {
       _toggleWeatherinfoFields($popup);
     });

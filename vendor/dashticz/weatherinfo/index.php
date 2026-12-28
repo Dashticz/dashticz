@@ -19,7 +19,13 @@ header('Pragma: no-cache');
  * fallback), all in custom/cache/weatherinfo/. Several connected dashboards
  * share one download. The texts, icons and units are made in the browser.
  *
- * Request (JSON): {"lat": 52.37, "lon": 4.9, "pollMinutes": 5}
+ * Request (JSON): {"lat": 52.37, "lon": 4.9, "pollMinutes": 5,
+ *                   "station": "Rotterdam Geulhaven" (optional)}
+ * A chosen station gives the temperature, wind, description and icon itself
+ * (without Open-Meteo); an unknown station is ignored.
+ * Request {"lat": 52.37, "lon": 4.9, "stations": true} returns the stations
+ * within range for the settings list: {"stations": [{"name": "...",
+ * "distance": 12}, ...]}.
  * Response: {"rain": [[raw, "HH:MM"], ...] | null,
  *            "weather": {"station": "Schiphol", "distance": 12 (km),
  *                        "icon": "c" ("cc" at night), "description":
@@ -43,6 +49,11 @@ try {
     if ($lat === null || $lon === null) {
         throw new RuntimeException('No valid location found. Check lat/lon in Domoticz or in the widget settings.');
     }
+    if (!empty($input['stations'])) {
+        echo json_encode(array('stations' => dashticz_weatherinfo_station_list(dashticz_weatherinfo_stations(), $lat, $lon)));
+        exit;
+    }
+    $station = isset($input['station']) && is_string($input['station']) ? trim(substr($input['station'], 0, 80)) : '';
     $pollMinutes = isset($input['pollMinutes']) ? (int) $input['pollMinutes'] : 5;
     $pollMinutes = max(1, min(60, $pollMinutes));
 
@@ -53,7 +64,7 @@ try {
         $result['errors'][] = $error->getMessage();
     }
     try {
-        $result['weather'] = dashticz_weatherinfo_current($lat, $lon);
+        $result['weather'] = dashticz_weatherinfo_current($lat, $lon, $station);
     } catch (RuntimeException $error) {
         $result['errors'][] = $error->getMessage();
     }

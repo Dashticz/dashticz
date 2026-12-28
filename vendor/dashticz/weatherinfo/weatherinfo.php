@@ -116,7 +116,7 @@ function dashticz_weatherinfo_distance($lat1, $lon1, $lat2, $lon2)
  * measure (temperature, wind) comes from the nearest station that does,
  * within the maximum distance. isDay follows the icon code (a doubled letter
  * is the night icon, like the plugin reads it). */
-function dashticz_weatherinfo_pick($stations, $lat, $lon, $maxKm = DASHTICZ_WEATHERINFO_MAX_KM)
+function dashticz_weatherinfo_pick($stations, $lat, $lon, $maxKm = DASHTICZ_WEATHERINFO_MAX_KM, $chosen = '')
 {
     $ranked = array();
     foreach ($stations as $station) {
@@ -131,10 +131,23 @@ function dashticz_weatherinfo_pick($stations, $lat, $lon, $maxKm = DASHTICZ_WEAT
     usort($ranked, function ($a, $b) {
         return $a[0] <=> $b[0];
     });
-    $nearest = $ranked[0][1];
+    $first = $ranked[0];
+    $selected = false;
+    // A station chosen in the widget settings (by name) replaces the nearest
+    // one, when it is still in the feed and within range.
+    if ($chosen !== '') {
+        foreach ($ranked as $item) {
+            if (strcasecmp($item[1]['name'], $chosen) === 0) {
+                $first = $item;
+                $selected = true;
+                break;
+            }
+        }
+    }
+    $nearest = $first[1];
     $weather = array(
         'station' => $nearest['name'],
-        'distance' => (int) round($ranked[0][0]),
+        'distance' => (int) round($first[0]),
         'icon' => $nearest['icon'],
         'description' => $nearest['description'],
     );
@@ -142,6 +155,16 @@ function dashticz_weatherinfo_pick($stations, $lat, $lon, $maxKm = DASHTICZ_WEAT
         $weather['isDay'] = false;
     } elseif ($nearest['icon'] !== '') {
         $weather['isDay'] = true;
+    }
+    if ($selected) {
+        $weather['selected'] = true;
+    }
+    if (isset($nearest['temperature'])) {
+        $weather['temperature'] = $nearest['temperature'];
+    }
+    if (isset($nearest['windBft'])) {
+        $weather['windBft'] = $nearest['windBft'];
+        $weather['windDirection'] = $nearest['windDirection'];
     }
     foreach ($ranked as $item) {
         if (!isset($weather['temperature']) && isset($item[1]['temperature'])) {
@@ -192,15 +215,40 @@ function dashticz_weatherinfo_stations()
     }, '', 60, 6 * 3600);
 }
 
-function dashticz_weatherinfo_current($lat, $lon)
+function dashticz_weatherinfo_current($lat, $lon, $station = '')
 {
-    $weather = dashticz_weatherinfo_pick(dashticz_weatherinfo_stations(), $lat, $lon);
+    $weather = dashticz_weatherinfo_pick(dashticz_weatherinfo_stations(), $lat, $lon, DASHTICZ_WEATHERINFO_MAX_KM, $station);
+    if (!empty($weather['selected'])) {
+        // A chosen station gives its own description and icon.
+        unset($weather['selected']);
+        return $weather;
+    }
+    unset($weather['selected']);
     try {
         $weather = dashticz_weatherinfo_merge_openmeteo($weather, dashticz_weatherinfo_openmeteo($lat, $lon));
     } catch (RuntimeException $error) {
         // Keep the description and icon of the station.
     }
     return $weather;
+}
+
+/* The stations within range of a position, nearest first, for the station
+ * list in the widget settings: [{"name": "Rotterdam Geulhaven", "distance": 15}, ...]. */
+function dashticz_weatherinfo_station_list($stations, $lat, $lon, $maxKm = DASHTICZ_WEATHERINFO_MAX_KM)
+{
+    $ranked = array();
+    foreach ($stations as $station) {
+        $km = dashticz_weatherinfo_distance((float) $lat, (float) $lon, $station['lat'], $station['lon']);
+        if ($km <= $maxKm && $station['name'] !== '') {
+            $ranked[] = array('name' => $station['name'], 'distance' => (int) round($km), 'km' => $km);
+        }
+    }
+    usort($ranked, function ($a, $b) {
+        return $a['km'] <=> $b['km'];
+    });
+    return array_map(function ($item) {
+        return array('name' => $item['name'], 'distance' => $item['distance']);
+    }, $ranked);
 }
 
 /* Open-Meteo WMO weather code -> [Buienradar icon letter, Dutch description].

@@ -2119,6 +2119,58 @@ test('Weather Info bridge validates the location and parses both feeds', () => {
   }
 });
 
+test('Weather Info picks a chosen station and lists the stations in range', () => {
+  const dir = path.join(root, 'vendor/dashticz').replace(/\\/g, '/');
+  const feed = JSON.stringify({
+    actual: {
+      stationmeasurements: [
+        {
+          stationname: 'Meetstation Schiphol',
+          lat: 52.3,
+          lon: 4.77,
+          iconurl: 'https://x.nl/image/weather-icons/a.png',
+          weatherdescription: 'Zonnig',
+          temperature: 9.5,
+        },
+        {
+          stationname: 'Meetstation Zonder',
+          lat: 52.4,
+          lon: 4.8,
+          iconurl: 'https://x.nl/image/weather-icons/c.png',
+          weatherdescription: 'Bewolkt',
+        },
+        {
+          stationname: 'Meetstation Ver weg',
+          lat: 40,
+          lon: 4,
+          iconurl: 'https://x.nl/image/weather-icons/c.png',
+          weatherdescription: 'Bewolkt',
+        },
+      ],
+    },
+  });
+  const stations = `dashticz_weatherinfo_parse_stations(${JSON.stringify(feed)})`;
+  const script =
+    `require '${dir}/weatherinfo/weatherinfo.php';` +
+    ` echo json_encode(array(` +
+    `dashticz_weatherinfo_pick(${stations}, 52.45, 4.8, 75, 'schiphol'),` +
+    `dashticz_weatherinfo_pick(${stations}, 52.45, 4.8, 75, 'Bestaat niet'),` +
+    `dashticz_weatherinfo_station_list(${stations}, 52.45, 4.8)));`;
+  const result = spawnSync('php', ['-r', script], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  const [chosen, unknown, list] = JSON.parse(result.stdout);
+  assert.equal(chosen.station, 'Schiphol');
+  assert.equal(chosen.selected, true);
+  assert.equal(chosen.description, 'Zonnig');
+  assert.equal(chosen.temperature, 9.5);
+  assert.equal(unknown.station, 'Zonder');
+  assert.equal(unknown.selected, undefined);
+  assert.deepEqual(list, [
+    { name: 'Zonder', distance: 6 },
+    { name: 'Schiphol', distance: 17 },
+  ]);
+});
+
 test('Weather Info takes description and icon from Open-Meteo', () => {
   const dir = path.join(root, 'vendor/dashticz').replace(/\\/g, '/');
   const script =

@@ -1,4 +1,4 @@
 {
-    "version": "4.2252",
-    "last_changes": "Weather Info: the weather icon in the line of text is centered vertically in that line."
+    "version": "4.2253",
+    "last_changes": "Weather Info: choose a weather station from a list of the stations near the location; a chosen station gives its own temperature, wind, description and icon."
 }

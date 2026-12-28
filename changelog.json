@@ -1,5 +1,6 @@
 {
   "changelog": {
+    "4.2253": "Weather Info: choose a weather station from a list of the stations near the location; a chosen station gives its own temperature, wind, description and icon.",
     "4.2252": "Weather Info: the weather icon in the line of text is centered vertically in that line.",
     "4.2251": "Weather Info tile: the weather description and icon now come from Open-Meteo, a model for your exact location, instead of the nearest Buienradar station (which could report \"Zwaar bewolkt\" while the sky was partly sunny). Temperature, wind and the rain forecast stay with Buienradar, and the station's own description is used when Open-Meteo cannot be reached.",
     "4.2249": "Multi-device blocks: clicking a block that combines several devices (for example a temperature and its setpoint) now opens one graph with all of those devices, instead of only the graph of the main device (Dashticz issue 1442).",

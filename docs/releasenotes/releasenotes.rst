@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v4.2253 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: choose a weather station from a list of the stations near the location; a chosen station gives its own temperature, wind, description and icon.
+
 v4.2252 (28-12-2026)
 ----------------------
 

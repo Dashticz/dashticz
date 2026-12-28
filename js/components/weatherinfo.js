@@ -12,6 +12,9 @@
  * configured per block, and dispatched on wimode ('forecast'):
  *
  *   wilat, wilon   optional location; empty = the location of Domoticz
+ *   wistation      optional name of a Buienradar weather station for the
+ *                  temperature, wind, description and icon (default: the
+ *                  nearest station, description from Open-Meteo)
  *   wipollminutes  how often the rain forecast is downloaded (default 5)
  *   wilanguage     'nl' (default) | 'en': language of the status text, the
  *                  weather description and the wind direction
@@ -1267,6 +1270,7 @@ var DT_weatherinfo = (function () {
     DT_function.bridge('weatherinfo/index.php', {
       lat: where.lat,
       lon: where.lon,
+      station: String(block.wistation || ''),
       pollMinutes: DT_function.clampNumber(block.wipollminutes, 5, 1, 60, true),
     }).then(
       function (res) {
