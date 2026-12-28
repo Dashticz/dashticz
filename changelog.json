@@ -1,5 +1,12 @@
 {
   "changelog": {
+    "4.2264": "Weather Info: at night a few random stars sparkle, each on its own rhythm.",
+    "4.2263": "Weather Info: the stars at night sparkle more often (two stars take turns, each every three seconds).",
+    "4.2262": "Weather Info: the half sun on a partly cloudy day is more transparent (70% of the first design).",
+    "4.2261": "Weather Info: the half sun on a partly cloudy day is 10% less transparent.",
+    "4.2260": "Weather Info: a partly cloudy day shows a soft half sun at the top edge behind the clouds, above the middle of the tile.",
+    "4.2259": "Garbage widget layout 2: the bins in the moving background are 40% larger on the days without the garbage truck.",
+    "4.2258": "Weather Info: the sparkling star at night now appears twice as often (every four seconds instead of every eight).",
     "4.2257": "Weather Info: after sunset the sun becomes a crescent moon with stars that drift slowly by; with an overcast sky the stars stand still behind the drifting clouds; now and then one star sparkles. Day and night of a chosen station follow the position of the sun.",
     "4.2256": "Weather Info: the chosen weather station is kept after saving and reopening the settings (a saved station was reset because it was not in the station list yet).",
     "4.2255": "Weather Info: the sun in the moving background fades smoothly to black at the right edge of the tile.",

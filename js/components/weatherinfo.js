@@ -397,6 +397,17 @@ var DT_weatherinfo = (function () {
     fadeRightEdge(ctx, w, h);
   }
 
+  // Partly cloudy by day: a soft half sun over the top edge, above the middle
+  // of the tile, behind the clouds. 30% more transparent than the first
+  // design.
+  function drawTopSun(ctx, w, h, time) {
+    var x = w * 0.56;
+    var pulse = 0.85 + 0.15 * Math.sin(time / 1800);
+    softDot(ctx, x, -h * 0.1, h * 1.5, '255,190,100', 0.21 * pulse);
+    softDot(ctx, x, -h * 0.05, h * 0.55, '255,225,160', 0.455 * pulse);
+    fadeRightEdge(ctx, w, h);
+  }
+
   // The light fades smoothly to black at the right edge of the tile.
   function fadeRightEdge(ctx, w, h) {
     ctx.save();
@@ -667,11 +678,16 @@ var DT_weatherinfo = (function () {
       ctx.arc(at[0], at[1], 1.4 * p.z, 0, TAU);
       ctx.fill();
     });
-    // One star at a time sparkles for about two seconds, every eight.
-    var round = Math.floor(time / 8000);
-    var phase = (time % 8000) / 2000;
-    if (phase < 1) {
-      var star = PARTICLES[(round * 7 + 3) % STAR_COUNT];
+    // A few random stars sparkle, each on its own rhythm of four to nine
+    // seconds, so now and then one, two or three stars sparkle together.
+    for (var track = 0; track < 6; track++) {
+      var q = PARTICLES[track + 40];
+      var period = 4000 + q.z * 5000;
+      var shifted = time + q.p * period;
+      var round = Math.floor(shifted / period);
+      var phase = (shifted % period) / 1800;
+      if (phase >= 1) continue;
+      var star = PARTICLES[(round * 13 + track * 7 + 3) % STAR_COUNT];
       var spot = starPosition(star, w, h, time, drift);
       var level = Math.sin(Math.PI * phase);
       var size = 6 + 9 * level;
@@ -786,7 +802,7 @@ var DT_weatherinfo = (function () {
     var images = getClouds();
     var overcast = scene.shape === 'cloud';
     if (!scene.icon && scene.shape === 'sun_cloud') {
-      drawSun(ctx, w, h, time, scene);
+      drawTopSun(ctx, w, h, time);
     }
     if (!scene.icon && scene.shape === 'moon_cloud') {
       drawMoon(ctx, w, h, time, scene);

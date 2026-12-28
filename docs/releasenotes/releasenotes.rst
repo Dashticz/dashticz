@@ -1,6 +1,55 @@
 Release Notes
 =============
 
+v4.2264 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: at night a few random stars sparkle, each on its own rhythm.
+
+v4.2263 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the stars at night sparkle more often (two stars take turns, each every three seconds).
+
+v4.2262 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the half sun on a partly cloudy day is more transparent (70% of the first design).
+
+v4.2261 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the half sun on a partly cloudy day is 10% less transparent.
+
+v4.2260 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: a partly cloudy day shows a soft half sun at the top edge behind the clouds, above the middle of the tile.
+
+v4.2259 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the bins in the moving background are 40% larger on the days without the garbage truck.
+
+v4.2258 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the sparkling star at night now appears twice as often (every four seconds instead of every eight).
+
 v4.2257 (28-12-2026)
 ----------------------
 

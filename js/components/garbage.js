@@ -1057,9 +1057,11 @@ SENSOR_LOCATIONS_TO_URL = {
   function sceneHtml(name, state, bins, options, id) {
     var today = state === 'today';
     var width = 230;
-    var scale = today && name === 'street' ? 0.42 : 0.5;
-    var top = today && name === 'street' ? 49 : 52;
-    var right = today ? (name === 'street' ? 82 : 64) : 112;
+    // Without the truck there is room for large bins. On the day itself they
+    // stay in proportion to the truck.
+    var scale = !today ? 0.7 : name === 'street' ? 0.42 : 0.5;
+    var top = !today ? 34.6 : name === 'street' ? 49 : 52;
+    var right = !today ? 100 : name === 'street' ? 82 : 64;
     var subject = bins
       .slice(0, 3)
       .map(function (bin, index) {
