@@ -36,6 +36,20 @@
   );
 }
 
+.dt-scene-stars {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 40%) 40%, #000 62%);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 40%) 40%, #000 62%);
+}
+
+.dt-scene-stars i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.8;
+}
+
 .dt-scene-ground {
   position: absolute;
   right: 0;
@@ -100,6 +114,12 @@
 @keyframes dt-scene-pass {
   to {
     transform: translateX(-11.1111%);
+  }
+}
+
+@keyframes dt-scene-twinkle {
+  50% {
+    opacity: 0.2;
   }
 }
 

@@ -223,3 +223,58 @@ test('the scene of layout 2 and its transparency are kept', async ({
   // The scene brings its own bins.
   await expect(tile.locator('.trashcard-kliko')).toHaveCount(0);
 });
+
+test('the street of layout 2 is light from sunrise to sunset', async ({
+  page,
+  request,
+}, testInfo) => {
+  test.setTimeout(90000);
+  const cfgName = `CONFIGBIN${process.pid}${testInfo.workerIndex}${Date.now()}.js`;
+  const cfgPath = path.join(root, 'custom', cfgName);
+  files.push(cfgPath);
+  fs.writeFileSync(
+    cfgPath,
+    fs.readFileSync(path.join(root, 'tests', 'CONFIG.pw.js'), 'utf8') +
+      GLOBALS +
+      screens('screen2_widget_garbage').replace(
+        "title: 'Bins',",
+        "title: 'Bins', glayout: 2, scene: 'street', daysahead: 7, switchtime: '00:00',"
+      ) +
+      `// ${cfgName}\n`
+  );
+  const served = await request
+    .get(`${baseUrl}/custom/${cfgName}`)
+    .then((response) => response.text())
+    .catch(() => '');
+  test.skip(
+    !served.includes(`// ${cfgName}`),
+    'dashboard is not served from this checkout'
+  );
+  await page.route('**/ical/index.php*', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ 1: { date: '2025-04-12', title: 'Papier' } }),
+    })
+  );
+  const stars = page.locator('.screen1 .trash > .trash-scene .dt-scene-stars');
+  const house = page
+    .locator('.screen1 .trash > .trash-scene [fill="#6fa3c4"]')
+    .first();
+
+  // The devices of the test config have the sun up from 06:54 to 20:20.
+  for (const [time, before, after] of [
+    ['06:53:00', 'night', 'day'],
+    ['20:19:00', 'day', 'night'],
+  ]) {
+    await page.clock.install({ time: new Date(`2025-04-09T${time}`) });
+    await page.goto(`${baseUrl}/?cfg=${cfgName}`);
+    await page
+      .locator('#loaderHolder')
+      .waitFor({ state: 'hidden', timeout: 30000 });
+    for (const part of [before, after]) {
+      await expect(stars).toHaveCount(part === 'night' ? 1 : 0);
+      await expect(house).toHaveCount(part === 'day' ? 1 : 0);
+      if (part === before) await page.clock.runFor(62000);
+    }
+  }
+});

@@ -9559,3 +9559,25 @@ test('Glass clock: texts per locale, and known wherever a clock type is listed',
   }
   assert.ok(fs.existsSync(path.join(root, 'img/clock-glassclock.jpg')));
 });
+
+test('a saved Weather Info station is kept when the settings are read again', () => {
+  const source = fs.readFileSync(path.join(root, 'js/deviceeditor.js'), 'utf8');
+  const match = source.match(
+    /function _settingOption\(setting, value\) \{[\s\S]*?\n\s{2}\}\n/
+  );
+  assert.ok(match, '_settingOption not found');
+  const option = vm.runInNewContext('(' + match[0].trim() + ')');
+  // The station list is downloaded, so a saved name is not in it yet when the
+  // block is read: it must not fall back to the default.
+  const station = { def: '', dynamic: true, options: () => [['', 'Nearest']] };
+  assert.equal(option(station, 'Hoek van Holland'), 'Hoek van Holland');
+  assert.equal(option(station, undefined), '');
+  assert.equal(option(station, ''), '');
+  const fixed = { def: 'a', options: () => [['a'], ['b']] };
+  assert.equal(option(fixed, 'b'), 'b');
+  assert.equal(option(fixed, 'zz'), 'a');
+  assert.match(
+    source,
+    /key: 'station',\s+type: 'select',\s+def: '',\s+dynamic: true/
+  );
+});

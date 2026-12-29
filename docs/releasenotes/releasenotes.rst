@@ -1,6 +1,153 @@
 Release Notes
 =============
 
+v4.2269 (29-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the street fades in from the left edge, so the first houses are hidden and the next ones become visible gradually, by day and at night.
+
+v4.2268 (29-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the first houses at the left of the street are more visible, by day and at night.
+
+v4.2267 (29-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the houses in the street by day are 50% transparent instead of 75%.
+
+v4.2266 (29-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the houses in the street by day are 75% transparent, so they stay in the background.
+
+v4.2265 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the street in the moving background follows the sun. By day, from sunrise to sunset, the houses have bright colors and the lamps are off; at night the street is dark as before, now with stars. The background of the tile stays black.
+
+v4.2264 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: at night a few random stars sparkle, each on its own rhythm.
+
+v4.2263 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the stars at night sparkle more often (two stars take turns, each every three seconds).
+
+v4.2262 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the half sun on a partly cloudy day is more transparent (70% of the first design).
+
+v4.2261 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the half sun on a partly cloudy day is 10% less transparent.
+
+v4.2260 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: a partly cloudy day shows a soft half sun at the top edge behind the clouds, above the middle of the tile.
+
+v4.2259 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Garbage widget layout 2: the bins in the moving background are 40% larger on the days without the garbage truck.
+
+v4.2258 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the sparkling star at night now appears twice as often (every four seconds instead of every eight).
+
+v4.2257 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: after sunset the sun becomes a crescent moon with stars that drift slowly by; with an overcast sky the stars stand still behind the drifting clouds; now and then one star sparkles. Day and night of a chosen station follow the position of the sun.
+
+v4.2256 (28-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Weather Info: the chosen weather station is kept after saving and reopening the settings (a saved station was reset because it was not in the station list yet).
+
+v4.2255 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: the sun in the moving background fades smoothly to black at the right edge of the tile.
+
+v4.2254 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: three more suns for the moving background (many sparks, ring of rays and soft beams on the horizon), chosen in Device Config, and the settings of the weather tile are grouped under headings (location, text, display, moving background, refresh).
+
+v4.2253 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info: choose a weather station from a list of the stations near the location; a chosen station gives its own temperature, wind, description and icon.
+
+v4.2252 (28-12-2026)
+----------------------
+
+* **Fixes**
+
+  * Weather Info: the weather icon in the line of text is centered vertically in that line.
+
+v4.2251 (28-12-2026)
+----------------------
+
+* **Enhancements**
+
+  * Weather Info tile: the weather description and icon now come from Open-Meteo, a weather model for your exact location, instead of the nearest Buienradar station. Temperature, wind and the rain forecast stay with Buienradar. When Open-Meteo cannot be reached, the description of the station is used.
+
+v4.2249 (27-12-2026)
+----------------------
+
+* **Bug fixes**
+
+  * Multi-device blocks: clicking a block that combines several devices (for example a temperature and its setpoint) now opens one graph with all of those devices, instead of only the graph of the main device (Dashticz issue 1442).
+
+v4.2248 (27-12-2026)
+----------------------
+
+* **Bug fixes**
+
+  * Setpoint devices: recognised case-insensitively and by Type Setpoint/Thermostat, so they can be added to a temperature cluster on more Domoticz versions; a Setpoint tile now opens its graph when you click the icon or the text.
+
 v4.2247 (27-12-2026)
 ----------------------
 

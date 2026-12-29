@@ -1,4 +1,4 @@
 {
-    "version": "4.2247",
-    "last_changes": "Setpoint devices (Dashticz issue 1442): in a multi-device block the setpoint now opens its own graph on click, and a setpoint device can be added to a temperature cluster and shows its set value."
+    "version": "4.2269",
+    "last_changes": "Garbage widget layout 2: the street fades in from the left edge, so the first houses are hidden and the next ones become visible gradually, by day and at night."
 }

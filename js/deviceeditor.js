@@ -4454,7 +4454,11 @@ var DashticzDeviceEditor = (function () {
       var idx = parseInt(key, 10);
       if (!(idx > 0 && String(idx) === key)) return;
       var d = allDevices[key];
-      if (!TEMP_TYPES[d.Type] && d.SubType !== 'SetPoint') return;
+      var isSetpoint =
+        String(d.SubType || '').toLowerCase() === 'setpoint' ||
+        (/^(setpoint|thermostat)$/i.test(String(d.Type || '')) &&
+          d.SetPoint !== undefined);
+      if (!TEMP_TYPES[d.Type] && !isSetpoint) return;
       list.push({ idx: idx, name: d.Name || 'Device ' + idx });
     });
     return list;
@@ -8319,6 +8323,11 @@ var DashticzDeviceEditor = (function () {
 
   // A select value if it is one of its options, else the default.
   function _settingOption(setting, value) {
+    // A list that is downloaded (the weather stations) keeps any saved name.
+    if (setting.dynamic) {
+      var name = typeof value === 'string' ? value.trim().slice(0, 80) : '';
+      return name !== '' ? name : setting.def;
+    }
     var allowed = setting.options({}).map(function (option) {
       return option[0];
     });
@@ -10027,15 +10036,30 @@ var DashticzDeviceEditor = (function () {
     labelPrefix: 'weatherinfo_block_',
     fieldClass: 'de-weatherinfo-field',
     saveOrder:
-      'lat lon pollminutes language layout showicon icons background speed parts showrainfall fontsize',
+      'lat lon station language layout parts showicon icons showrainfall background sun speed pollminutes fontsize',
+    // The settings in groups (section = the heading), in the order shown.
     settings: [
-      { key: 'lat', type: 'text', def: '', max: 12 },
+      { key: 'lat', type: 'text', def: '', max: 12, section: 'location' },
       { key: 'lon', type: 'text', def: '', max: 12 },
-      { key: 'pollminutes', type: 'number', def: 5, range: [1, 60, 1] },
+      // The weather station for the temperature, wind, description and icon;
+      // the list is downloaded for the location (_loadWeatherinfoStations).
+      {
+        key: 'station',
+        type: 'select',
+        def: '',
+        dynamic: true,
+        full: 1,
+        options: function (t) {
+          return [['', (t && t.weatherinfo_block_station_auto) || '']].concat(
+            _weatherinfoStations
+          );
+        },
+      },
       {
         key: 'language',
         type: 'select',
         def: 'nl',
+        section: 'text',
         options: function () {
           return [
             ['nl', 'Nederlands'],
@@ -10047,7 +10071,6 @@ var DashticzDeviceEditor = (function () {
         key: 'layout',
         type: 'select',
         def: 'card',
-        full: 1,
         options: function (t) {
           return [
             ['card', t.weatherinfo_block_layout_card],
@@ -10074,7 +10097,13 @@ var DashticzDeviceEditor = (function () {
       },
       // Each switch starts a row, with the setting that belongs to it at its
       // right.
-      { key: 'showicon', type: 'switch', def: true, rowstart: 1 },
+      {
+        key: 'showicon',
+        type: 'switch',
+        def: true,
+        rowstart: 1,
+        section: 'display',
+      },
       {
         key: 'icons',
         type: 'select',
@@ -10087,16 +10116,46 @@ var DashticzDeviceEditor = (function () {
           ];
         },
       },
+      { key: 'showrainfall', type: 'switch', def: false, rowstart: 1 },
       // Layout card only: a moving background per weather type, with the rain
       // forecast as a wave.
-      { key: 'background', type: 'switch', def: false, rowstart: 1 },
+      {
+        key: 'background',
+        type: 'switch',
+        def: false,
+        rowstart: 1,
+        full: 1,
+        section: 'background',
+      },
+      // The sun of the background (a tile without the weather icon).
+      {
+        key: 'sun',
+        type: 'select',
+        def: '',
+        options: function (t) {
+          return [
+            ['', t.weatherinfo_block_sun_classic],
+            ['sparks', t.weatherinfo_block_sun_sparks],
+            ['crown', t.weatherinfo_block_sun_crown],
+            ['beams', t.weatherinfo_block_sun_beams],
+          ];
+        },
+      },
       // Speed of that background in percent.
       { key: 'speed', type: 'number', def: 100, range: [10, 300, 10] },
-      { key: 'showrainfall', type: 'switch', def: false, rowstart: 1 },
+      {
+        key: 'pollminutes',
+        type: 'number',
+        def: 5,
+        range: [1, 60, 1],
+        section: 'update',
+      },
       { key: 'fontsize', type: 'number', def: null, range: [8, 60, 1] },
     ],
   };
   var WEATHERINFO_SETTINGS = WEATHERINFO_SECTION.settings;
+  // The stations of the station list: [name, 'name (12 km)'], nearest first.
+  var _weatherinfoStations = [];
   var WEATHERINFO_FIELDS = _settingFieldNames(WEATHERINFO_SECTION, 'wimode');
 
   // Stored custom-field rows -> the Weather Info values (every setting key).
@@ -10115,6 +10174,17 @@ var DashticzDeviceEditor = (function () {
   function _weatherinfoFieldsHtml(prefix, values) {
     var t = _translations();
     var v = $.extend(_weatherinfoValuesFromRows([]), values || {});
+    // The saved station stays selectable until the list has been downloaded.
+    if (
+      v.station &&
+      !_weatherinfoStations.some(function (item) {
+        return item[0] === v.station;
+      })
+    ) {
+      _weatherinfoStations = _weatherinfoStations.concat([
+        [v.station, v.station],
+      ]);
+    }
     var html =
       '<div class="de-weatherinfo-fields" data-weatherinfo-prefix="' +
       _esc(prefix) +
@@ -10124,6 +10194,14 @@ var DashticzDeviceEditor = (function () {
     html += '<div class="de-weatherinfo-grid">';
     WEATHERINFO_SETTINGS.forEach(function (setting) {
       if (setting.key === 'fontsize') return;
+      if (setting.section) {
+        html +=
+          '<h6 class="de-section-title de-weatherinfo-section" data-section="' +
+          setting.section +
+          '">' +
+          _esc(t['weatherinfo_block_section_' + setting.section]) +
+          '</h6>';
+      }
       html += _settingHtml(
         WEATHERINFO_SECTION,
         prefix,
@@ -10149,8 +10227,15 @@ var DashticzDeviceEditor = (function () {
       showicon: card,
       icons: !card || control('showicon').is(':checked'),
       background: card,
+      sun:
+        card &&
+        control('background').is(':checked') &&
+        !control('showicon').is(':checked'),
       speed: card && control('background').is(':checked'),
     };
+    $fields
+      .find('.de-weatherinfo-section[data-section="background"]')
+      .toggleClass('d-none', !card);
     Object.keys(show).forEach(function (key) {
       control(key)
         .closest('.de-weatherinfo-field')
@@ -10158,8 +10243,99 @@ var DashticzDeviceEditor = (function () {
     });
   }
 
+  // The location of the fields, else the one of Domoticz: {lat, lon} or null.
+  function _weatherinfoFieldLocation($popup) {
+    var lat = parseFloat(
+      String($popup.find('[id$="-weatherinfo-lat"]').val() || '').replace(
+        ',',
+        '.'
+      )
+    );
+    var lon = parseFloat(
+      String($popup.find('[id$="-weatherinfo-lon"]').val() || '').replace(
+        ',',
+        '.'
+      )
+    );
+    if (isFinite(lat) && isFinite(lon)) return { lat: lat, lon: lon };
+    try {
+      var where = Domoticz.getAllDevices()['_settings'].Location || {};
+      lat = parseFloat(where.Latitude);
+      lon = parseFloat(where.Longitude);
+      if (isFinite(lat) && isFinite(lon)) return { lat: lat, lon: lon };
+    } catch (e) {
+      // No location known.
+    }
+    return null;
+  }
+
+  // The station list of the fields: the stations within range of the
+  // location, nearest first; the chosen station stays in the list when it is
+  // out of range or the download fails.
+  function _loadWeatherinfoStations($popup) {
+    var $select = $popup.find('[id$="-weatherinfo-station"]');
+    if (!$select.length) return;
+    var where = _weatherinfoFieldLocation($popup);
+    var t = _translations();
+    function fill(list) {
+      var chosen = String($select.val() || '');
+      _weatherinfoStations = list;
+      if (
+        chosen &&
+        !list.some(function (item) {
+          return item[0] === chosen;
+        })
+      ) {
+        _weatherinfoStations = list.concat([[chosen, chosen]]);
+      }
+      var html =
+        '<option value="">' +
+        _esc(t.weatherinfo_block_station_auto) +
+        '</option>';
+      _weatherinfoStations.forEach(function (item) {
+        html +=
+          '<option value="' +
+          _esc(item[0]) +
+          '">' +
+          _esc(item[1]) +
+          '</option>';
+      });
+      $select.html(html);
+      $select.val(chosen);
+    }
+    if (!where) {
+      fill(_weatherinfoStations);
+      return;
+    }
+    DT_function.bridge('weatherinfo/index.php', {
+      lat: where.lat,
+      lon: where.lon,
+      stations: true,
+    }).then(
+      function (res) {
+        fill(
+          ((res && res.stations) || []).map(function (station) {
+            return [
+              String(station.name),
+              station.name + ' (' + station.distance + ' km)',
+            ];
+          })
+        );
+      },
+      function () {
+        fill(_weatherinfoStations);
+      }
+    );
+  }
+
   // Drag the parts of the text into the order they are shown in.
   function _wireWeatherinfoFields($popup) {
+    $popup
+      .find('[id$="-weatherinfo-lat"], [id$="-weatherinfo-lon"]')
+      .on('change', function () {
+        _loadWeatherinfoStations($popup);
+      });
+    _loadWeatherinfoStations($popup);
     $popup.find('.de-weatherinfo-fields').on('change', function () {
       _toggleWeatherinfoFields($popup);
     });

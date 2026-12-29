@@ -8766,9 +8766,10 @@ canvas {
   --scene-height: 90px;
   --scene-fade: linear-gradient(
     90deg,
-    rgb(0 0 0 / 7%),
-    rgb(0 0 0 / 12%) 40%,
-    #000 62%
+    transparent 4%,
+    rgb(0 0 0 / 12%) 20%,
+    rgb(0 0 0 / 45%) 40%,
+    #000 65%
   );
 }
 /* The arrow and the check mark stand right of the bins. */
@@ -8782,6 +8783,10 @@ canvas {
   right: 0;
   left: auto;
   transform: translateY(-50%);
+}
+/* The bright houses by day stay in the background. */
+.trash-scene-day .dt-scene-layer-near {
+  opacity: 0.5;
 }
 .trash-scene-still .dt-scene-layer,
 .trash-scene-still .dt-scene-wheel {
@@ -11089,6 +11094,15 @@ canvas {
   grid-column-start: 1;
 }
 
+.de-weatherinfo-grid > .de-weatherinfo-section {
+  grid-column: 1 / -1;
+  margin-top: 14px;
+}
+
+.de-weatherinfo-grid > .de-weatherinfo-section:first-child {
+  margin-top: 0;
+}
+
 .de-weatherinfo-grid .form-select {
   width: 100%;
   max-width: none;
@@ -11165,6 +11179,15 @@ canvas {
 
 .weatherinfo-row {
   padding: 2px 0;
+}
+
+/* The classic row: the icon sits exactly in the vertical middle of the line
+   of text (vertical-align: middle only approximates it). */
+.weatherinfo-weather {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
 }
 
 .weatherinfo-hl {
