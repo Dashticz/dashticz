@@ -1117,7 +1117,8 @@ SENSOR_LOCATIONS_TO_URL = {
       cls:
         'trash-scene trash-scene-' +
         name +
-        (today && name !== 'lift' ? '' : ' trash-scene-still'),
+        (today && name !== 'lift' ? '' : ' trash-scene-still') +
+        (day ? ' trash-scene-day' : ''),
       surroundings:
         name === 'line'
           ? ''

@@ -8766,9 +8766,10 @@ canvas {
   --scene-height: 90px;
   --scene-fade: linear-gradient(
     90deg,
-    rgb(0 0 0 / 7%),
-    rgb(0 0 0 / 12%) 40%,
-    #000 62%
+    transparent 4%,
+    rgb(0 0 0 / 12%) 20%,
+    rgb(0 0 0 / 45%) 40%,
+    #000 65%
   );
 }
 /* The arrow and the check mark stand right of the bins. */
@@ -8782,6 +8783,10 @@ canvas {
   right: 0;
   left: auto;
   transform: translateY(-50%);
+}
+/* The bright houses by day stay in the background. */
+.trash-scene-day .dt-scene-layer-near {
+  opacity: 0.5;
 }
 .trash-scene-still .dt-scene-layer,
 .trash-scene-still .dt-scene-wheel {

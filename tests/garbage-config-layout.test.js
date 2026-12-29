@@ -96,6 +96,8 @@ test('Garbage layout 2 scenes draw the bins in the color of the waste', () => {
       assert.doesNotMatch(day, /undefined|NaN|dt-scene-stars|dt-scene-beam/);
       assert.equal(html.includes('dt-scene-stars'), name !== 'line');
       assert.equal(day.includes('#6fa3c4'), name !== 'line');
+      assert.match(day, /trash-scene-day/);
+      assert.doesNotMatch(html, /trash-scene-day/);
     }
   }
 });

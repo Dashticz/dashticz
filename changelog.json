@@ -1,5 +1,9 @@
 {
   "changelog": {
+    "4.2269": "Garbage widget layout 2: the street fades in from the left edge, so the first houses are hidden and the next ones become visible gradually, by day and at night.",
+    "4.2268": "Garbage widget layout 2: the first houses at the left of the street are more visible, by day and at night.",
+    "4.2267": "Garbage widget layout 2: the houses in the street by day are 50% transparent instead of 75%.",
+    "4.2266": "Garbage widget layout 2: the houses in the street by day are 75% transparent, so they stay in the background.",
     "4.2265": "Garbage widget layout 2: the street in the moving background follows the sun. By day, from sunrise to sunset, the houses have bright colors and the lamps are off; at night the street is dark as before, now with stars. The background of the tile stays black.",
     "4.2264": "Weather Info: at night a few random stars sparkle, each on its own rhythm.",
     "4.2263": "Weather Info: the stars at night sparkle more often (two stars take turns, each every three seconds).",
