@@ -1,4 +1,4 @@
-/* global Dashticz DT_function DT_scene _CORS_PATH settings infoMessage moment _PHP_INSTALLED language templateEngine*/
+/* global Dashticz Domoticz DT_function DT_scene _CORS_PATH settings infoMessage moment _PHP_INSTALLED language templateEngine*/
 
 var DT_garbage = (function () {
   function garbageText(key, fallback) {
@@ -922,7 +922,7 @@ SENSOR_LOCATIONS_TO_URL = {
   }
 
   // The garbage truck on 200 x 90 units, the loader at the left.
-  function truckDrawing(id) {
+  function truckDrawing(id, day) {
     var wheels = TRUCK_WHEELS.map(function (x) {
       return (
         '<circle cx="' +
@@ -974,9 +974,12 @@ SENSOR_LOCATIONS_TO_URL = {
         'x2="1" y2="0"'
       ) +
       '</defs>' +
-      '<path class="dt-scene-beam" d="M193 56 262 42V94L193 66z" fill="url(#' +
-      id +
-      'l)"/><g class="dt-scene-bob">' +
+      (day
+        ? ''
+        : '<path class="dt-scene-beam" d="M193 56 262 42V94L193 66z" fill="url(#' +
+          id +
+          'l)"/>') +
+      '<g class="dt-scene-bob">' +
       '<path d="M10 68V30L30 9H146V68zM150 70V20q0-4 4-4h20q8 0 10 7l7 21q3 3 3 8v18z" fill="url(#' +
       id +
       'b)"/>' +
@@ -1034,7 +1037,16 @@ SENSOR_LOCATIONS_TO_URL = {
     );
   }
 
-  function streetLamp(x) {
+  function streetLamp(x, day) {
+    if (day) {
+      return (
+        '<path d="M' +
+        x +
+        ' 95V41q0-5 6-5" stroke="#8f98a3" stroke-width="2" fill="none"/><path d="M' +
+        (x + 3) +
+        ' 35h9l-1.5 3.5h-6z" fill="#b4bcc6"/>'
+      );
+    }
     return (
       '<path d="M' +
       (x + 7) +
@@ -1054,12 +1066,14 @@ SENSOR_LOCATIONS_TO_URL = {
   // bins: [{rgb, type}], the first one stands nearest to the truck. The day
   // before and after the collection the bins stand under a street lamp, on
   // the day itself the truck is there.
-  function sceneHtml(name, state, bins, options, id) {
+  function sceneHtml(name, state, bins, options, id, day) {
     var today = state === 'today';
     var width = 230;
-    var scale = today && name === 'street' ? 0.42 : 0.5;
-    var top = today && name === 'street' ? 49 : 52;
-    var right = today ? (name === 'street' ? 82 : 64) : 112;
+    // Without the truck there is room for large bins. On the day itself they
+    // stay in proportion to the truck.
+    var scale = !today ? 0.7 : name === 'street' ? 0.42 : 0.5;
+    var top = !today ? 34.6 : name === 'street' ? 49 : 52;
+    var right = !today ? 100 : name === 'street' ? 82 : 64;
     var subject = bins
       .slice(0, 3)
       .map(function (bin, index) {
@@ -1093,18 +1107,25 @@ SENSOR_LOCATIONS_TO_URL = {
       // The bin that is being emptied tips into the truck from behind.
       subject =
         '<g transform="translate(102 46) scale(.55)">' +
-        (name === 'line' ? truckLines() : truckDrawing(id)) +
+        (name === 'line' ? truckLines() : truckDrawing(id, day)) +
         '</g>' +
         subject;
     } else {
-      subject = streetLamp(150) + subject;
+      subject = streetLamp(150, day) + subject;
     }
     return DT_scene.html({
       cls:
         'trash-scene trash-scene-' +
         name +
-        (today && name !== 'lift' ? '' : ' trash-scene-still'),
-      surroundings: name === 'line' ? '' : DT_scene.street(29),
+        (today && name !== 'lift' ? '' : ' trash-scene-still') +
+        (day ? ' trash-scene-day' : ''),
+      surroundings:
+        name === 'line'
+          ? ''
+          : day
+            ? DT_scene.dayStreet(29)
+            : DT_scene.street(29),
+      sky: name === 'line' || day ? '' : DT_scene.stars(),
       top: 29,
       subject: subject,
       width: width,
@@ -1132,6 +1153,26 @@ SENSOR_LOCATIONS_TO_URL = {
 
   function atTime(day, t) {
     return day.clone().hour(t.h).minute(t.m).second(0);
+  }
+
+  // Whether the sun is up, and when that changes. Domoticz sends the times of
+  // today as HH:MM. Until they are there it is night.
+  function sunState(now) {
+    var devices = Domoticz.getAllDevices() || {};
+    var times = [devices['_Sunrise'], devices['_Sunset']].map(function (time) {
+      var match = /^(\d{1,2}):(\d{2})/.exec(time || '');
+      return match && atTime(now, { h: +match[1], m: +match[2] });
+    });
+    var rise = times[0];
+    var set = times[1];
+    if (!rise || !set) {
+      return { day: false, next: now.clone().add(1, 'minute') };
+    }
+    var day = !now.isBefore(rise) && now.isBefore(set);
+    return {
+      day: day,
+      next: day ? set : now.isBefore(rise) ? rise : rise.add(1, 'day'),
+    };
   }
 
   function renderCard(me) {
@@ -1182,7 +1223,9 @@ SENSOR_LOCATIONS_TO_URL = {
     var pickup = atTime(focus.date, pu);
     var state =
       daysAhead > 0 ? 'tomorrow' : pickup.isAfter(now) ? 'today' : 'emptied';
-    again(state === 'today' ? pickup : end);
+    var sun = sunState(now);
+    var next = state === 'today' ? pickup : end;
+    again(sun.next.isBefore(next) ? sun.next : next);
 
     // Several containers on the same day are shown together, one line each.
     var sameDay = dates.filter(function (d) {
@@ -1248,7 +1291,8 @@ SENSOR_LOCATIONS_TO_URL = {
               };
             }),
             me.block,
-            me.sceneId
+            me.sceneId,
+            sun.day
           )
         : ''
     );

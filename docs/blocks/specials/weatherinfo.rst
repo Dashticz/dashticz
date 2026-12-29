@@ -60,6 +60,18 @@ from the default. The first column shows the matching option of the plugin.
     - Plugin options *Latitude (lat)* and *Longitude (lon)*. Optional location;
       a comma is accepted as decimal separator. Default: empty, which uses the
       location of Domoticz (Setup -> Settings -> System). Set both or none
+  * - wistation
+    - Optional name of a Buienradar weather station, for example
+      ``'Rotterdam Geulhaven'`` (a list of the stations near the location is in
+      the settings). That station gives the temperature, wind, description and
+      icon. Default: empty, the nearest station with the description and icon
+      of Open-Meteo
+  * - wisun
+    - The sun in the background of a tile without the weather icon (layout
+      ``'card'`` with ``wibackground``). Empty (default): the sun with thin
+      rays and sparks. ``'sparks'``: the sun with many sparks. ``'crown'``: the
+      sun on the horizon with a slowly turning ring of rays. ``'beams'``: the
+      sun on the horizon with soft, slowly swaying beams, weaker to the right
   * - wipollminutes
     - Plugin option *Poll-interval (min)*. How often the rain forecast is
       downloaded, ``1``-``60`` minutes. Default: 5. Like in the plugin, the

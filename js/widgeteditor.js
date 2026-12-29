@@ -2941,7 +2941,7 @@ var DashticzWidgetEditor = (function () {
       '</div><div class="we-widget-description">' +
       _t(
         'weatherinfo_description',
-        'Rain forecast and current weather (Buienradar, domoticz_weatherinfo plugin).'
+        'Rain forecast and current weather (Buienradar and Open-Meteo, domoticz_weatherinfo plugin).'
       ) +
       '</div></div>' +
       '<div class="we-widget-status">' +
@@ -4365,7 +4365,7 @@ var DashticzWidgetEditor = (function () {
         {
           none: lg.garbage_scene_none || 'None',
           truck: lg.garbage_scene_truck || 'Silhouette of a truck',
-          street: lg.garbage_scene_street || 'Evening street',
+          street: lg.garbage_scene_street || 'Street (day and night)',
           lift: lg.garbage_scene_lift || 'Emptying the bin',
           line: lg.garbage_scene_line || 'Line drawing',
         }
